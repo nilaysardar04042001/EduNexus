@@ -1,4 +1,3 @@
-export * from './catalogApi'
 export * from './cloudinary'
 export * from './common'
 export * from './fonts'

@@ -14,8 +14,6 @@ export interface NavbarProps {
   activeAuthAction?: NavAuthAction
   /** Callback invoked when user selects a navigation link or Brand Home button */
   onNavigate?: (section: NavSectionId) => void
-  /** Callback invoked on hover/focus to prefetch a lazy page chunk before navigation */
-  onPreloadSection?: (section: NavSectionId) => void
   /** Callback invoked when user clicks Registration or Login in the top-right switch */
   onAuthAction?: (action: NavAuthAction) => void
   /** Pause ambient GPU animations (e.g. while full-screen splash overlay covers the viewport) */
@@ -25,11 +23,11 @@ export interface NavbarProps {
 }
 
 export const NAV_SWITCH_ITEMS: readonly NavSwitchItem[] = [
-  { id: 'home', label: 'Home', href: '/' },
-  { id: 'courses', label: 'Courses', href: '/courses' },
-  { id: 'practice', label: 'Practice', href: '/practice' },
-  { id: 'projects', label: 'Projects', href: '/projects' },
-  { id: 'about', label: 'About', href: '/about' },
+  { id: 'home', label: 'Home', href: '#home' },
+  { id: 'courses', label: 'Courses', href: '#courses' },
+  { id: 'practice', label: 'Practice', href: '#practice' },
+  { id: 'projects', label: 'Projects', href: '#projects' },
+  { id: 'about', label: 'About', href: '#about' },
 ] as const
 
 export function isNavSectionId(value: string | undefined): value is NavSectionId {

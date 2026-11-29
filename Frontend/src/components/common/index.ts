@@ -18,7 +18,5 @@ export type {
   CardProps,
   CardVariant,
 } from './Card'
-export { PageErrorBoundary, PageLoader, PageProgressBar } from './PageLoader'
-export type { PageLoaderProps, PageProgressBarProps } from './PageLoader'
 export { SvgIcon, default } from './SvgIcon'
 export type { FaIconDefinition, SvgIconProps } from './SvgIcon'

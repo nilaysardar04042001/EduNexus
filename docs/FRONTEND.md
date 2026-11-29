@@ -14,26 +14,17 @@ App.tsx
 │   └── SplashScreen (lazy-loaded on first session visit or ?splash=1)
 └── <div inert={showSplash}>
     ├── <a href="#main-content" class="edunexus-skip-link">Skip to main content</a>
-    ├── <header class="edunexus-navbar">   (Navbar — single page banner landmark + hover prefetch)
-    │   ├── NavbarBrand                    (Home `/` link + Cloudinary logo)
+    ├── <header class="edunexus-navbar">   (Navbar — single page banner landmark)
+    │   ├── NavbarBrand                    (Home link + Cloudinary logo)
     │   ├── <nav aria-label="Primary">     (5-item Segmented Switch / mobile Popover)
     │   ├── NavbarAuthSwitch               (Register / Login segmented switch)
     │   └── NavbarThemeToggle              (Light / Dark <meta name="color-scheme"> toggle)
-    ├── PageProgressBar                    (Slim GPU-composited top transition bar)
     └── <main id="main-content">           (Single non-empty main landmark)
-        └── PageView                       (Client Page Loader: PageErrorBoundary + Suspense)
-            ├── `/`        -> HomePage          (Synchronous: HeaderImageSlider + 8 Hub Cards)
-            ├── `/courses` -> LazyCoursesPage   (Live Turso catalog, `/courses/:slug` syllabus & Library)
-            ├── `/practice`-> LazyPracticePage  (Interactive CS MCQ drill & Exam Preparation)
-            ├── `/projects`-> LazyProjectsPage  (Multi-language Playground & Project Workspace)
-            └── `/about`   -> LazyAboutPage     (Live Turso platform stats & Developer Corner)
+        └── Header
+            ├── HeaderImage                (Responsive Cloudinary banner + LCP preload)
+            │   └── HeaderImageSlider      (5 DB-backed slides; Slide 1 owns the page <h1>)
+            └── HeaderCards                (4 Logical Sections × 2 Material Cards = 8 Hubs)
 ```
-
-### Page Loader & Code-Splitting Strategy ([`PageLoader.tsx`](../Frontend/src/components/common/PageLoader.tsx), [`PageView.tsx`](../Frontend/src/pages/PageView.tsx))
-- **Zero-Waterfall Home LCP:** `HomePage` is imported synchronously so the primary Hero Banner & 8 Hub Cards never wait behind a JS spinner.
-- **Lazy Route Chunks + Hover Prefetch:** `CoursesPage`, `PracticePage`, `ProjectsPage`, and `AboutPage` are split into dedicated Vite chunks via `React.lazy()` in [`pageRegistry.ts`](../Frontend/src/pages/pageRegistry.ts) and prefetched on Navbar pointer/focus (`prefetchPage()`).
-- **Non-Blocking Loader UI:** Switching pages triggers a slim `3px` GPU-composited `PageProgressBar` directly under the sticky `Navbar`, while cold route chunks or live API hydration render `PageLoader` (native indeterminate `<progress>` spinner + Material Card skeletons) inside `<main>` so the `Navbar` remains interactive and layout shifts (CLS) stay zero.
-- **Resilient Recovery:** `PageErrorBoundary` catches lazy chunk network failures with one-click **Retry Page** and **Back to Home** buttons and resets automatically on navigation.
 
 ### Splash Screen Coordination ([`SplashScreen/`](../Frontend/src/components/SplashScreen/))
 - **Zero Flash:** Static matching dark `SPLASH_FALLBACK` prevents the Home Screen from flashing while the lazy `SplashScreen` chunk (`~21.7 kB` JS / `~3.4 kB` CSS) loads; repeat visits in the same session download `0 kB`.
@@ -42,19 +33,19 @@ App.tsx
 
 ---
 
-## 2. Navigation, Client Routing & Cross-Linking Registry ([`navigation.ts`](../Frontend/src/utils/navigation.ts))
+## 2. Navigation & Cross-Linking Registry ([`navigation.ts`](../Frontend/src/utils/navigation.ts))
 
-Every Navbar link, Hero Slide CTA, and Material Hub Card connects through one canonical route map in [`Frontend/src/utils/navigation.ts`](../Frontend/src/utils/navigation.ts), supporting History API clean URLs (`pushState` / `popstate` Back & Forward), per-page `document.title` updates, and automatic resolution of legacy `#hash` / shorthand CTA links:
+Every Navbar link, Hero Slide CTA, and Material Hub Card connects through one canonical map in [`Frontend/src/utils/navigation.ts`](../Frontend/src/utils/navigation.ts):
 
-| Stage | Navbar Route | Page Component | Hero Slide CTAs → Resolved Route | Hub Card Routes |
-| :---: | :--- | :--- | :--- | :--- |
-| `00` | `Home` (`/`) | `HomePage` (sync) | `#learn` → `/courses#learning-hub`, `#courses` → `/courses` | — |
-| `01` | `Courses` (`/courses`) | `LazyCoursesPage` | `#courses` → `/courses`, `#learn` → `/courses#learning-hub` | `/courses`, `/courses#digital-library`, `/courses/:slug` |
-| `02` | `Practice` (`/practice`) | `LazyPracticePage` | `#practice` → `/practice`, `#quiz` → `/practice#exam-preparation` | `/practice`, `/practice#exam-preparation` |
-| `03` | `Projects` (`/projects`) | `LazyProjectsPage` | `#coding-playground` → `/projects#coding-playground`, `#project-workspace` → `/projects#project-workspace` | `/projects`, `/projects#project-workspace` |
-| `04` | `About` (`/about`) | `LazyAboutPage` | `#progress` → `/about#performance-analytics`, `#learn` → `/courses#learning-hub` | `/about`, `/about#developer-corner` |
+| Stage | Navbar Link | Hero Slide | Slide Primary CTA → Target | Slide Secondary CTA → Target | Section Anchor | Hub Card IDs |
+| :---: | :--- | :--- | :--- | :--- | :--- | :--- |
+| `00` | `Home` (`#home`) | Slide 1 — Welcome | `Start Learning` (`#learn` → `#learning-hub`) | `Explore Courses` (`#courses`) | `#home` (top) | — |
+| `01` | `Courses` (`#courses`) | Slide 2 — Courses | `Explore All Courses` (`#courses`) | `Start Learning` (`#learn` → `#learning-hub`) | `#courses` | `#learning-hub`, `#digital-library` |
+| `02` | `Practice` (`#practice`) | Slide 3 — Practice | `Start Practicing` (`#practice`) | `Take a Quiz` (`#quiz` → `#exam-preparation`) | `#practice` | `#practice-zone`, `#exam-preparation` |
+| `03` | `Projects` (`#projects`) | Slide 4 — Build | `Start Building` (`#coding-playground`) | `Explore Projects` (`#project-workspace`) | `#projects` | `#coding-playground`, `#project-workspace` |
+| `04` | `About` (`#about`) | Slide 5 — Analyze | `View Your Progress` (`#progress` → `#performance-analytics`) | `Start Learning` (`#learn` → `#learning-hub`) | `#about` | `#performance-analytics`, `#developer-corner` |
 
-All sections and cards apply `scroll-margin-top: calc(var(--edunexus-navbar-height, 3.375rem) + ...)` and `:target` highlight outlines so programmatic and sub-section hash jumps land cleanly below the sticky `Navbar`.
+All sections and cards apply `scroll-margin-top: calc(var(--edunexus-navbar-height, 3.375rem) + ...)` and `:target` highlight outlines so programmatic and hash jumps land cleanly below the sticky `Navbar`.
 
 ---
 
@@ -67,8 +58,6 @@ To prevent code duplication and keep bundle size compact, shared UI primitives a
   - Material UI (M3)–inspired `<article>` card architecture with dual-layer elevation shadows, 8 perceptual `oklab` light color-mix palettes (`sky-mint`, `periwinkle-ice`, `mint-lemon`, `peach-butter`, `lavender-sky`, `rose-lilac`, `aqua-seafoam`, `coral-apricot`), staggered GPU-composited pastel aura drift (`::before`), hover diagonal sheen (`::after`), stationary icon avatars, CSS `subgrid` row-track alignment across sibling cards, and accessible stretched-link full-card clickability.
 - **`Button`** ([`Button.tsx`](../Frontend/src/components/common/Button.tsx), [`Button.css`](../Frontend/src/components/common/Button.css)):
   - Material UI–style button supporting `variant` (`contained`, `tonal`, `outlined`, `text`), `size` (`small`, `medium`, `large`), `fullWidth`, stationary `startIcon` / `endIcon`, Material M3 state layers (`::before`), pure-CSS radial press ripple (`::after`), and polymorphic `as` (`button` | `a` | `span`).
-- **`PageLoader`, `PageProgressBar`, `PageErrorBoundary`** ([`PageLoader.tsx`](../Frontend/src/components/common/PageLoader.tsx), [`PageLoader.css`](../Frontend/src/components/common/PageLoader.css)):
-  - Non-blocking page transition indicator, native indeterminate `<progress>` spinner + Material card skeleton grid, and chunk-error recovery boundary.
 - **`SvgIcon`** ([`SvgIcon.tsx`](../Frontend/src/components/common/SvgIcon.tsx)):
   - Direct-SVG Font Awesome 7 renderer shared by `Navbar`, `HeaderImageSlider`, `HeaderCards`, `CardMedia`, `Button`, and `SlideIcon` (zero `@fortawesome/fontawesome-svg-core` runtime overhead).
 
@@ -76,8 +65,7 @@ To prevent code duplication and keep bundle size compact, shared UI primitives a
 | Module | Exports & Role |
 | :--- | :--- |
 | [`common.ts`](../Frontend/src/utils/common.ts) | `cn`, `isRecord`, `prefersReducedMotion`, `subscribeReducedMotion`, `isDocumentHidden`, `subscribeDocumentVisibility`, `scrollToTop`, `scrollToElementById`, safe storage helpers, `fetchJsonWithTimeout` |
-| [`navigation.ts`](../Frontend/src/utils/navigation.ts) | `PAGE_META_MAP`, `PLATFORM_JOURNEY_STAGES`, `parseRoute`, `resolveHrefToRoute`, `commitRouteToHistory`, `scrollForRoute`, and legacy hash alias resolution |
-| [`catalogApi.ts`](../Frontend/src/utils/catalogApi.ts) | Deduplicated `fetchCoursesCatalog()`, `fetchCourseDetail(slug)`, and `fetchPlatformStats()` with seeded fallback datasets |
+| [`navigation.ts`](../Frontend/src/utils/navigation.ts) | `PLATFORM_JOURNEY_STAGES`, `HASH_TO_NAV_SECTION`, `HASH_TARGET_ALIAS`, hash & section navigation helpers |
 | [`slidesApi.ts`](../Frontend/src/utils/slidesApi.ts) | Deduplicated, retry-safe `fetchHeaderSlides()` hydrator for `GET /api/slides` with instant fallback |
 | [`fonts.ts`](../Frontend/src/utils/fonts.ts) | 7-role Google Fonts registry & CSP-safe `data-font-preset` runtime preset switcher (`default`, `editorial`, `technical`, `system`) |
 | [`theme.ts`](../Frontend/src/utils/theme.ts) | Two-state Light/Dark `<meta name="color-scheme">` toggle + cross-tab storage synchronization |
