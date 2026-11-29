@@ -38,9 +38,8 @@ export interface HeaderImageSliderProps {
 }
 
 /**
- * Auto-advancing blank transparent slide overlay (light green + yellow + sky blue)
- * rendered over the HeaderImage banner.
- * - Pauses automatically when the cursor reaches the slider, on keyboard focus, or when tab is hidden.
+ * Auto-advancing 5-slide DB-backed hero overlay rendered over the HeaderImage banner.
+ * - Pauses automatically on pointer hover, touch drag, keyboard focus, hidden tab, reduced motion, or SplashScreen.
  * - Built on native horizontal CSS scroll-snap with accessible Previous/Next, Marker, and Pause/Play controls.
  */
 export const HeaderImageSlider = memo(function HeaderImageSlider({

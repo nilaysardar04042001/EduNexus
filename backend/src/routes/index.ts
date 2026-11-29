@@ -8,9 +8,51 @@ import { slidesRouter } from './slides.routes.js'
 
 export const apiRouter = Router()
 
+/** GET /api — Logical API endpoint discovery map */
+apiRouter.get('/', (_req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=300')
+  res.json({
+    service: 'edunexus-backend',
+    status: 'ok',
+    endpoints: {
+      system: {
+        health: '/api/health',
+        platformStats: '/api/platform/stats',
+      },
+      content: {
+        slides: '/api/slides',
+        slideBySlug: '/api/slides/:slug',
+      },
+      catalog: {
+        courses: '/api/courses',
+        courseBySlug: '/api/courses/:slug',
+      },
+      auth: {
+        register: '/api/auth/register',
+        login: '/api/auth/login',
+        logout: '/api/auth/logout',
+        me: '/api/auth/me',
+      },
+      progress: {
+        courseProgress: '/api/progress/:slug',
+        toggleLesson: '/api/progress/lessons/:lessonId',
+      },
+    },
+  })
+})
+
+// 1. System Health & Live Platform Telemetry
 apiRouter.use('/health', healthRouter)
-apiRouter.use('/auth', authRouter)
-apiRouter.use('/courses', coursesRouter)
 apiRouter.use('/platform', platformRouter)
-apiRouter.use('/progress', progressRouter)
+
+// 2. Home Hero Banner Content (DB-backed Slides)
 apiRouter.use('/slides', slidesRouter)
+
+// 3. Learning Catalog (Courses, Modules, Lessons & Practice Questions)
+apiRouter.use('/courses', coursesRouter)
+
+// 4. Learner Accounts & Session Auth
+apiRouter.use('/auth', authRouter)
+
+// 5. Learner Progress & Enrollments
+apiRouter.use('/progress', progressRouter)

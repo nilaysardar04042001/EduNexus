@@ -8,7 +8,37 @@
 ![Express 5](https://img.shields.io/badge/Express-5-0f172a)
 ![Turso libSQL](https://img.shields.io/badge/Database-Turso_libSQL-10b981)
 
-**EduNexus** is a modern full-stack learning and practice platform structured as a clean `Frontend/` + `backend/` monorepo, powered by **React 19**, **Vite 8**, **TypeScript (`strict`)**, **Tailwind CSS v4**, **Express 5**, **Prisma 6**, and **Turso Cloud (`libSQL`)** with automatic local SQLite fallback.
+**EduNexus** is a full-stack Computer Science and technology learning platform structured as a clean `Frontend/` + `backend/` monorepo, built with **React 19**, **Vite 8**, **TypeScript (`strict`)**, **Tailwind CSS v4**, **Express 5**, **Prisma 6**, and **Turso Cloud (`libSQL`)** with automatic local SQLite fallback.
+
+- **Live Frontend:** <https://edunexus.edunexusorg.workers.dev/>
+- **Documentation Hub:** [`docs/README.md`](./docs/README.md)
+
+---
+
+## Documentation Map (Logical Reading Order)
+
+| Order | Guide | What It Covers |
+| :---: | :--- | :--- |
+| `01` | **[Architecture](./docs/ARCHITECTURE.md)** | System diagram, monorepo layout, strict CSP + Trusted Types, caching, Cloudflare Workers deployment, and CI |
+| `02` | **[Frontend & UI](./docs/FRONTEND.md)** | Logical user journey (`Splash -> Navbar -> 5 Slides -> 4 Card Sections`), Navigation Registry, Material `Card`/`Button` library, 7-role Google Fonts, and Light/Dark theming |
+| `03` | **[Backend API](./docs/API.md)** | Complete REST endpoint reference (`/api`, `/health`, `/platform`, `/slides`, `/courses`, `/auth`, `/progress`), security middleware, and rate limiting |
+| `04` | **[Database & Schema](./docs/DATABASE.md)** | Full 14-table Prisma + Turso libSQL ER diagram, indexes, migrations (`0001`–`0003`), seeding, and DB vs Static data boundaries |
+
+---
+
+## Logical Platform Flow
+
+EduNexus organizes every screen, navigation item, hero slide, and platform hub card in one unified progression:
+
+| Stage | Navbar Item | Hero Slide (DB-Backed) | Platform Section & Anchor | Material Hub Cards |
+| :---: | :--- | :--- | :--- | :--- |
+| `00` | **Home** (`#home`) | Slide 1 — *Welcome to EduNexus* | Top Hero Banner | CTAs → `#learning-hub`, `#courses` |
+| `01` | **Courses** (`#courses`) | Slide 2 — *Explore Courses & Learning* | **01 Learning** (`#courses`) | **Learning Hub** (`#learning-hub`), **Digital Library** (`#digital-library`) |
+| `02` | **Practice** (`#practice`) | Slide 3 — *Practice & Improve* | **02 Practice** (`#practice`) | **Practice Zone** (`#practice-zone`), **Exam Preparation** (`#exam-preparation`) |
+| `03` | **Projects** (`#projects`) | Slide 4 — *Create & Build* | **03 Development** (`#projects`) | **Coding Playground** (`#coding-playground`), **Project Workspace** (`#project-workspace`) |
+| `04` | **About** (`#about`) | Slide 5 — *Analyze & Track* | **04 Tracking & Community** (`#about`) | **Performance Analytics** (`#performance-analytics`), **Developer Corner** (`#developer-corner`) |
+
+All links and shorthand CTA aliases (`#learn`, `#quiz`, `#progress`) are coordinated from a single source of truth in [`Frontend/src/utils/navigation.ts`](./Frontend/src/utils/navigation.ts).
 
 ---
 
@@ -16,33 +46,37 @@
 
 ```text
 EduNexus/
-├── .github/
-│   ├── ISSUE_TEMPLATE/        # Structured Bug Report & Feature Request YAML forms
-│   ├── PULL_REQUEST_TEMPLATE.md
-│   └── workflows/ci.yml       # Automated GitHub Actions CI (lint + full build)
-├── Frontend/                  # React 19 + Vite 8 + TypeScript + Tailwind CSS v4
-│   ├── index.html
-│   ├── package.json
-│   ├── vite.config.ts         # Proxies /api -> http://localhost:4000
-│   ├── tsconfig*.json
+├── docs/                               # Organized project documentation (Architecture, Frontend, API, DB)
+├── Frontend/                           # React 19 + Vite 8 + TypeScript + Tailwind CSS v4
+│   ├── index.html                      # Preloads, 7-role Google Fonts CSS2, CSP-hashed theme bootstrap
+│   ├── public/                         # _headers (strict CSP/HSTS/cache) & brand PNGs
+│   ├── vite.config.ts                  # Rolldown vendor splitting + /api -> :4000 dev proxy
 │   └── src/
-│       ├── components/        # Modular Navbar & Header UI primitives
-│       ├── App.tsx
-│       ├── main.tsx
-│       └── index.css
-├── backend/                   # Express 5 + TypeScript + Prisma 6 + Turso libSQL
-│   ├── .env.example           # Environment variable template
-│   ├── package.json
-│   ├── prisma/                # 10-model schema, SQL migrations, Turso runner & seed
-│   └── src/                   # Routes: /health, /auth, /courses, /platform, /progress
+│       ├── App.tsx                     # Splash lifecycle, inert isolation, landmarks & hash navigation
+│       ├── index.css                   # Tailwind v4 dark-mode sync, --in-oklab, skip-link & scroll rules
+│       ├── styles/fonts.css            # 7-role typography tokens & runtime data-font-preset switching
+│       ├── utils/                      # common, navigation, theme, fonts, cloudinary, slidesApi (+ index.ts)
+│       └── components/
+│           ├── common/                 # Reusable Material UI-style Card, Button, and SvgIcon primitives
+│           ├── SplashScreen/           # Lazy-loaded intro overlay (zero-rAF reduced-motion & Esc skip)
+│           ├── Navbar/                 # Sticky <header> with rainbow ribbons, segmented switch & popover
+│           └── Header/                 # Cloudinary banner, 5-slide DB slider & 4-section Material hub cards
+├── backend/                            # Express 5 + TypeScript + Prisma 6 + Turso libSQL
+│   ├── .env.example                    # Environment variable template
+│   ├── prisma/                         # 14-model schema, SQL migrations (0001-0003), Turso runner & seed
+│   └── src/
+│       ├── app.ts / server.ts          # Helmet/CORS/FetchMetadata middleware & graceful HTTP shutdown
+│       ├── config/ & db/               # Zod env validation & Turso libSQL / SQLite Prisma adapter
+│       ├── middleware/                 # Error handler, Fetch Metadata guard, rate limiter, auth guard
+│       ├── routes/                     # /api, /health, /platform, /slides, /courses, /auth, /progress
+│       └── utils/                      # common HTTP helpers, scrypt password, sessions & LRU+TTL cache
 ├── scripts/
-│   └── dev.mjs                # Starts Frontend + Backend concurrently with prefixed logs
-├── .oxlintrc.json             # Strict workspace Oxlint configuration (157 rules)
-├── CODE_OF_CONDUCT.md
-├── CONTRIBUTING.md
-├── LICENSE                    # MIT License
-├── SECURITY.md
-└── package.json               # Root monorepo scripts
+│   ├── dev.mjs                         # Starts Frontend + Backend concurrently with prefixed logs
+│   └── build-frontend.mjs              # CI / Cloudflare build runner (auto-install + frontend build)
+├── .github/workflows/ci.yml            # Automated CI (Prisma generate + 157-rule Oxlint + full build)
+├── .oxlintrc.json                      # Strict workspace Oxlint configuration (157 rules)
+├── wrangler.jsonc                      # Cloudflare Workers static SPA asset deployment config
+└── package.json                        # Root monorepo scripts
 ```
 
 ---
@@ -55,9 +89,9 @@ npm run install:all
 ```
 
 ### 2. Configure Backend Environment
-Copy [`backend/.env.example`](./backend/.env.example) to `backend/.env` and add your Turso `TURSO_DATABASE_URL` and **Database Auth Token** (or leave `TURSO_AUTH_TOKEN` empty to run against local SQLite `backend/prisma/dev.db`).
+Copy [`backend/.env.example`](./backend/.env.example) to `backend/.env` and add your Turso `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` (or leave `TURSO_AUTH_TOKEN` empty to use the local SQLite database at `backend/prisma/dev.db`).
 
-### 3. Generate Prisma Client, Migrate & Seed
+### 3. Generate Prisma Client, Apply Migrations & Seed
 ```powershell
 npm run db:setup
 ```
@@ -66,26 +100,8 @@ npm run db:setup
 ```powershell
 npm run dev
 ```
-- **Frontend**: `http://localhost:5173/` (proxies `/api/*` → `http://localhost:4000`)
-- **Backend API**: `http://localhost:4000/api`
-
----
-
-## Backend API Overview
-
-| Method & Endpoint | Description |
-| :--- | :--- |
-| `GET /api/health` | Live database probe (`turso-libsql` or `local-sqlite`), latency, and row counts |
-| `POST /api/auth/register` | Register a new learner account (`scrypt` hash + `HttpOnly` DB session cookie) |
-| `POST /api/auth/login` | Constant-time credential verification and session creation |
-| `POST /api/auth/logout` | Server-side session revocation and cookie cleanup |
-| `GET /api/auth/me` | Retrieve current authenticated user session |
-| `PATCH /api/auth/me` | Update display name and daily study goal |
-| `GET /api/courses` | List published courses (`?featured=`, `?pillar=`, `?level=`, `?search=`) |
-| `GET /api/courses/:slug` | Full course detail including modules, lessons, and practice questions |
-| `GET /api/platform/stats` | Aggregated live catalog metrics, difficulty breakdown, and course workloads |
-| `GET /api/progress/:slug` | Retrieve signed-in learner's completed lessons for a course |
-| `PUT /api/progress/lessons/:lessonId` | Persist lesson completion and recalculate enrollment progress |
+- **Frontend:** `http://localhost:5173/` (proxies `/api/*` → `http://localhost:4000`)
+- **Backend API:** `http://localhost:4000/api` (live route map + DB telemetry at `/api/health`)
 
 ---
 
@@ -93,23 +109,24 @@ npm run dev
 
 | Command | Description |
 | :--- | :--- |
-| `npm run dev` / `npm run dev:all` | Start **both** Frontend (`Frontend/`) and Backend (`backend/`) simultaneously |
+| `npm run dev` / `npm run dev:all` | Start **both** Frontend (`:5173`) and Backend (`:4000`) concurrently |
 | `npm run dev:frontend` | Start Vite frontend dev server only |
 | `npm run dev:backend` | Start Express + TypeScript backend only (`tsx watch`) |
-| `npm run build` / `npm run build:frontend` | Strict TypeScript check (`tsc -b`) and Vite production build (`Frontend/dist`) |
+| `npm run build` / `npm run build:frontend` | Strict TypeScript check (`tsc -b`) and Vite 8 production build (`Frontend/dist`) |
 | `npm run build:backend` | Compile backend TypeScript to `backend/dist/` |
 | `npm run build:all` | Build both Frontend and Backend |
-| `npm run lint` | Run Oxlint across `Frontend/`, `backend/`, and `scripts/` (157 rules) |
+| `npm run lint` | Run strict Oxlint across `Frontend/`, `backend/`, and `scripts/` (`157` rules) |
 | `npm run install:all` | Install dependencies for both `Frontend/` and `backend/` |
-| `npm run db:setup` | Generate Prisma Client, apply Turso migrations, and seed database |
+| `npm run db:setup` | Generate Prisma Client, apply migrations to Turso/SQLite, and seed all tables |
 | `npm run db:migrate:turso` | Apply pending SQL migrations to Turso Cloud |
-| `npm run db:seed` | Idempotently seed courses, modules, lessons, and practice questions |
+| `npm run db:seed` | Idempotently seed 6 courses, 12 modules, 23 lessons, 7 questions, and 5 hero slides |
 | `npm run db:studio` | Open Prisma Studio |
+| `npm run preview` | Preview the built production Frontend bundle locally |
 
 ---
 
 ## Community & Governance
-- **Contributing**: See [CONTRIBUTING.md](./CONTRIBUTING.md)
-- **Code of Conduct**: See [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md)
-- **Security Policy**: See [SECURITY.md](./SECURITY.md)
-- **License**: Released under the [MIT License](./LICENSE)
+- **Contributing:** [CONTRIBUTING.md](./CONTRIBUTING.md)
+- **Code of Conduct:** [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md)
+- **Security Policy:** [SECURITY.md](./SECURITY.md)
+- **License:** Released under the [MIT License](./LICENSE)

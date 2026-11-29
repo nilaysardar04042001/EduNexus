@@ -1,6 +1,6 @@
-/* HeaderImageSlider — Transparent Light Green + Yellow + Sky Blue Auto-Pausing Blank Slides
+/* HeaderImageSlider — 5-Slide Auto-Pausing Hero Carousel Overlay
  * Follows modern-web-guidance: carousel, motion, and performance (zero inline styles, zero blur cost)
- * - At rest: ONLY the 8 multi-colored floating slider dots are visible.
+ * - At rest: multi-colored floating slider dots remain visible.
  * - Navigation (Prev/Next) and Play/Pause buttons are preserved and smoothly appear on hover/focus/pause.
  */
 

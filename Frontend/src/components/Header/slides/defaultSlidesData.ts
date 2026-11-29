@@ -268,8 +268,8 @@ export const SLIDE_4_DEFAULT_DATA: HeaderSlideData = {
   closingLead: 'Think Creatively. Code Confidently. Build Something Amazing.',
   mottoBrand: 'EduNexus',
   mottoTagline: 'Learn by Doing. Build by Creating.',
-  primaryCta: { label: 'Start Building', href: '#projects', iconKey: 'rocket' },
-  secondaryCta: { label: 'Explore Projects', href: '#projects', iconKey: 'folder-open' },
+  primaryCta: { label: 'Start Building', href: '#coding-playground', iconKey: 'rocket' },
+  secondaryCta: { label: 'Explore Projects', href: '#project-workspace', iconKey: 'folder-open' },
   media: {
     publicId: EDUNEXUS_SLIDE4_IMAGE_PUBLIC_ID,
     version: EDUNEXUS_SLIDE4_IMAGE_VERSION,

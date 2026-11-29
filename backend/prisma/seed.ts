@@ -850,10 +850,10 @@ const SEED_HEADER_SLIDES: SeedHeaderSlideInput[] = [
     mottoBrand: 'EduNexus',
     mottoTagline: 'Learn by Doing. Build by Creating.',
     primaryCtaLabel: 'Start Building',
-    primaryCtaHref: '#projects',
+    primaryCtaHref: '#coding-playground',
     primaryCtaIcon: 'rocket',
     secondaryCtaLabel: 'Explore Projects',
-    secondaryCtaHref: '#projects',
+    secondaryCtaHref: '#project-workspace',
     secondaryCtaIcon: 'folder-open',
     mediaPublicId:
       'GE_ocBxAc8RG6_GxOSOFQOoMFuKXULnVHydO1aok3lfqO2YOX6HNs8LP5fV0IhA5aRHf8t6acEH6007otVegUvBP0M9NfUeQZLW27Sz0Fo7opNBQ_uJFG8rUW7eIEF72EerYbnxQLPB6M5qfG-npgg-RKzUXMuUqmxTJsQscw3MmYUtiUrDdBFl32jZdb_JD_x8ehfg',

@@ -2,8 +2,16 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Header } from './components/Header'
 import { Navbar } from './components/Navbar'
 import type { NavSectionId } from './components/Navbar'
-import { readStorage, scrollToElementById, scrollToTop, writeStorage } from './utils/common'
+import { readStorage, writeStorage } from './utils/common'
 import { initFontManagement } from './utils/fonts'
+import {
+  getInitialNavSection,
+  navigateToHashTarget,
+  navigateToNavSection,
+  normalizeHash,
+  resolveNavSectionFromHash,
+  resolveTargetIdFromHash,
+} from './utils/navigation'
 
 const SplashScreen = lazy(() => import('./components/SplashScreen'))
 
@@ -16,42 +24,11 @@ const SPLASH_FALLBACK = (
   />
 )
 
-const HASH_TO_NAV_SECTION: Readonly<Record<string, NavSectionId>> = {
-  home: 'home',
-  courses: 'courses',
-  learn: 'courses',
-  'learning-hub': 'courses',
-  'digital-library': 'courses',
-  practice: 'practice',
-  quiz: 'practice',
-  'practice-zone': 'practice',
-  'exam-preparation': 'practice',
-  projects: 'projects',
-  'coding-playground': 'projects',
-  'project-workspace': 'projects',
-  about: 'about',
-  progress: 'about',
-  'performance-analytics': 'about',
-  'developer-corner': 'about',
-}
-
-const HASH_TARGET_ALIAS: Readonly<Record<string, string>> = {
-  learn: 'learning-hub',
-  quiz: 'exam-preparation',
-  progress: 'performance-analytics',
-}
-
 function shouldShowInitialSplash(): boolean {
   if (typeof window === 'undefined') return false
   const params = new URLSearchParams(window.location.search)
   if (params.get('splash') === '1') return true
   return readStorage(SPLASH_SEEN_KEY, 'session') !== '1'
-}
-
-function getInitialNavSection(): NavSectionId {
-  if (typeof window === 'undefined') return 'home'
-  const rawHash = window.location.hash.replace(/^#/, '').toLowerCase()
-  return HASH_TO_NAV_SECTION[rawHash] ?? 'home'
 }
 
 function App() {
@@ -61,30 +38,15 @@ function App() {
 
   useEffect(() => initFontManagement(), [])
 
-  // Keep Navbar active section & alias hash anchors (#learn, #quiz, #progress) synced cleanly
+  // Keep Navbar active section & in-page anchor/CTA links synchronized via the central navigation map
   useEffect(() => {
     const handleHashChange = () => {
-      const rawHash = window.location.hash.replace(/^#/, '').toLowerCase()
-      if (!rawHash) return
-
-      const mappedSection = HASH_TO_NAV_SECTION[rawHash]
+      const mappedSection = navigateToHashTarget(window.location.hash)
       if (mappedSection) {
         setActiveSection(mappedSection)
       }
-
-      if (rawHash === 'home') {
-        scrollToTop()
-        return
-      }
-
-      const resolvedTargetId = HASH_TARGET_ALIAS[rawHash] ?? rawHash
-      if (resolvedTargetId !== rawHash) {
-        window.history.replaceState(null, '', `#${resolvedTargetId}`)
-      }
-      scrollToElementById(resolvedTargetId)
     }
 
-    // Handle repeated clicks on already-active in-page hash links (e.g., Slide CTAs or Hub Cards)
     const mainEl = mainRef.current
     const handleInPageLinkClick = (event: MouseEvent) => {
       const target = event.target
@@ -92,19 +54,21 @@ function App() {
       const anchor = target.closest('a[href^="#"]')
       if (!(anchor instanceof HTMLAnchorElement)) return
 
-      const rawHash = anchor.getAttribute('href')?.replace(/^#/, '').toLowerCase()
-      if (!rawHash) return
+      const rawHref = anchor.getAttribute('href')
+      if (!rawHref) return
 
-      const mappedSection = HASH_TO_NAV_SECTION[rawHash]
+      const normalized = normalizeHash(rawHref)
+      if (!normalized) return
+
+      const mappedSection = resolveNavSectionFromHash(normalized)
       if (mappedSection) {
         setActiveSection(mappedSection)
       }
 
-      const resolvedTargetId = HASH_TARGET_ALIAS[rawHash] ?? rawHash
-      if (resolvedTargetId !== rawHash) {
+      const resolvedTargetId = resolveTargetIdFromHash(normalized)
+      if (resolvedTargetId !== normalized) {
         event.preventDefault()
-        window.history.replaceState(null, '', `#${resolvedTargetId}`)
-        scrollToElementById(resolvedTargetId)
+        navigateToHashTarget(normalized)
       }
     }
 
@@ -119,17 +83,7 @@ function App() {
 
   const handleNavigate = useCallback((section: NavSectionId) => {
     setActiveSection(section)
-
-    if (section === 'home') {
-      if (window.location.hash !== '' && window.location.hash !== '#home') {
-        window.history.replaceState(null, '', '#home')
-      }
-      scrollToTop()
-      return
-    }
-
-    window.history.replaceState(null, '', `#${section}`)
-    scrollToElementById(section)
+    navigateToNavSection(section)
   }, [])
 
   const handleSplashFinish = useCallback(() => {
