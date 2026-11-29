@@ -6,26 +6,21 @@ import { faLaptopCode } from '@fortawesome/free-solid-svg-icons/faLaptopCode'
 import { faListCheck } from '@fortawesome/free-solid-svg-icons/faListCheck'
 import { faStopwatch } from '@fortawesome/free-solid-svg-icons/faStopwatch'
 import { faUsers } from '@fortawesome/free-solid-svg-icons/faUsers'
-import type { FaIconDefinition } from '../common'
+import type { CardColorMix, FaIconDefinition } from '../common'
 
 export type HeaderCardIconDef = FaIconDefinition
 
 export type HeaderSectionTheme = 'learning' | 'practice' | 'development' | 'tracking'
 
-export type HeaderCardColorMix =
-  | 'sky-mint'
-  | 'periwinkle-ice'
-  | 'mint-lemon'
-  | 'peach-butter'
-  | 'lavender-sky'
-  | 'rose-lilac'
-  | 'aqua-seafoam'
-  | 'coral-apricot'
+export type HeaderCardColorMix = CardColorMix
 
 export interface HeaderCardItem {
   readonly id: string
   readonly title: string
+  readonly subheader: string
+  readonly badge: string
   readonly tag: string
+  readonly chips: readonly string[]
   readonly description: string
   readonly actionLabel: string
   readonly href: string
@@ -53,7 +48,10 @@ export const DEFAULT_HEADER_CARD_SECTIONS: readonly HeaderCardSection[] = [
       {
         id: 'learning-hub',
         title: 'Learning Hub',
+        subheader: 'Structured Learning Paths',
+        badge: '6 CS Tracks',
         tag: 'Courses • Roadmaps • Tutorials',
+        chips: ['Courses', 'Roadmaps', 'Tutorials'],
         description:
           'Explore subject-wise Computer Science and programming courses with clear, step-by-step explanations.',
         actionLabel: 'Open Learning Hub',
@@ -64,7 +62,10 @@ export const DEFAULT_HEADER_CARD_SECTIONS: readonly HeaderCardSection[] = [
       {
         id: 'digital-library',
         title: 'Digital Library',
+        subheader: 'Curated Study References',
+        badge: 'Quick Notes',
         tag: 'Notes • Guides • Quick Revision',
+        chips: ['Notes', 'Guides', 'Quick Revision'],
         description:
           'Access organized study notes, concept cheat sheets, and topic references anytime you need them.',
         actionLabel: 'Browse Library',
@@ -84,7 +85,10 @@ export const DEFAULT_HEADER_CARD_SECTIONS: readonly HeaderCardSection[] = [
       {
         id: 'practice-zone',
         title: 'Practice Zone',
+        subheader: 'Hands-On Problem Drills',
+        badge: 'Topic MCQs',
         tag: 'MCQs • Logic • Coding Drills',
+        chips: ['MCQs', 'Logic', 'Coding Drills'],
         description:
           'Strengthen core concepts through interactive questions, topic-wise exercises, and problem sets.',
         actionLabel: 'Enter Practice Zone',
@@ -95,7 +99,10 @@ export const DEFAULT_HEADER_CARD_SECTIONS: readonly HeaderCardSection[] = [
       {
         id: 'exam-preparation',
         title: 'Exam Preparation',
+        subheader: 'Speed & Accuracy Tests',
+        badge: 'Timed Mocks',
         tag: 'Mock Tests • Timed Quizzes',
+        chips: ['Mock Tests', 'Timed Quizzes', 'Scores'],
         description:
           'Test your speed and accuracy with timed quizzes, mock examinations, and knowledge assessments.',
         actionLabel: 'Start Exam Prep',
@@ -115,7 +122,10 @@ export const DEFAULT_HEADER_CARD_SECTIONS: readonly HeaderCardSection[] = [
       {
         id: 'coding-playground',
         title: 'Coding Playground',
+        subheader: 'Multi-Language Sandbox',
+        badge: 'Live Editor',
         tag: 'Write • Run • Debug Code',
+        chips: ['Write', 'Run', 'Debug Code'],
         description:
           'Write, execute, and experiment with code directly in an interactive multi-language coding space.',
         actionLabel: 'Launch Playground',
@@ -126,7 +136,10 @@ export const DEFAULT_HEADER_CARD_SECTIONS: readonly HeaderCardSection[] = [
       {
         id: 'project-workspace',
         title: 'Project Workspace',
+        subheader: 'Structured App Delivery',
+        badge: 'Real Builds',
         tag: 'Files • Apps • Portfolio',
+        chips: ['Files', 'Apps', 'Portfolio'],
         description:
           'Organize development files, build practical software projects, and turn ideas into real applications.',
         actionLabel: 'Open Workspace',
@@ -146,7 +159,10 @@ export const DEFAULT_HEADER_CARD_SECTIONS: readonly HeaderCardSection[] = [
       {
         id: 'performance-analytics',
         title: 'Performance Analytics',
+        subheader: 'Actionable Growth Insights',
+        badge: 'Live Stats',
         tag: 'Scores • Milestones • Gaps',
+        chips: ['Scores', 'Milestones', 'Gaps'],
         description:
           'Track completed lessons, review quiz accuracy, spot weak areas, and celebrate learning milestones.',
         actionLabel: 'View Analytics',
@@ -157,7 +173,10 @@ export const DEFAULT_HEADER_CARD_SECTIONS: readonly HeaderCardSection[] = [
       {
         id: 'developer-corner',
         title: 'Developer Corner',
+        subheader: 'Community & Showcases',
+        badge: 'Peer Hub',
         tag: 'Discussions • Tips • Showcases',
+        chips: ['Discussions', 'Tips', 'Showcases'],
         description:
           'Share code approaches, explore developer guides, showcase projects, and learn alongside peers.',
         actionLabel: 'Visit Dev Corner',

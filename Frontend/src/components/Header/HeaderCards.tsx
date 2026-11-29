@@ -2,7 +2,15 @@ import { faArrowRight } from '@fortawesome/free-solid-svg-icons/faArrowRight'
 import { memo, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { cn, isDocumentHidden, subscribeDocumentVisibility } from '../../utils/common'
-import { SvgIcon } from '../common'
+import {
+  Button,
+  Card,
+  CardActions,
+  CardChips,
+  CardContent,
+  CardHeader,
+  CardMedia,
+} from '../common'
 import { DEFAULT_HEADER_CARD_SECTIONS } from './headerCardsData'
 import type { HeaderCardSection } from './headerCardsData'
 import './HeaderCards.css'
@@ -26,9 +34,9 @@ const LEGACY_CARD_CLASS_NAME =
   'flex h-full min-h-40 min-w-0 flex-col rounded-xl border border-white/85 bg-white/92 p-4 shadow-[0_10px_28px_-14px_rgba(15,23,42,0.2)] ring-1 ring-inset ring-white contain-[layout_style_paint] sm:min-h-48 sm:rounded-2xl sm:p-5 dark:border-white/15 dark:bg-slate-900/90 dark:shadow-[0_14px_34px_-14px_rgba(0,0,0,0.75)] dark:ring-white/10'
 
 /**
- * Organized 4-section platform hub grid rendered below the HeaderImage banner:
- * Learning, Practice, Development, and Tracking & Community — each grouping its 2 dedicated cards
- * with bespoke light color-mix palettes and GPU-composited ambient/hover animations.
+ * Organized 4-section platform hub rendered below the HeaderImage banner using
+ * composable Material UI–inspired Card primitives (Card, CardMedia, CardHeader,
+ * CardContent, CardChips, CardActions) with CSS subgrid alignment and light color-mix palettes.
  */
 export const HeaderCards = memo(function HeaderCards({
   sections = DEFAULT_HEADER_CARD_SECTIONS,
@@ -95,34 +103,42 @@ export const HeaderCards = memo(function HeaderCards({
 
               <div className="edunexus-section-cards">
                 {section.cards.map((card, cardIndex) => (
-                  <a
+                  <Card
                     key={card.id}
                     id={card.id}
-                    href={card.href}
-                    data-hub-card={card.id}
-                    data-card-mix={card.colorMix}
-                    data-card-stagger={(sectionIndex * 2 + cardIndex) % 8}
-                    className="edunexus-hub-card"
+                    hubCardId={card.id}
+                    colorMix={card.colorMix}
+                    staggerIndex={sectionIndex * 2 + cardIndex}
                   >
-                    <div className="edunexus-hub-card-top">
-                      <span className="edunexus-hub-icon" aria-hidden="true">
-                        <SvgIcon icon={card.icon} className="edunexus-hub-svg" />
-                      </span>
-                      <div className="edunexus-hub-copy">
-                        <h3 className="edunexus-hub-title">{card.title}</h3>
-                        <span className="edunexus-hub-tag">{card.tag}</span>
-                      </div>
-                    </div>
+                    <CardMedia
+                      icon={card.icon}
+                      iconClassName="edunexus-hub-svg"
+                      badge={card.badge}
+                    />
 
-                    <p className="edunexus-hub-desc">{card.description}</p>
+                    <CardHeader
+                      title={card.title}
+                      subheader={card.subheader}
+                      href={card.href}
+                    />
 
-                    <div className="edunexus-hub-foot">
-                      <span className="edunexus-hub-cta">
-                        <span>{card.actionLabel}</span>
-                        <SvgIcon icon={faArrowRight} className="edunexus-hub-arrow" />
-                      </span>
-                    </div>
-                  </a>
+                    <CardContent>
+                      <p className="edunexus-mui-card-desc">{card.description}</p>
+                      <CardChips items={card.chips} />
+                    </CardContent>
+
+                    <CardActions>
+                      <Button
+                        as="span"
+                        variant="contained"
+                        size="small"
+                        fullWidth
+                        endIcon={faArrowRight}
+                      >
+                        {card.actionLabel}
+                      </Button>
+                    </CardActions>
+                  </Card>
                 ))}
               </div>
             </section>

@@ -1,0 +1,593 @@
+/* Reusable Material UI (M3)–Inspired Card Architecture
+ * Primitives: Card (<article>), CardMedia, CardHeader, CardContent, CardChips, CardActions
+ * Features:
+ *   - Semantic <article> root with accessible stretched-link (.edunexus-mui-card-link::after)
+ *   - Material 3 dual-layer elevation shadows, tonal state layers, and Assist Chips
+ *   - 8 perceptual oklab light color-mix pastel washes (Light + Dark >= 4.5:1 contrast)
+ *   - CSS subgrid-ready 4-track vertical layout (media / header / content / actions)
+ *   - Compositor-only ambient aura & hover sheen gated by prefers-reduced-motion: no-preference
+ */
+
+.edunexus-mui-card {
+  --card-mix-a: #7dd3fc;
+  --card-mix-b: #86efac;
+  --card-mix-c: #bae6fd;
+  --card-accent: var(--sec-accent, #0284c7);
+  --card-action: var(--sec-action-light, #0369a1);
+  --card-base: #ffffff;
+  --card-tint-a: 24%;
+  --card-tint-b: 12%;
+  --card-tint-c: 20%;
+  --card-media-tint-a: 42%;
+  --card-media-tint-b: 32%;
+  --card-border-mix: 34%;
+  --card-border-base: rgba(15, 23, 42, 0.11);
+  --card-title: #0f172a;
+  --card-subheader: #334155;
+  --card-desc: #1e293b;
+  --card-surface-top: rgba(255, 255, 255, 0.78);
+  --card-chip-bg: rgba(255, 255, 255, 0.76);
+  --card-chip-border: color-mix(in oklab, var(--card-accent) 26%, rgba(15, 23, 42, 0.12));
+  --card-chip-text: #0f172a;
+  --card-badge-bg: rgba(255, 255, 255, 0.9);
+  --card-badge-text: #0f172a;
+  --card-aura-opacity: 0.4;
+  --card-sheen-color: rgba(255, 255, 255, 0.78);
+  --card-pattern-dot: color-mix(in oklab, var(--card-accent) 18%, transparent);
+  --card-elevation-1:
+    inset 0 1px 0 var(--card-surface-top),
+    0 1px 2px rgba(15, 23, 42, 0.08),
+    0 4px 12px -4px color-mix(in oklab, var(--card-mix-a) 34%, rgba(15, 23, 42, 0.14));
+  --card-elevation-3:
+    inset 0 1px 0 var(--card-surface-top),
+    0 4px 10px -2px rgba(15, 23, 42, 0.1),
+    0 16px 32px -12px color-mix(in oklab, var(--card-mix-a) 52%, rgba(15, 23, 42, 0.24));
+  --card-stagger: 0s;
+
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  scroll-margin-top: calc(var(--edunexus-navbar-height, 3.375rem) + 1rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto;
+  min-inline-size: 0;
+  border-radius: 1rem;
+  border: 1px solid color-mix(in oklab, var(--card-mix-a) var(--card-border-mix), var(--card-border-base));
+  background-color: var(--card-base);
+  background-image: linear-gradient(
+    145deg var(--in-oklab),
+    color-mix(in oklab, var(--card-mix-a) var(--card-tint-a), var(--card-base)) 0%,
+    color-mix(in oklab, var(--card-mix-b) var(--card-tint-b), var(--card-base)) 52%,
+    color-mix(in oklab, var(--card-mix-c) var(--card-tint-c), var(--card-base)) 100%
+  );
+  color: var(--card-title);
+  box-shadow: var(--card-elevation-1);
+  transition:
+    transform 210ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    box-shadow 220ms ease;
+}
+
+.edunexus-mui-card[data-card-variant="outlined"] {
+  box-shadow: none;
+  border-color: color-mix(in oklab, var(--card-accent) 34%, var(--card-border-base));
+}
+
+.edunexus-mui-card[data-card-variant="filled"] {
+  border-color: transparent;
+}
+
+/* Dark Theme Material Surface & Elevation Tokens (explicit meta + OS dark fallback) */
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .edunexus-mui-card {
+  --card-accent: var(--sec-accent-dark, #38bdf8);
+  --card-action: var(--sec-accent-dark, #38bdf8);
+  --card-base: #0b1633;
+  --card-tint-a: 18%;
+  --card-tint-b: 10%;
+  --card-tint-c: 16%;
+  --card-media-tint-a: 28%;
+  --card-media-tint-b: 22%;
+  --card-border-mix: 34%;
+  --card-border-base: rgba(148, 163, 184, 0.24);
+  --card-title: #ffffff;
+  --card-subheader: #cbd5e1;
+  --card-desc: #dce6f5;
+  --card-surface-top: rgba(255, 255, 255, 0.14);
+  --card-chip-bg: rgba(15, 23, 42, 0.62);
+  --card-chip-border: color-mix(in oklab, var(--card-mix-a) 36%, rgba(148, 163, 184, 0.26));
+  --card-chip-text: #f1f5f9;
+  --card-badge-bg: rgba(2, 6, 23, 0.82);
+  --card-badge-text: #f8fafc;
+  --card-aura-opacity: 0.26;
+  --card-sheen-color: rgba(255, 255, 255, 0.22);
+  --card-pattern-dot: color-mix(in oklab, var(--card-mix-a) 24%, transparent);
+  --card-elevation-1:
+    inset 0 1px 0 var(--card-surface-top),
+    0 2px 6px rgba(0, 0, 0, 0.42),
+    0 8px 20px -10px rgba(0, 0, 0, 0.74);
+  --card-elevation-3:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 6px 14px -4px rgba(0, 0, 0, 0.56),
+    0 18px 36px -12px color-mix(in oklab, var(--card-mix-a) 32%, rgba(0, 0, 0, 0.88));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .edunexus-mui-card {
+    --card-accent: var(--sec-accent-dark, #38bdf8);
+    --card-action: var(--sec-accent-dark, #38bdf8);
+    --card-base: #0b1633;
+    --card-tint-a: 18%;
+    --card-tint-b: 10%;
+    --card-tint-c: 16%;
+    --card-media-tint-a: 28%;
+    --card-media-tint-b: 22%;
+    --card-border-mix: 34%;
+    --card-border-base: rgba(148, 163, 184, 0.24);
+    --card-title: #ffffff;
+    --card-subheader: #cbd5e1;
+    --card-desc: #dce6f5;
+    --card-surface-top: rgba(255, 255, 255, 0.14);
+    --card-chip-bg: rgba(15, 23, 42, 0.62);
+    --card-chip-border: color-mix(in oklab, var(--card-mix-a) 36%, rgba(148, 163, 184, 0.26));
+    --card-chip-text: #f1f5f9;
+    --card-badge-bg: rgba(2, 6, 23, 0.82);
+    --card-badge-text: #f8fafc;
+    --card-aura-opacity: 0.26;
+    --card-sheen-color: rgba(255, 255, 255, 0.22);
+    --card-pattern-dot: color-mix(in oklab, var(--card-mix-a) 24%, transparent);
+    --card-elevation-1:
+      inset 0 1px 0 var(--card-surface-top),
+      0 2px 6px rgba(0, 0, 0, 0.42),
+      0 8px 20px -10px rgba(0, 0, 0, 0.74);
+    --card-elevation-3:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 6px 14px -4px rgba(0, 0, 0, 0.56),
+      0 18px 36px -12px color-mix(in oklab, var(--card-mix-a) 32%, rgba(0, 0, 0, 0.88));
+  }
+}
+
+/* 8 Distinct Soft Light Color-Mix Palettes */
+.edunexus-mui-card[data-card-mix="sky-mint"] {
+  --card-mix-a: #7dd3fc;
+  --card-mix-b: #86efac;
+  --card-mix-c: #a5f3fc;
+}
+
+.edunexus-mui-card[data-card-mix="periwinkle-ice"] {
+  --card-mix-a: #a5b4fc;
+  --card-mix-b: #67e8f9;
+  --card-mix-c: #bae6fd;
+}
+
+.edunexus-mui-card[data-card-mix="mint-lemon"] {
+  --card-mix-a: #86efac;
+  --card-mix-b: #fde68a;
+  --card-mix-c: #a7f3d0;
+}
+
+.edunexus-mui-card[data-card-mix="peach-butter"] {
+  --card-mix-a: #fdba74;
+  --card-mix-b: #fef08a;
+  --card-mix-c: #fed7aa;
+}
+
+.edunexus-mui-card[data-card-mix="lavender-sky"] {
+  --card-mix-a: #d8b4fe;
+  --card-mix-b: #7dd3fc;
+  --card-mix-c: #e9d5ff;
+}
+
+.edunexus-mui-card[data-card-mix="rose-lilac"] {
+  --card-mix-a: #fda4af;
+  --card-mix-b: #c4b5fd;
+  --card-mix-c: #fbcfe8;
+}
+
+.edunexus-mui-card[data-card-mix="aqua-seafoam"] {
+  --card-mix-a: #5eead4;
+  --card-mix-b: #86efac;
+  --card-mix-c: #99f6e4;
+}
+
+.edunexus-mui-card[data-card-mix="coral-apricot"] {
+  --card-mix-a: #fca5a5;
+  --card-mix-b: #fcd34d;
+  --card-mix-c: #fecaca;
+}
+
+/* Organic staggered ambient drift phases across sibling cards */
+.edunexus-mui-card[data-card-stagger="1"] {
+  --card-stagger: -1.6s;
+}
+
+.edunexus-mui-card[data-card-stagger="2"] {
+  --card-stagger: -3.2s;
+}
+
+.edunexus-mui-card[data-card-stagger="3"] {
+  --card-stagger: -4.8s;
+}
+
+.edunexus-mui-card[data-card-stagger="4"] {
+  --card-stagger: -6.4s;
+}
+
+.edunexus-mui-card[data-card-stagger="5"] {
+  --card-stagger: -8s;
+}
+
+.edunexus-mui-card[data-card-stagger="6"] {
+  --card-stagger: -9.6s;
+}
+
+.edunexus-mui-card[data-card-stagger="7"] {
+  --card-stagger: -11.2s;
+}
+
+/* Soft breathing radial light-mix aura behind card regions (z-index: -1 inside isolated card) */
+.edunexus-mui-card::before {
+  content: "";
+  position: absolute;
+  inset: -35%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--card-aura-opacity);
+  background:
+    radial-gradient(
+      circle at 20% 20%,
+      color-mix(in oklab, var(--card-mix-a) 68%, transparent) 0%,
+      transparent 55%
+    ),
+    radial-gradient(
+      circle at 82% 80%,
+      color-mix(in oklab, var(--card-mix-b) 64%, transparent) 0%,
+      transparent 58%
+    );
+}
+
+/* Diagonal luminous sheen gliding smoothly across the Material card on pointer hover */
+.edunexus-mui-card::after {
+  content: "";
+  position: absolute;
+  inset-block: -15%;
+  inset-inline-start: 0;
+  inline-size: 46%;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--card-sheen-color) 50%,
+    transparent 100%
+  );
+  transform: translate3d(-160%, 0, 0) skewX(-20deg);
+}
+
+/* ==========================================================================
+ * REGION 1: MATERIAL CARD MEDIA (Top Pastel Visual Cover Band + Avatar + Badge)
+ * ========================================================================== */
+
+.edunexus-mui-card-media {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.56rem 0.8rem;
+  border-bottom: 1px solid color-mix(in oklab, var(--card-accent) 20%, rgba(148, 163, 184, 0.2));
+  background-image:
+    radial-gradient(circle, var(--card-pattern-dot) 1px, transparent 1.25px),
+    linear-gradient(
+      115deg var(--in-oklab),
+      color-mix(in oklab, var(--card-mix-a) var(--card-media-tint-a), var(--card-base)) 0%,
+      color-mix(in oklab, var(--card-mix-b) var(--card-media-tint-b), var(--card-base)) 100%
+    );
+  background-size:
+    12px 12px,
+    100% 100%;
+}
+
+.edunexus-mui-card-avatar {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.35rem;
+  block-size: 2.35rem;
+  border-radius: 0.74rem;
+  border: 1px solid color-mix(in oklab, var(--card-accent) 44%, var(--card-surface-top));
+  background-color: var(--card-badge-bg);
+  background-image: linear-gradient(
+    145deg var(--in-oklab),
+    color-mix(in oklab, var(--card-mix-a) 22%, var(--card-badge-bg)) 0%,
+    color-mix(in oklab, var(--card-mix-b) 14%, var(--card-badge-bg)) 100%
+  );
+  color: var(--card-accent);
+  box-shadow:
+    inset 0 1px 0 var(--card-surface-top),
+    0 3px 10px -4px color-mix(in oklab, var(--card-accent) 40%, rgba(15, 23, 42, 0.2));
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.edunexus-mui-card-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in oklab, var(--card-accent) 34%, transparent);
+  background-color: var(--card-badge-bg);
+  padding: 0.18rem 0.54rem;
+  font-family: var(--edunexus-font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: var(--card-action);
+  font-size-adjust: ch-width from-font;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+/* ==========================================================================
+ * REGION 2: MATERIAL CARD HEADER (Title + Stretched Link + Subheader)
+ * ========================================================================== */
+
+.edunexus-mui-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding: 0.68rem 0.8rem 0.22rem;
+}
+
+.edunexus-mui-card-heading-group {
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+}
+
+.edunexus-mui-card-title {
+  margin: 0;
+  font-family: var(--edunexus-font-heading);
+  font-size: clamp(0.9rem, 0.84rem + 0.28cqi, 1.02rem);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  color: var(--card-title);
+}
+
+.edunexus-mui-card-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Accessible stretched-link pattern: entire Material Card becomes one click target */
+.edunexus-mui-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.edunexus-mui-card-link:focus-visible {
+  outline: none;
+}
+
+.edunexus-mui-card-subheader {
+  margin: 0;
+  font-family: var(--edunexus-font-editorial);
+  font-size: clamp(0.71rem, 0.69rem + 0.14cqi, 0.78rem);
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--card-subheader);
+}
+
+/* Elevate any secondary interactive elements cleanly above the stretched link */
+.edunexus-mui-card:has(a.edunexus-mui-card-link) :is(a:not(.edunexus-mui-card-link), button) {
+  position: relative;
+  z-index: 2;
+}
+
+/* ==========================================================================
+ * REGION 3: MATERIAL CARD CONTENT (Body Description + M3 Assist Chips)
+ * ========================================================================== */
+
+.edunexus-mui-card-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.2rem 0.8rem 0.62rem;
+  min-inline-size: 0;
+}
+
+.edunexus-mui-card-desc {
+  margin: 0;
+  font-family: var(--edunexus-font-body);
+  font-size: clamp(0.74rem, 0.72rem + 0.14cqi, 0.82rem);
+  line-height: 1.44;
+  color: var(--card-desc);
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+/* Material M3 Assist Chips */
+.edunexus-mui-chips {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  flex-wrap: balance;
+  gap: 0.3rem;
+}
+
+.edunexus-mui-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--card-chip-border);
+  background-color: var(--card-chip-bg);
+  padding: 0.14rem 0.44rem;
+  font-family: var(--edunexus-font-mono);
+  font-size: 0.63rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--card-chip-text);
+  font-size-adjust: ch-width from-font;
+}
+
+.edunexus-mui-chip-dot {
+  inline-size: 0.32rem;
+  block-size: 0.32rem;
+  border-radius: 9999px;
+  background-color: var(--card-accent);
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+ * REGION 4: MATERIAL CARD ACTIONS (Hairline Divider + Material UI Buttons)
+ * ========================================================================== */
+
+.edunexus-mui-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.56rem 0.8rem 0.72rem;
+  border-top: 1px solid color-mix(in oklab, var(--card-accent) 18%, rgba(148, 163, 184, 0.22));
+}
+
+/* ==========================================================================
+ * INTERACTION STATES (Target, Focus-Visible, Hover, Active Press & Animations)
+ * ========================================================================== */
+
+.edunexus-mui-card:target {
+  border-color: color-mix(in oklab, var(--card-accent) 78%, transparent);
+  box-shadow:
+    0 0 0 2px color-mix(in oklab, var(--card-accent) 36%, transparent),
+    var(--card-elevation-3);
+}
+
+.edunexus-mui-card:has(a.edunexus-mui-card-link:focus-visible),
+.edunexus-mui-card:focus-visible {
+  outline: 2px solid var(--card-accent);
+  outline-offset: 2px;
+}
+
+@keyframes edunexus-mui-aura-drift {
+  0%,
+  100% {
+    transform: translate3d(-4%, -3%, 0) scale(1);
+    opacity: calc(var(--card-aura-opacity) * 0.85);
+  }
+  50% {
+    transform: translate3d(5%, 4%, 0) scale(1.06);
+    opacity: calc(var(--card-aura-opacity) * 1.18);
+  }
+}
+
+@keyframes edunexus-mui-sheen-sweep {
+  0% {
+    transform: translate3d(-150%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(340%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+@media (hover: hover) {
+  .edunexus-mui-card:hover {
+    border-color: color-mix(in oklab, var(--card-accent) 68%, transparent);
+    box-shadow: var(--card-elevation-3);
+  }
+
+  /* Stationary icon container enhancement: crisp border + gentle glow, zero movement */
+  .edunexus-mui-card:hover .edunexus-mui-card-avatar {
+    border-color: color-mix(in oklab, var(--card-accent) 72%, var(--card-surface-top));
+    box-shadow:
+      inset 0 1px 0 var(--card-surface-top),
+      0 6px 14px -5px color-mix(in oklab, var(--card-accent) 55%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .edunexus-mui-card::before {
+    animation: edunexus-mui-aura-drift 11s ease-in-out var(--card-stagger) infinite;
+  }
+
+  .edunexus-mui-card:active {
+    transform: scale(0.985);
+  }
+
+  @media (hover: hover) {
+    .edunexus-mui-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .edunexus-mui-card:hover:active {
+      transform: translateY(-1px) scale(0.985);
+    }
+
+    .edunexus-mui-card:hover::after {
+      animation: edunexus-mui-sheen-sweep 760ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  }
+}
+
+/* Pause ambient GPU animations whenever an ancestor container applies .is-paused */
+.is-paused .edunexus-mui-card::before,
+.is-paused .edunexus-mui-card::after {
+  animation-play-state: paused;
+}
+
+@supports not (font-size-adjust: from-font) {
+  .edunexus-mui-card-badge,
+  .edunexus-mui-chip {
+    font-size: 0.65rem;
+    line-height: 1.25;
+  }
+}
+
+@media (forced-colors: active) {
+  .edunexus-mui-card::before,
+  .edunexus-mui-card::after {
+    display: none;
+  }
+
+  .edunexus-mui-card,
+  .edunexus-mui-card-media,
+  .edunexus-mui-card-avatar,
+  .edunexus-mui-card-badge,
+  .edunexus-mui-chip {
+    background-image: none;
+    background-color: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .edunexus-mui-card-title,
+  .edunexus-mui-card-subheader,
+  .edunexus-mui-card-desc {
+    color: CanvasText;
+  }
+
+  .edunexus-mui-card-badge {
+    color: LinkText;
+  }
+
+  .edunexus-mui-card-actions,
+  .edunexus-mui-card-media {
+    border-color: CanvasText;
+  }
+}
