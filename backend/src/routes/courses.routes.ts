@@ -1,16 +1,19 @@
 import { Router } from 'express'
 import { z } from 'zod'
 import { env } from '../config/env.js'
-import { databaseProvider, prisma } from '../db/prisma.js'
+import { prisma } from '../db/prisma.js'
 import { HttpError } from '../middleware/errorHandler.js'
+import {
+  createSlugParamSchema,
+  debugProviderField,
+  setPublicCacheHeaders,
+} from '../utils/common.js'
 import { TtlCache } from '../utils/ttlCache.js'
 
 export const coursesRouter = Router()
 
 const courseListCache = new TtlCache<unknown>(env.CACHE_TTL_MS, 32)
 const courseDetailCache = new TtlCache<unknown>(env.CACHE_TTL_MS, 64)
-const isProd = env.NODE_ENV === 'production'
-const debugProviderField = isProd ? {} : { provider: databaseProvider }
 
 function parseQuestionOptions(rawJson: string): string[] {
   try {
@@ -31,24 +34,14 @@ const listCoursesQuerySchema = z.object({
   search: z.string().trim().min(1).max(100).optional(),
 })
 
-const slugParamSchema = z.object({
-  slug: z
-    .string()
-    .trim()
-    .min(1)
-    .max(120)
-    .regex(/^[a-z0-9-]+$/, 'Invalid course slug format'),
-})
+const slugParamSchema = createSlugParamSchema('course', 120)
 
 /** GET /api/courses — List published courses with outcomes & tool badges (TTL-cached for edge speed) */
 coursesRouter.get('/', async (req, res) => {
   const query = listCoursesQuerySchema.parse(req.query)
   const cacheKey = JSON.stringify(query)
 
-  res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300')
-  if (!isProd) {
-    res.setHeader('X-Database-Provider', databaseProvider)
-  }
+  setPublicCacheHeaders(res)
 
   const cached = courseListCache.get(cacheKey)
   if (cached !== undefined) {
@@ -148,10 +141,7 @@ coursesRouter.get('/', async (req, res) => {
 coursesRouter.get('/:slug', async (req, res) => {
   const { slug } = slugParamSchema.parse(req.params)
 
-  res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300')
-  if (!isProd) {
-    res.setHeader('X-Database-Provider', databaseProvider)
-  }
+  setPublicCacheHeaders(res)
 
   const cached = courseDetailCache.get(slug)
   if (cached !== undefined) {

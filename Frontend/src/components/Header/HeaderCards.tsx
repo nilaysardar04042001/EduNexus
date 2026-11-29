@@ -1,28 +1,11 @@
 import { faArrowRight } from '@fortawesome/free-solid-svg-icons/faArrowRight'
-import { memo } from 'react'
+import { memo, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
+import { cn, isDocumentHidden, subscribeDocumentVisibility } from '../../utils/common'
+import { SvgIcon } from '../common'
 import { DEFAULT_HEADER_CARD_SECTIONS } from './headerCardsData'
-import type { HeaderCardIconDef, HeaderCardSection } from './headerCardsData'
+import type { HeaderCardSection } from './headerCardsData'
 import './HeaderCards.css'
-
-function HubIcon({
-  icon,
-  className = 'edunexus-hub-svg',
-}: {
-  icon: HeaderCardIconDef
-  className?: string
-}) {
-  const [width, height, , , svgPathData] = icon.icon
-  return (
-    <svg viewBox={`0 0 ${width} ${height}`} aria-hidden="true" focusable="false" className={className}>
-      {Array.isArray(svgPathData) ? (
-        svgPathData.map((d) => <path key={d} fill="currentColor" d={d} />)
-      ) : (
-        <path fill="currentColor" d={svgPathData} />
-      )}
-    </svg>
-  )
-}
 
 export interface HeaderCardsProps {
   /** Optional custom logical sections overriding the default 4-section EduNexus card organization */
@@ -33,6 +16,8 @@ export interface HeaderCardsProps {
   middle?: ReactNode
   /** Optional legacy custom slot for a 3-column override */
   right?: ReactNode
+  /** Pause ambient light-mix card animations (e.g. while SplashScreen covers the viewport) */
+  paused?: boolean
   /** Optional extra classes on the outer cards section */
   className?: string
 }
@@ -43,21 +28,30 @@ const LEGACY_CARD_CLASS_NAME =
 /**
  * Organized 4-section platform hub grid rendered below the HeaderImage banner:
  * Learning, Practice, Development, and Tracking & Community — each grouping its 2 dedicated cards
- * inside the signature sky -> light green -> yellow ochre -> light red -> sky gradient parent.
+ * with bespoke light color-mix palettes and GPU-composited ambient/hover animations.
  */
 export const HeaderCards = memo(function HeaderCards({
   sections = DEFAULT_HEADER_CARD_SECTIONS,
   left,
   middle,
   right,
+  paused = false,
   className = '',
 }: HeaderCardsProps) {
+  const [isTabHidden, setIsTabHidden] = useState(isDocumentHidden)
   const hasLegacySlots = left !== undefined || middle !== undefined || right !== undefined
+
+  useEffect(() => subscribeDocumentVisibility(setIsTabHidden), [])
+
+  const isAmbientPaused = paused || isTabHidden
 
   return (
     <div
       data-header-section="header-cards"
-      className={`flex w-full flex-1 flex-col px-2 py-2.5 sm:px-2.5 sm:py-3 lg:px-3.5 lg:py-3.5 ${className}`.trim()}
+      className={cn(
+        'flex w-full flex-1 flex-col px-2 py-2.5 sm:px-2.5 sm:py-3 lg:px-3.5 lg:py-3.5',
+        className,
+      )}
     >
       {hasLegacySlots ? (
         <div
@@ -75,8 +69,11 @@ export const HeaderCards = memo(function HeaderCards({
           </div>
         </div>
       ) : (
-        <div className="edunexus-cards-shell" data-header-cards-parent="true">
-          {sections.map((section) => (
+        <div
+          className={cn('edunexus-cards-shell', isAmbientPaused && 'is-paused')}
+          data-header-cards-parent="true"
+        >
+          {sections.map((section, sectionIndex) => (
             <section
               key={section.id}
               id={section.anchorId}
@@ -97,17 +94,19 @@ export const HeaderCards = memo(function HeaderCards({
               </div>
 
               <div className="edunexus-section-cards">
-                {section.cards.map((card) => (
+                {section.cards.map((card, cardIndex) => (
                   <a
                     key={card.id}
                     id={card.id}
                     href={card.href}
                     data-hub-card={card.id}
+                    data-card-mix={card.colorMix}
+                    data-card-stagger={(sectionIndex * 2 + cardIndex) % 8}
                     className="edunexus-hub-card"
                   >
                     <div className="edunexus-hub-card-top">
                       <span className="edunexus-hub-icon" aria-hidden="true">
-                        <HubIcon icon={card.icon} />
+                        <SvgIcon icon={card.icon} className="edunexus-hub-svg" />
                       </span>
                       <div className="edunexus-hub-copy">
                         <h3 className="edunexus-hub-title">{card.title}</h3>
@@ -120,7 +119,7 @@ export const HeaderCards = memo(function HeaderCards({
                     <div className="edunexus-hub-foot">
                       <span className="edunexus-hub-cta">
                         <span>{card.actionLabel}</span>
-                        <HubIcon icon={faArrowRight} className="edunexus-hub-arrow" />
+                        <SvgIcon icon={faArrowRight} className="edunexus-hub-arrow" />
                       </span>
                     </div>
                   </a>

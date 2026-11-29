@@ -1,6 +1,6 @@
 import { Router } from 'express'
-import { env } from '../config/env.js'
-import { databaseProvider, prisma } from '../db/prisma.js'
+import { prisma } from '../db/prisma.js'
+import { debugProviderField } from '../utils/common.js'
 
 export const healthRouter = Router()
 
@@ -21,7 +21,7 @@ healthRouter.get('/', async (_req, res) => {
     timestamp: new Date().toISOString(),
     database: {
       connected: true,
-      ...(env.NODE_ENV === 'production' ? {} : { provider: databaseProvider }),
+      ...debugProviderField,
       latencyMs,
       courses,
       modules,

@@ -5,6 +5,7 @@ import type {
   HeaderSlideMediaData,
   HeaderSlideThemeKey,
 } from '../components/Header/slides/types'
+import { fetchJsonWithTimeout, isRecord } from './common'
 
 const VALID_THEMES = new Set<HeaderSlideThemeKey>([
   'welcome',
@@ -27,10 +28,6 @@ const VALID_ACCENTS = new Set<HeaderSlideAccentKey>([
 
 let cachedDbSlides: readonly HeaderSlideData[] | null = null
 let inFlightSlidesPromise: Promise<readonly HeaderSlideData[] | null> | null = null
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
-}
 
 function parseMedia(raw: unknown): HeaderSlideMediaData | null {
   if (!isRecord(raw) || typeof raw.publicId !== 'string' || raw.publicId.length === 0) {
@@ -144,44 +141,19 @@ function parseSlide(raw: unknown): HeaderSlideData | null {
   }
 }
 
-const SLIDES_FETCH_TIMEOUT_MS = 4500
-
 async function requestSlidesOnce(): Promise<{
   slides: readonly HeaderSlideData[] | null
   retryable: boolean
 }> {
-  const controller = new AbortController()
-  const timeoutId = window.setTimeout(() => {
-    controller.abort()
-  }, SLIDES_FETCH_TIMEOUT_MS)
-
-  try {
-    const response = await fetch('/api/slides', {
-      headers: { Accept: 'application/json' },
-      signal: controller.signal,
-    })
-
-    if (!response.ok) {
-      return { slides: null, retryable: response.status >= 500 }
-    }
-
-    const contentType = response.headers.get('content-type') ?? ''
-    if (!contentType.includes('application/json')) {
-      return { slides: null, retryable: false }
-    }
-
-    const body: unknown = await response.json()
-    if (!isRecord(body) || !Array.isArray(body.data)) {
-      return { slides: null, retryable: false }
-    }
-
-    const parsed = body.data.map(parseSlide).filter((s): s is HeaderSlideData => s !== null)
-    return { slides: parsed.length > 0 ? parsed : null, retryable: false }
-  } catch {
-    return { slides: null, retryable: false }
-  } finally {
-    window.clearTimeout(timeoutId)
+  const result = await fetchJsonWithTimeout('/api/slides', 4500)
+  if (!result.ok || !isRecord(result.data) || !Array.isArray(result.data.data)) {
+    return { slides: null, retryable: result.retryable }
   }
+
+  const parsed = result.data.data
+    .map(parseSlide)
+    .filter((slide): slide is HeaderSlideData => slide !== null)
+  return { slides: parsed.length > 0 ? parsed : null, retryable: false }
 }
 
 /**

@@ -1,5 +1,6 @@
 import { memo } from 'react'
 import type { ReactNode } from 'react'
+import { cn } from '../../utils/common'
 import { HeaderCards } from './HeaderCards'
 import type { HeaderCardSection } from './headerCardsData'
 import { HeaderImage } from './HeaderImage'
@@ -42,12 +43,21 @@ export const Header = memo(function Header({
 }: HeaderProps) {
   return (
     <div
-      className={`relative flex min-h-[calc(100dvh-var(--edunexus-navbar-height,3.375rem))] w-full flex-col border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 ${className}`.trim()}
+      className={cn(
+        'relative flex min-h-[calc(100dvh-var(--edunexus-navbar-height,3.375rem))] w-full flex-col border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900',
+        className,
+      )}
     >
       {showBanner && <HeaderImage slides={slides} paused={paused} />}
 
       {children === undefined ? (
-        <HeaderCards sections={sections} left={left} middle={middle ?? center} right={right} />
+        <HeaderCards
+          sections={sections}
+          left={left}
+          middle={middle ?? center}
+          right={right}
+          paused={paused}
+        />
       ) : (
         <div className="flex w-full flex-1 flex-col px-2 py-3 sm:px-2.5 sm:py-3.5 lg:px-3.5 lg:py-4">
           {children}

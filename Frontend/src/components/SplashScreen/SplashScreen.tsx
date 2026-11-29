@@ -1,4 +1,10 @@
 import { Fragment, memo, useEffect, useRef, useState } from 'react'
+import {
+  cn,
+  isDocumentHidden,
+  prefersReducedMotion,
+  subscribeDocumentVisibility,
+} from '../../utils/common'
 import { FloatingIcons } from './FloatingIcons'
 import { SplashLogo } from './SplashLogo'
 import { WaveBackground } from './WaveBackground'
@@ -43,9 +49,7 @@ export const SplashScreen = memo(function SplashScreen({
   footerPlatformText = 'Your Learning & Practice Platform',
 }: SplashScreenProps) {
   const [isExiting, setIsExiting] = useState(false)
-  const [isTabHidden, setIsTabHidden] = useState(
-    () => typeof document !== 'undefined' && document.hidden,
-  )
+  const [isTabHidden, setIsTabHidden] = useState(isDocumentHidden)
 
   // DOM refs for 60fps GPU-composited progress updates with ZERO React re-renders
   const barFillRef = useRef<HTMLDivElement>(null)
@@ -66,24 +70,14 @@ export const SplashScreen = memo(function SplashScreen({
   }, [isReady])
 
   // Pause decorative animations when tab is hidden
-  useEffect(() => {
-    const syncVisibility = () => {
-      setIsTabHidden(document.hidden)
-    }
-    document.addEventListener('visibilitychange', syncVisibility)
-    return () => {
-      document.removeEventListener('visibilitychange', syncVisibility)
-    }
-  }, [])
+  useEffect(() => subscribeDocumentVisibility(setIsTabHidden), [])
 
   // Zero-re-render rAF progress loop (with reduced-motion fast path, hidden-tab clock pause & Escape skip)
   useEffect(() => {
     hasCompletedRef.current = false
 
     const safeDuration = Math.max(400, duration)
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const isReducedMotion = prefersReducedMotion()
 
     let rafId: number | null = null
     let exitTimerId: number | null = null
@@ -128,7 +122,7 @@ export const SplashScreen = memo(function SplashScreen({
       applyProgressToDom(100)
       setIsExiting(true)
 
-      if (immediate || prefersReducedMotion) {
+      if (immediate || isReducedMotion) {
         onFinishRef.current?.()
         return
       }
@@ -145,7 +139,7 @@ export const SplashScreen = memo(function SplashScreen({
     }
     window.addEventListener('keydown', handleKeyDown)
 
-    if (prefersReducedMotion) {
+    if (isReducedMotion) {
       // Static reduced-motion path: zero rAF churn, instant dismissal once ready
       const reducedHoldMs = Math.min(safeDuration, REDUCED_MOTION_MAX_DURATION_MS)
       applyProgressToDom(isReadyRef.current ? 100 : 75)
@@ -233,9 +227,11 @@ export const SplashScreen = memo(function SplashScreen({
   return (
     <div
       aria-busy={!isExiting}
-      className={`edunexus-splash-root fixed inset-0 z-100 flex flex-col items-center justify-between bg-[radial-gradient(ellipse_at_top,#081d58_0%,#030e30_48%,#02081f_100%)] text-white ${
-        isExiting ? 'pointer-events-none opacity-0' : 'opacity-100'
-      } ${shouldPauseAmbient ? 'is-paused' : ''}`.trim()}
+      className={cn(
+        'edunexus-splash-root fixed inset-0 z-100 flex flex-col items-center justify-between bg-[radial-gradient(ellipse_at_top,#081d58_0%,#030e30_48%,#02081f_100%)] text-white',
+        isExiting ? 'pointer-events-none opacity-0' : 'opacity-100',
+        shouldPauseAmbient && 'is-paused',
+      )}
     >
       {/* Background Luminous Waves & Floating Educational Icons */}
       <WaveBackground />

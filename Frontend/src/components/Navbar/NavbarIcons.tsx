@@ -8,10 +8,11 @@ import { faMoon } from '@fortawesome/free-solid-svg-icons/faMoon'
 import { faRightToBracket } from '@fortawesome/free-solid-svg-icons/faRightToBracket'
 import { faSun } from '@fortawesome/free-solid-svg-icons/faSun'
 import { faUserPlus } from '@fortawesome/free-solid-svg-icons/faUserPlus'
+import { SvgIcon } from '../common'
+import type { FaIconDefinition } from '../common'
 import type { NavSectionId } from './types'
 
 export type NavIconName = NavSectionId
-type FaIconDefinition = typeof faHouse
 
 const NAV_ICON_MAP: Record<NavIconName, FaIconDefinition> = {
   home: faHouse,
@@ -21,35 +22,6 @@ const NAV_ICON_MAP: Record<NavIconName, FaIconDefinition> = {
   about: faCircleInfo,
 }
 
-/**
- * Zero-overhead official Font Awesome 7 SVG renderer.
- * Reads [width, height, , , svgPathData] directly from @fortawesome/free-solid-svg-icons/*
- * without pulling the ~154 KB @fortawesome/fontawesome-svg-core runtime into V8 heap memory.
- */
-function FaSvgIcon({
-  icon,
-  className,
-}: {
-  icon: FaIconDefinition
-  className: string
-}) {
-  const [width, height, , , svgPathData] = icon.icon
-  return (
-    <svg
-      viewBox={`0 0 ${width} ${height}`}
-      aria-hidden="true"
-      focusable="false"
-      className={`svg-inline--fa ${className}`}
-    >
-      {Array.isArray(svgPathData) ? (
-        svgPathData.map((d) => <path key={d} fill="currentColor" d={d} />)
-      ) : (
-        <path fill="currentColor" d={svgPathData} />
-      )}
-    </svg>
-  )
-}
-
 export function NavIcon({
   name,
   className = 'edunexus-nav-icon',
@@ -57,25 +29,25 @@ export function NavIcon({
   name: NavIconName
   className?: string
 }) {
-  return <FaSvgIcon icon={NAV_ICON_MAP[name]} className={className} />
+  return <SvgIcon icon={NAV_ICON_MAP[name]} className={`svg-inline--fa ${className}`} />
 }
 
 export function MenuBarsIcon({ className = 'edunexus-menu-icon' }: { className?: string }) {
-  return <FaSvgIcon icon={faBars} className={className} />
+  return <SvgIcon icon={faBars} className={`svg-inline--fa ${className}`} />
 }
 
 export function RegisterIcon({ className = 'edunexus-auth-icon' }: { className?: string }) {
-  return <FaSvgIcon icon={faUserPlus} className={className} />
+  return <SvgIcon icon={faUserPlus} className={`svg-inline--fa ${className}`} />
 }
 
 export function LoginIcon({ className = 'edunexus-auth-icon' }: { className?: string }) {
-  return <FaSvgIcon icon={faRightToBracket} className={className} />
+  return <SvgIcon icon={faRightToBracket} className={`svg-inline--fa ${className}`} />
 }
 
 export function SunIcon({ className = 'edunexus-theme-icon' }: { className?: string }) {
-  return <FaSvgIcon icon={faSun} className={className} />
+  return <SvgIcon icon={faSun} className={`svg-inline--fa ${className}`} />
 }
 
 export function MoonIcon({ className = 'edunexus-theme-icon' }: { className?: string }) {
-  return <FaSvgIcon icon={faMoon} className={className} />
+  return <SvgIcon icon={faMoon} className={`svg-inline--fa ${className}`} />
 }

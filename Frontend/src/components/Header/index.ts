@@ -4,6 +4,7 @@ export { HeaderCards } from './HeaderCards'
 export type { HeaderCardsProps } from './HeaderCards'
 export { DEFAULT_HEADER_CARD_SECTIONS } from './headerCardsData'
 export type {
+  HeaderCardColorMix,
   HeaderCardIconDef,
   HeaderCardItem,
   HeaderCardSection,

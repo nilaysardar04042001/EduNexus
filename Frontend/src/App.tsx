@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Header } from './components/Header'
 import { Navbar } from './components/Navbar'
 import type { NavSectionId } from './components/Navbar'
+import { readStorage, scrollToElementById, scrollToTop, writeStorage } from './utils/common'
 import { initFontManagement } from './utils/fonts'
 
 const SplashScreen = lazy(() => import('./components/SplashScreen'))
@@ -41,39 +42,16 @@ const HASH_TARGET_ALIAS: Readonly<Record<string, string>> = {
 }
 
 function shouldShowInitialSplash(): boolean {
-  try {
-    const params = new URLSearchParams(window.location.search)
-    if (params.get('splash') === '1') return true
-    return window.sessionStorage.getItem(SPLASH_SEEN_KEY) !== '1'
-  } catch {
-    return false
-  }
-}
-
-function markSplashSeen(): void {
-  try {
-    window.sessionStorage.setItem(SPLASH_SEEN_KEY, '1')
-  } catch {
-    // Ignore storage access errors in restricted contexts
-  }
+  if (typeof window === 'undefined') return false
+  const params = new URLSearchParams(window.location.search)
+  if (params.get('splash') === '1') return true
+  return readStorage(SPLASH_SEEN_KEY, 'session') !== '1'
 }
 
 function getInitialNavSection(): NavSectionId {
   if (typeof window === 'undefined') return 'home'
   const rawHash = window.location.hash.replace(/^#/, '').toLowerCase()
   return HASH_TO_NAV_SECTION[rawHash] ?? 'home'
-}
-
-function getScrollBehavior(): ScrollBehavior {
-  if (typeof window === 'undefined') return 'auto'
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
-}
-
-function scrollToTargetId(targetId: string): boolean {
-  const el = document.getElementById(targetId)
-  if (!el) return false
-  el.scrollIntoView({ behavior: getScrollBehavior(), block: 'start' })
-  return true
 }
 
 function App() {
@@ -85,7 +63,7 @@ function App() {
 
   // Keep Navbar active section & alias hash anchors (#learn, #quiz, #progress) synced cleanly
   useEffect(() => {
-    const syncFromHash = (shouldScroll: boolean) => {
+    const handleHashChange = () => {
       const rawHash = window.location.hash.replace(/^#/, '').toLowerCase()
       if (!rawHash) return
 
@@ -94,10 +72,8 @@ function App() {
         setActiveSection(mappedSection)
       }
 
-      if (!shouldScroll) return
-
       if (rawHash === 'home') {
-        window.scrollTo({ top: 0, behavior: getScrollBehavior() })
+        scrollToTop()
         return
       }
 
@@ -105,11 +81,7 @@ function App() {
       if (resolvedTargetId !== rawHash) {
         window.history.replaceState(null, '', `#${resolvedTargetId}`)
       }
-      scrollToTargetId(resolvedTargetId)
-    }
-
-    const handleHashChange = () => {
-      syncFromHash(true)
+      scrollToElementById(resolvedTargetId)
     }
 
     // Handle repeated clicks on already-active in-page hash links (e.g., Slide CTAs or Hub Cards)
@@ -132,7 +104,7 @@ function App() {
       if (resolvedTargetId !== rawHash) {
         event.preventDefault()
         window.history.replaceState(null, '', `#${resolvedTargetId}`)
-        scrollToTargetId(resolvedTargetId)
+        scrollToElementById(resolvedTargetId)
       }
     }
 
@@ -152,16 +124,16 @@ function App() {
       if (window.location.hash !== '' && window.location.hash !== '#home') {
         window.history.replaceState(null, '', '#home')
       }
-      window.scrollTo({ top: 0, behavior: getScrollBehavior() })
+      scrollToTop()
       return
     }
 
     window.history.replaceState(null, '', `#${section}`)
-    scrollToTargetId(section)
+    scrollToElementById(section)
   }, [])
 
   const handleSplashFinish = useCallback(() => {
-    markSplashSeen()
+    writeStorage(SPLASH_SEEN_KEY, '1', 'session')
     setShowSplash(false)
   }, [])
 

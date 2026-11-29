@@ -1,12 +1,12 @@
 import { Router } from 'express'
 import type { Response } from 'express'
 import { z } from 'zod'
-import { env } from '../config/env.js'
-import { databaseProvider, prisma } from '../db/prisma.js'
+import { prisma } from '../db/prisma.js'
 import { HttpError } from '../middleware/errorHandler.js'
 import { createRateLimiter } from '../middleware/rateLimit.js'
 import { requireAuth } from '../middleware/requireAuth.js'
 import type { AuthLocals } from '../middleware/requireAuth.js'
+import { debugProviderField } from '../utils/common.js'
 import { hashPassword, runDummyPasswordWork, verifyPassword } from '../utils/password.js'
 import {
   clearSessionCookie,
@@ -18,8 +18,6 @@ import {
 import type { PublicUser } from '../utils/session.js'
 
 export const authRouter = Router()
-
-const debugProviderField = env.NODE_ENV === 'production' ? {} : { provider: databaseProvider }
 
 // Auth responses must never be cached by browsers or intermediaries
 authRouter.use((_req, res, next) => {

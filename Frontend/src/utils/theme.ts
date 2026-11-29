@@ -1,14 +1,12 @@
+import { readStorage, removeStorage, subscribeStorageKey, writeStorage } from './common'
+
 const STORAGE_KEY = 'color-scheme'
 
 export type ExplicitColorScheme = 'light' | 'dark'
 
 function readStoredScheme(): ExplicitColorScheme | null {
-  try {
-    const value = window.localStorage.getItem(STORAGE_KEY)
-    return value === 'light' || value === 'dark' ? value : null
-  } catch {
-    return null
-  }
+  const value = readStorage(STORAGE_KEY)
+  return value === 'light' || value === 'dark' ? value : null
 }
 
 function getSystemScheme(): ExplicitColorScheme {
@@ -43,14 +41,10 @@ export function toggleColorScheme(): void {
   const targetScheme: ExplicitColorScheme = renderedScheme === 'dark' ? 'light' : 'dark'
   const nextStored: ExplicitColorScheme | null = targetScheme === systemScheme ? null : targetScheme
 
-  try {
-    if (nextStored === null) {
-      window.localStorage.removeItem(STORAGE_KEY)
-    } else {
-      window.localStorage.setItem(STORAGE_KEY, nextStored)
-    }
-  } catch {
-    // Persistence may be blocked; still apply the scheme to the current document
+  if (nextStored === null) {
+    removeStorage(STORAGE_KEY)
+  } else {
+    writeStorage(STORAGE_KEY, nextStored)
   }
 
   applySchemeToMeta(nextStored)
@@ -60,13 +54,7 @@ export function toggleColorScheme(): void {
  * Keeps <meta name="color-scheme"> synchronized when the user toggles the theme in another tab.
  */
 export function subscribeColorSchemeStorageSync(): () => void {
-  const handleStorage = (event: StorageEvent) => {
-    if (event.key !== STORAGE_KEY && event.key !== null) return
+  return subscribeStorageKey(STORAGE_KEY, () => {
     applySchemeToMeta(readStoredScheme())
-  }
-
-  window.addEventListener('storage', handleStorage)
-  return () => {
-    window.removeEventListener('storage', handleStorage)
-  }
+  })
 }

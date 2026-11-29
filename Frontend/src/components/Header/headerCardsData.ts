@@ -6,10 +6,21 @@ import { faLaptopCode } from '@fortawesome/free-solid-svg-icons/faLaptopCode'
 import { faListCheck } from '@fortawesome/free-solid-svg-icons/faListCheck'
 import { faStopwatch } from '@fortawesome/free-solid-svg-icons/faStopwatch'
 import { faUsers } from '@fortawesome/free-solid-svg-icons/faUsers'
+import type { FaIconDefinition } from '../common'
 
-export type HeaderCardIconDef = typeof faGraduationCap
+export type HeaderCardIconDef = FaIconDefinition
 
 export type HeaderSectionTheme = 'learning' | 'practice' | 'development' | 'tracking'
+
+export type HeaderCardColorMix =
+  | 'sky-mint'
+  | 'periwinkle-ice'
+  | 'mint-lemon'
+  | 'peach-butter'
+  | 'lavender-sky'
+  | 'rose-lilac'
+  | 'aqua-seafoam'
+  | 'coral-apricot'
 
 export interface HeaderCardItem {
   readonly id: string
@@ -19,6 +30,7 @@ export interface HeaderCardItem {
   readonly actionLabel: string
   readonly href: string
   readonly icon: HeaderCardIconDef
+  readonly colorMix: HeaderCardColorMix
 }
 
 export interface HeaderCardSection {
@@ -47,6 +59,7 @@ export const DEFAULT_HEADER_CARD_SECTIONS: readonly HeaderCardSection[] = [
         actionLabel: 'Open Learning Hub',
         href: '#learning-hub',
         icon: faGraduationCap,
+        colorMix: 'sky-mint',
       },
       {
         id: 'digital-library',
@@ -57,6 +70,7 @@ export const DEFAULT_HEADER_CARD_SECTIONS: readonly HeaderCardSection[] = [
         actionLabel: 'Browse Library',
         href: '#digital-library',
         icon: faBookBookmark,
+        colorMix: 'periwinkle-ice',
       },
     ],
   },
@@ -76,6 +90,7 @@ export const DEFAULT_HEADER_CARD_SECTIONS: readonly HeaderCardSection[] = [
         actionLabel: 'Enter Practice Zone',
         href: '#practice-zone',
         icon: faListCheck,
+        colorMix: 'mint-lemon',
       },
       {
         id: 'exam-preparation',
@@ -86,6 +101,7 @@ export const DEFAULT_HEADER_CARD_SECTIONS: readonly HeaderCardSection[] = [
         actionLabel: 'Start Exam Prep',
         href: '#exam-preparation',
         icon: faStopwatch,
+        colorMix: 'peach-butter',
       },
     ],
   },
@@ -105,6 +121,7 @@ export const DEFAULT_HEADER_CARD_SECTIONS: readonly HeaderCardSection[] = [
         actionLabel: 'Launch Playground',
         href: '#coding-playground',
         icon: faLaptopCode,
+        colorMix: 'lavender-sky',
       },
       {
         id: 'project-workspace',
@@ -115,6 +132,7 @@ export const DEFAULT_HEADER_CARD_SECTIONS: readonly HeaderCardSection[] = [
         actionLabel: 'Open Workspace',
         href: '#project-workspace',
         icon: faFolderOpen,
+        colorMix: 'rose-lilac',
       },
     ],
   },
@@ -134,6 +152,7 @@ export const DEFAULT_HEADER_CARD_SECTIONS: readonly HeaderCardSection[] = [
         actionLabel: 'View Analytics',
         href: '#performance-analytics',
         icon: faChartLine,
+        colorMix: 'aqua-seafoam',
       },
       {
         id: 'developer-corner',
@@ -144,6 +163,7 @@ export const DEFAULT_HEADER_CARD_SECTIONS: readonly HeaderCardSection[] = [
         actionLabel: 'Visit Dev Corner',
         href: '#developer-corner',
         icon: faUsers,
+        colorMix: 'coral-apricot',
       },
     ],
   },

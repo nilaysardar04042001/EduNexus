@@ -22,6 +22,7 @@
   --edunexus-accent-light: #0284c7;
   --edunexus-accent-dark: #38bdf8;
   --edunexus-accent: var(--edunexus-accent-light);
+  --in-oklab: ;
 
   @media (prefers-color-scheme: dark) {
     --color-scheme: dark;
@@ -55,6 +56,12 @@
 
   accent-color: var(--edunexus-accent);
   scroll-padding-top: calc(var(--edunexus-navbar-height, 3.375rem) + 0.75rem);
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

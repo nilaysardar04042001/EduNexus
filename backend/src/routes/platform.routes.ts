@@ -1,13 +1,12 @@
 import { Router } from 'express'
 import { env } from '../config/env.js'
-import { databaseProvider, prisma } from '../db/prisma.js'
+import { prisma } from '../db/prisma.js'
+import { debugProviderField, setPublicCacheHeaders } from '../utils/common.js'
 import { TtlCache } from '../utils/ttlCache.js'
 
 export const platformRouter = Router()
 
 const statsCache = new TtlCache<unknown>(env.CACHE_TTL_MS, 4)
-const isProd = env.NODE_ENV === 'production'
-const debugProviderField = isProd ? {} : { provider: databaseProvider }
 
 interface PillarBucket {
   courses: number
@@ -21,10 +20,7 @@ interface PillarBucket {
  * real question difficulty distribution, pillar breakdown, and top taught tools).
  */
 platformRouter.get('/stats', async (_req, res) => {
-  res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300')
-  if (!isProd) {
-    res.setHeader('X-Database-Provider', databaseProvider)
-  }
+  setPublicCacheHeaders(res)
 
   const cached = statsCache.get('stats')
   if (cached !== undefined) {

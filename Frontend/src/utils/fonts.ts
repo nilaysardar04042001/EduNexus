@@ -1,3 +1,5 @@
+import { readStorage, removeStorage, subscribeStorageKey, writeStorage } from './common'
+
 export type FontRole = 'brand' | 'display' | 'heading' | 'body' | 'ui' | 'mono' | 'editorial'
 
 export type FontPresetId = 'default' | 'editorial' | 'technical' | 'system'
@@ -131,12 +133,8 @@ export function getFontFamilyVar(role: FontRole): string {
 }
 
 function readStoredFontPreset(): FontPresetId {
-  try {
-    const stored = window.localStorage.getItem(STORAGE_KEY)
-    return isFontPresetId(stored) ? stored : 'default'
-  } catch {
-    return 'default'
-  }
+  const stored = readStorage(STORAGE_KEY)
+  return isFontPresetId(stored) ? stored : 'default'
 }
 
 function applyFontPresetToDocument(preset: FontPresetId): void {
@@ -160,14 +158,10 @@ export function getFontPreset(): FontPresetId {
  * and persists non-default overrides to localStorage.
  */
 export function setFontPreset(preset: FontPresetId): void {
-  try {
-    if (preset === 'default') {
-      window.localStorage.removeItem(STORAGE_KEY)
-    } else {
-      window.localStorage.setItem(STORAGE_KEY, preset)
-    }
-  } catch {
-    // Persistence may be blocked; still apply preset to the active document
+  if (preset === 'default') {
+    removeStorage(STORAGE_KEY)
+  } else {
+    writeStorage(STORAGE_KEY, preset)
   }
 
   applyFontPresetToDocument(preset)
@@ -178,16 +172,9 @@ export function setFontPreset(preset: FontPresetId): void {
  */
 export function initFontManagement(): () => void {
   applyFontPresetToDocument(readStoredFontPreset())
-
-  const handleStorage = (event: StorageEvent) => {
-    if (event.key !== STORAGE_KEY && event.key !== null) return
+  return subscribeStorageKey(STORAGE_KEY, () => {
     applyFontPresetToDocument(readStoredFontPreset())
-  }
-
-  window.addEventListener('storage', handleStorage)
-  return () => {
-    window.removeEventListener('storage', handleStorage)
-  }
+  })
 }
 
 /**

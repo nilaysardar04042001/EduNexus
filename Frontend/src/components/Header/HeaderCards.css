@@ -1,11 +1,13 @@
 /* HeaderCards — 4 Logical Platform Sections (8 Cards) Below Header-Image-Section
  * Sections:
- *   01 Learning              -> Learning Hub, Digital Library
- *   02 Practice              -> Practice Zone, Exam Preparation
- *   03 Development           -> Coding Playground, Project Workspace
- *   04 Tracking & Community  -> Performance Analytics, Developer Corner
- * Consolidated token architecture eliminating duplicated dark-mode blocks, with sticky-safe
- * scroll-margin-top, :target feedback, oklab color-mix, forced-colors, and compositor-only hover motion.
+ *   01 Learning              -> Learning Hub (sky-mint), Digital Library (periwinkle-ice)
+ *   02 Practice              -> Practice Zone (mint-lemon), Exam Preparation (peach-butter)
+ *   03 Development           -> Coding Playground (lavender-sky), Project Workspace (rose-lilac)
+ *   04 Tracking & Community  -> Performance Analytics (aqua-seafoam), Developer Corner (coral-apricot)
+ *
+ * Uses perceptual oklab color-mix() pastel washes + GPU-composited ambient aura & hover sheen
+ * (strictly gated by prefers-reduced-motion: no-preference, paused on hidden tab / splash,
+ * and WCAG >= 4.5:1 text contrast across every light & dark stop).
  */
 
 .edunexus-cards-shell {
@@ -18,7 +20,7 @@
   border: 1px solid rgba(56, 189, 248, 0.55);
   background-color: #f8fafc;
   background-image: linear-gradient(
-    115deg,
+    115deg var(--in-oklab),
     #7dd3fc 0%,
     #86efac 25%,
     #dfb14b 50%,
@@ -54,21 +56,27 @@
   --sec-accent-dark: #38bdf8;
   --sec-action-light: #0369a1;
   --sec-accent: var(--sec-accent-light);
-  --sec-bg: rgba(255, 255, 255, 0.94);
+  --sec-bg: rgba(255, 255, 255, 0.92);
   --sec-border: rgba(255, 255, 255, 0.9);
   --sec-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.85),
     0 10px 24px -14px rgba(15, 23, 42, 0.2);
   --sec-title: #0f172a;
   --sec-subtitle: #334155;
-  --sec-chip-base: transparent;
-  --sec-chip-mix: 14%;
+  --sec-chip-base: #ffffff;
+  --sec-chip-mix: 16%;
   --sec-chip-border-mix: 40%;
-  --card-bg: #ffffff;
-  --card-border: rgba(15, 23, 42, 0.12);
+  --card-base: #ffffff;
+  --card-tint-a: 25%;
+  --card-tint-b: 14%;
+  --card-tint-c: 22%;
+  --card-border-mix: 36%;
+  --card-border-base: rgba(15, 23, 42, 0.12);
   --card-title: #0f172a;
-  --card-desc: #334155;
+  --card-desc: #1e293b;
   --card-action: var(--sec-action-light);
+  --card-aura-opacity: 0.42;
+  --card-sheen-color: rgba(255, 255, 255, 0.78);
   --card-hover-shadow-base: rgba(15, 23, 42, 0.22);
 
   container-type: inline-size;
@@ -131,7 +139,7 @@
   border-color: rgba(56, 189, 248, 0.28);
   background-color: #020617;
   background-image: linear-gradient(
-    115deg,
+    115deg var(--in-oklab),
     rgba(56, 189, 248, 0.36) 0%,
     rgba(134, 239, 172, 0.28) 25%,
     rgba(217, 164, 38, 0.34) 50%,
@@ -152,15 +160,21 @@
     0 14px 30px -14px rgba(0, 0, 0, 0.75);
   --sec-title: #f8fafc;
   --sec-subtitle: #94a3b8;
-  --sec-chip-base: rgba(2, 6, 23, 0.76);
-  --sec-chip-mix: 18%;
-  --sec-chip-border-mix: 48%;
-  --card-bg: rgba(15, 26, 54, 0.88);
-  --card-border: rgba(148, 163, 184, 0.22);
+  --sec-chip-base: rgba(2, 6, 23, 0.8);
+  --sec-chip-mix: 20%;
+  --sec-chip-border-mix: 50%;
+  --card-base: #0b1633;
+  --card-tint-a: 18%;
+  --card-tint-b: 10%;
+  --card-tint-c: 16%;
+  --card-border-mix: 34%;
+  --card-border-base: rgba(148, 163, 184, 0.24);
   --card-title: #ffffff;
-  --card-desc: #cbd5e1;
+  --card-desc: #dce6f5;
   --card-action: var(--sec-accent-dark);
-  --card-hover-shadow-base: rgba(0, 0, 0, 0.8);
+  --card-aura-opacity: 0.28;
+  --card-sheen-color: rgba(255, 255, 255, 0.2);
+  --card-hover-shadow-base: rgba(0, 0, 0, 0.82);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -168,7 +182,7 @@
     border-color: rgba(56, 189, 248, 0.28);
     background-color: #020617;
     background-image: linear-gradient(
-      115deg,
+      115deg var(--in-oklab),
       rgba(56, 189, 248, 0.36) 0%,
       rgba(134, 239, 172, 0.28) 25%,
       rgba(217, 164, 38, 0.34) 50%,
@@ -189,15 +203,21 @@
       0 14px 30px -14px rgba(0, 0, 0, 0.75);
     --sec-title: #f8fafc;
     --sec-subtitle: #94a3b8;
-    --sec-chip-base: rgba(2, 6, 23, 0.76);
-    --sec-chip-mix: 18%;
-    --sec-chip-border-mix: 48%;
-    --card-bg: rgba(15, 26, 54, 0.88);
-    --card-border: rgba(148, 163, 184, 0.22);
+    --sec-chip-base: rgba(2, 6, 23, 0.8);
+    --sec-chip-mix: 20%;
+    --sec-chip-border-mix: 50%;
+    --card-base: #0b1633;
+    --card-tint-a: 18%;
+    --card-tint-b: 10%;
+    --card-tint-c: 16%;
+    --card-border-mix: 34%;
+    --card-border-base: rgba(148, 163, 184, 0.24);
     --card-title: #ffffff;
-    --card-desc: #cbd5e1;
+    --card-desc: #dce6f5;
     --card-action: var(--sec-accent-dark);
-    --card-hover-shadow-base: rgba(0, 0, 0, 0.8);
+    --card-aura-opacity: 0.28;
+    --card-sheen-color: rgba(255, 255, 255, 0.2);
+    --card-hover-shadow-base: rgba(0, 0, 0, 0.82);
   }
 }
 
@@ -269,36 +289,179 @@
   }
 }
 
-/* Individual Module Card */
+/* Individual Module Card with Distinct Light Color-Mix Wash & Compositor Animation */
 .edunexus-hub-card {
+  --card-mix-a: #7dd3fc;
+  --card-mix-b: #86efac;
+  --card-mix-c: #bae6fd;
+  --card-accent: var(--sec-accent);
+  --card-stagger: 0s;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  contain: layout style paint;
   scroll-margin-top: calc(var(--edunexus-navbar-height, 3.375rem) + 1rem);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   min-inline-size: 0;
   gap: 0.45rem;
-  border-radius: 0.75rem;
-  border: 1px solid var(--card-border);
-  background-color: var(--card-bg);
-  padding: 0.7rem 0.78rem;
+  border-radius: 0.8rem;
+  border: 1px solid color-mix(in oklab, var(--card-mix-a) var(--card-border-mix), var(--card-border-base));
+  background-color: var(--card-base);
+  background-image: linear-gradient(
+    135deg var(--in-oklab),
+    color-mix(in oklab, var(--card-mix-a) var(--card-tint-a), var(--card-base)) 0%,
+    color-mix(in oklab, var(--card-mix-b) var(--card-tint-b), var(--card-base)) 52%,
+    color-mix(in oklab, var(--card-mix-c) var(--card-tint-c), var(--card-base)) 100%
+  );
+  padding: 0.72rem 0.8rem;
   text-decoration: none;
   color: inherit;
-  box-shadow: 0 4px 14px -10px rgba(15, 23, 42, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 5px 16px -10px color-mix(in oklab, var(--card-mix-a) 38%, rgba(15, 23, 42, 0.22));
   transition:
-    transform 180ms ease,
+    transform 190ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 180ms ease,
-    box-shadow 180ms ease;
+    box-shadow 200ms ease;
+}
+
+/* 8 Unique Soft Light Color-Mix Palettes (one per EduNexus card) */
+.edunexus-hub-card[data-card-mix="sky-mint"] {
+  --card-mix-a: #7dd3fc;
+  --card-mix-b: #86efac;
+  --card-mix-c: #a5f3fc;
+}
+
+.edunexus-hub-card[data-card-mix="periwinkle-ice"] {
+  --card-mix-a: #a5b4fc;
+  --card-mix-b: #67e8f9;
+  --card-mix-c: #bae6fd;
+}
+
+.edunexus-hub-card[data-card-mix="mint-lemon"] {
+  --card-mix-a: #86efac;
+  --card-mix-b: #fde68a;
+  --card-mix-c: #a7f3d0;
+}
+
+.edunexus-hub-card[data-card-mix="peach-butter"] {
+  --card-mix-a: #fdba74;
+  --card-mix-b: #fef08a;
+  --card-mix-c: #fed7aa;
+}
+
+.edunexus-hub-card[data-card-mix="lavender-sky"] {
+  --card-mix-a: #d8b4fe;
+  --card-mix-b: #7dd3fc;
+  --card-mix-c: #e9d5ff;
+}
+
+.edunexus-hub-card[data-card-mix="rose-lilac"] {
+  --card-mix-a: #fda4af;
+  --card-mix-b: #c4b5fd;
+  --card-mix-c: #fbcfe8;
+}
+
+.edunexus-hub-card[data-card-mix="aqua-seafoam"] {
+  --card-mix-a: #5eead4;
+  --card-mix-b: #86efac;
+  --card-mix-c: #99f6e4;
+}
+
+.edunexus-hub-card[data-card-mix="coral-apricot"] {
+  --card-mix-a: #fca5a5;
+  --card-mix-b: #fcd34d;
+  --card-mix-c: #fecaca;
+}
+
+/* Organic staggered phase offsets so cards breathe gently without marching in unison */
+.edunexus-hub-card[data-card-stagger="1"] {
+  --card-stagger: -1.6s;
+}
+
+.edunexus-hub-card[data-card-stagger="2"] {
+  --card-stagger: -3.2s;
+}
+
+.edunexus-hub-card[data-card-stagger="3"] {
+  --card-stagger: -4.8s;
+}
+
+.edunexus-hub-card[data-card-stagger="4"] {
+  --card-stagger: -6.4s;
+}
+
+.edunexus-hub-card[data-card-stagger="5"] {
+  --card-stagger: -8s;
+}
+
+.edunexus-hub-card[data-card-stagger="6"] {
+  --card-stagger: -9.6s;
+}
+
+.edunexus-hub-card[data-card-stagger="7"] {
+  --card-stagger: -11.2s;
+}
+
+/* Soft radial light-mix aurora wash (compositor-only translate3d + opacity, zero blur cost) */
+.edunexus-hub-card::before {
+  content: "";
+  position: absolute;
+  inset: -35%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--card-aura-opacity);
+  background:
+    radial-gradient(
+      circle at 22% 24%,
+      color-mix(in oklab, var(--card-mix-a) 68%, transparent) 0%,
+      transparent 56%
+    ),
+    radial-gradient(
+      circle at 82% 78%,
+      color-mix(in oklab, var(--card-mix-b) 64%, transparent) 0%,
+      transparent 58%
+    );
+}
+
+/* Diagonal luminous glass sheen revealed smoothly on pointer hover */
+.edunexus-hub-card::after {
+  content: "";
+  position: absolute;
+  inset-block: -15%;
+  inset-inline-start: 0;
+  inline-size: 46%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--card-sheen-color) 50%,
+    transparent 100%
+  );
+  transform: translate3d(-160%, 0, 0) skewX(-20deg);
+}
+
+.edunexus-hub-card-top,
+.edunexus-hub-desc,
+.edunexus-hub-foot {
+  position: relative;
+  z-index: 1;
 }
 
 .edunexus-hub-card:target {
-  border-color: color-mix(in oklab, var(--sec-accent) 75%, transparent);
+  border-color: color-mix(in oklab, var(--card-accent) 75%, transparent);
   box-shadow:
-    0 0 0 2px color-mix(in oklab, var(--sec-accent) 34%, transparent),
-    0 12px 24px -14px color-mix(in oklab, var(--sec-accent) 42%, var(--card-hover-shadow-base));
+    0 0 0 2px color-mix(in oklab, var(--card-accent) 34%, transparent),
+    0 12px 24px -14px color-mix(in oklab, var(--card-accent) 42%, var(--card-hover-shadow-base));
 }
 
 .edunexus-hub-card:focus-visible {
-  outline: 2px solid var(--sec-accent);
+  outline: 2px solid var(--card-accent);
   outline-offset: 2px;
 }
 
@@ -316,9 +479,12 @@
   inline-size: 2rem;
   block-size: 2rem;
   border-radius: 0.58rem;
-  border: 1px solid color-mix(in oklab, var(--sec-accent) var(--sec-chip-border-mix), transparent);
-  background-color: color-mix(in oklab, var(--sec-accent) var(--sec-chip-mix), var(--sec-chip-base));
-  color: var(--sec-accent);
+  border: 1px solid color-mix(in oklab, var(--card-accent) var(--sec-chip-border-mix), transparent);
+  background-color: color-mix(in oklab, var(--card-mix-a) 28%, var(--sec-chip-base));
+  color: var(--card-accent);
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease;
 }
 
 .edunexus-hub-svg {
@@ -369,7 +535,7 @@
   justify-content: space-between;
   gap: 0.4rem;
   padding-block-start: 0.32rem;
-  border-top: 1px solid rgba(148, 163, 184, 0.18);
+  border-top: 1px solid color-mix(in oklab, var(--card-accent) 18%, rgba(148, 163, 184, 0.22));
 }
 
 .edunexus-hub-cta {
@@ -390,24 +556,82 @@
   transition: transform 180ms ease;
 }
 
-@media (hover: hover) {
-  .edunexus-hub-card:hover {
-    border-color: color-mix(in oklab, var(--sec-accent) 66%, transparent);
-    box-shadow: 0 12px 26px -14px
-      color-mix(in oklab, var(--sec-accent) 42%, var(--card-hover-shadow-base));
+@keyframes edunexus-card-aura-drift {
+  0%,
+  100% {
+    transform: translate3d(-4%, -3%, 0) scale(1);
+    opacity: calc(var(--card-aura-opacity) * 0.85);
+  }
+  50% {
+    transform: translate3d(5%, 4%, 0) scale(1.06);
+    opacity: calc(var(--card-aura-opacity) * 1.18);
   }
 }
 
+@keyframes edunexus-card-sheen-sweep {
+  0% {
+    transform: translate3d(-150%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(340%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+@media (hover: hover) {
+  .edunexus-hub-card:hover {
+    border-color: color-mix(in oklab, var(--card-accent) 68%, transparent);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.7),
+      0 14px 28px -14px color-mix(in oklab, var(--card-mix-a) 55%, var(--card-hover-shadow-base));
+  }
+
+  .edunexus-hub-card:hover .edunexus-hub-icon {
+    box-shadow: 0 6px 14px -6px color-mix(in oklab, var(--card-accent) 55%, transparent);
+  }
+}
+
+/* Opt in to ambient aura drift, hover sheen, lift, and tactile press only with motion enabled */
 @media (prefers-reduced-motion: no-preference) {
+  .edunexus-hub-card::before {
+    animation: edunexus-card-aura-drift 11s ease-in-out var(--card-stagger) infinite;
+  }
+
+  .edunexus-hub-card:active {
+    transform: scale(0.985);
+  }
+
   @media (hover: hover) {
     .edunexus-hub-card:hover {
-      transform: translateY(-2px);
+      transform: translateY(-3px);
+    }
+
+    .edunexus-hub-card:hover:active {
+      transform: translateY(-1px) scale(0.985);
+    }
+
+    .edunexus-hub-card:hover::after {
+      animation: edunexus-card-sheen-sweep 760ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .edunexus-hub-card:hover .edunexus-hub-icon {
+      transform: scale(1.08) rotate(-4deg);
     }
 
     .edunexus-hub-card:hover .edunexus-hub-arrow {
-      transform: translateX(2px);
+      transform: translateX(3px);
     }
   }
+}
+
+/* Pause ambient GPU card animations when tab is hidden or splash overlay is active */
+.edunexus-cards-shell.is-paused .edunexus-hub-card::before,
+.edunexus-cards-shell.is-paused .edunexus-hub-card::after {
+  animation-play-state: paused;
 }
 
 @supports not (font-size-adjust: from-font) {
@@ -419,6 +643,11 @@
 }
 
 @media (forced-colors: active) {
+  .edunexus-hub-card::before,
+  .edunexus-hub-card::after {
+    display: none;
+  }
+
   .edunexus-cards-shell,
   .edunexus-card-section,
   .edunexus-hub-card,

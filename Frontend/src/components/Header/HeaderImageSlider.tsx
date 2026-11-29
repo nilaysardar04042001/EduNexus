@@ -4,7 +4,14 @@ import { faPause } from '@fortawesome/free-solid-svg-icons/faPause'
 import { faPlay } from '@fortawesome/free-solid-svg-icons/faPlay'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
+import {
+  isDocumentHidden,
+  prefersReducedMotion as getPrefersReducedMotion,
+  subscribeDocumentVisibility,
+  subscribeReducedMotion,
+} from '../../utils/common'
 import { fetchHeaderSlides } from '../../utils/slidesApi'
+import { SvgIcon } from '../common'
 import './HeaderImageSlider.css'
 import {
   DEFAULT_HEADER_SLIDES,
@@ -28,26 +35,6 @@ export interface HeaderImageSliderProps {
   intervalMs?: number
   /** Externally pause auto-advance (e.g. while full-screen SplashScreen is covering the page) */
   paused?: boolean
-}
-
-type FaIconDef = typeof faChevronLeft
-
-function SliderIcon({ icon }: { icon: FaIconDef }) {
-  const [width, height, , , svgPathData] = icon.icon
-  return (
-    <svg
-      viewBox={`0 0 ${width} ${height}`}
-      aria-hidden="true"
-      focusable="false"
-      className="edunexus-banner-icon"
-    >
-      {Array.isArray(svgPathData) ? (
-        svgPathData.map((d) => <path key={d} fill="currentColor" d={d} />)
-      ) : (
-        <path fill="currentColor" d={svgPathData} />
-      )}
-    </svg>
-  )
 }
 
 /**
@@ -99,14 +86,8 @@ export const HeaderImageSlider = memo(function HeaderImageSlider({
   const [isTouchDragging, setIsTouchDragging] = useState(false)
   const [isKeyboardFocusWithin, setIsKeyboardFocusWithin] = useState(false)
   const [isManuallyPaused, setIsManuallyPaused] = useState(false)
-  const [isTabHidden, setIsTabHidden] = useState(
-    () => typeof document !== 'undefined' && document.hidden,
-  )
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
-    typeof window === 'undefined'
-      ? false
-      : window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  )
+  const [isTabHidden, setIsTabHidden] = useState(isDocumentHidden)
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(getPrefersReducedMotion)
   const [statusMessage, setStatusMessage] = useState('')
 
   const activeIndexRef = useRef(0)
@@ -186,28 +167,9 @@ export const HeaderImageSlider = memo(function HeaderImageSlider({
     }
   }, [])
 
-  // Sync reduced-motion media query dynamically
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const onChange = (event: MediaQueryListEvent) => {
-      setPrefersReducedMotion(event.matches)
-    }
-    mq.addEventListener('change', onChange)
-    return () => {
-      mq.removeEventListener('change', onChange)
-    }
-  }, [])
-
-  // Pause auto-advance when tab is backgrounded
-  useEffect(() => {
-    const onVisibilityChange = () => {
-      setIsTabHidden(document.hidden)
-    }
-    document.addEventListener('visibilitychange', onVisibilityChange)
-    return () => {
-      document.removeEventListener('visibilitychange', onVisibilityChange)
-    }
-  }, [])
+  // Sync reduced-motion media query & hidden-tab state via common utilities
+  useEffect(() => subscribeReducedMotion(setPrefersReducedMotion), [])
+  useEffect(() => subscribeDocumentVisibility(setIsTabHidden), [])
 
   const scrollToSlide = useCallback(
     (targetIndex: number, isUserInitiated: boolean) => {
@@ -424,7 +386,7 @@ export const HeaderImageSlider = memo(function HeaderImageSlider({
           aria-label="Previous slide"
           onClick={handlePrevious}
         >
-          <SliderIcon icon={faChevronLeft} />
+          <SvgIcon icon={faChevronLeft} className="edunexus-banner-icon" />
         </button>
         <button
           type="button"
@@ -432,7 +394,7 @@ export const HeaderImageSlider = memo(function HeaderImageSlider({
           aria-label="Next slide"
           onClick={handleNext}
         >
-          <SliderIcon icon={faChevronRight} />
+          <SvgIcon icon={faChevronRight} className="edunexus-banner-icon" />
         </button>
       </div>
 
@@ -524,7 +486,10 @@ export const HeaderImageSlider = memo(function HeaderImageSlider({
           aria-label={isManuallyPaused ? 'Play slides' : 'Pause slides'}
           onClick={handleTogglePlay}
         >
-          <SliderIcon icon={isManuallyPaused ? faPlay : faPause} />
+          <SvgIcon
+            icon={isManuallyPaused ? faPlay : faPause}
+            className="edunexus-banner-icon"
+          />
         </button>
       </div>
     </div>

@@ -24,10 +24,10 @@ import { faStopwatch } from '@fortawesome/free-solid-svg-icons/faStopwatch'
 import { faTerminal } from '@fortawesome/free-solid-svg-icons/faTerminal'
 import { faTrophy } from '@fortawesome/free-solid-svg-icons/faTrophy'
 import { memo } from 'react'
+import { SvgIcon } from '../../common'
+import type { FaIconDefinition } from '../../common'
 
-type FaIconDef = typeof faBookOpen
-
-const SLIDE_ICON_MAP: Readonly<Record<string, FaIconDef>> = {
+const SLIDE_ICON_MAP: Readonly<Record<string, FaIconDefinition>> = {
   'arrow-right': faArrowRight,
   bolt: faBolt,
   'book-open': faBookOpen,
@@ -61,23 +61,12 @@ export interface SlideIconProps {
 }
 
 /**
- * Direct-SVG FontAwesome icon renderer shared across all Header slides
- * (zero @fortawesome/fontawesome-svg-core runtime overhead).
+ * Direct-SVG FontAwesome icon renderer shared across all Header slides.
+ * Delegates SVG rendering to the common `SvgIcon` primitive.
  */
 export const SlideIcon = memo(function SlideIcon({
   iconKey,
   className = 'edunexus-slide-svg',
 }: SlideIconProps) {
-  const icon = SLIDE_ICON_MAP[iconKey] ?? faBookOpen
-  const [width, height, , , svgPathData] = icon.icon
-
-  return (
-    <svg viewBox={`0 0 ${width} ${height}`} aria-hidden="true" focusable="false" className={className}>
-      {Array.isArray(svgPathData) ? (
-        svgPathData.map((d) => <path key={d} fill="currentColor" d={d} />)
-      ) : (
-        <path fill="currentColor" d={svgPathData} />
-      )}
-    </svg>
-  )
+  return <SvgIcon icon={SLIDE_ICON_MAP[iconKey] ?? faBookOpen} className={className} />
 })

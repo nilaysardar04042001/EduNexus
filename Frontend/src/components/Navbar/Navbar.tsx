@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useId, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
+import { cn, isDocumentHidden, scrollToTop, subscribeDocumentVisibility } from '../../utils/common'
 import { subscribeColorSchemeStorageSync, toggleColorScheme } from '../../utils/theme'
 import { NavbarAmbient, NavbarEdgeAccent } from './NavbarAmbient'
 import { NavbarAuthSwitch } from './NavbarAuthSwitch'
@@ -72,15 +73,12 @@ export const Navbar = memo(function Navbar({
     const bar = barRef.current
     if (!bar) return undefined
 
-    const syncVisibility = () => {
-      bar.classList.toggle('is-paused', document.hidden || paused)
+    const syncVisibility = (hidden: boolean) => {
+      bar.classList.toggle('is-paused', hidden || paused)
     }
 
-    syncVisibility()
-    document.addEventListener('visibilitychange', syncVisibility)
-    return () => {
-      document.removeEventListener('visibilitychange', syncVisibility)
-    }
+    syncVisibility(isDocumentHidden())
+    return subscribeDocumentVisibility(syncVisibility)
   }, [paused])
 
   // Dynamically measure whether Brand + Middle Switch + Right Controls fit inline in one bar
@@ -180,8 +178,7 @@ export const Navbar = memo(function Navbar({
         onNavigate?.(section)
         closeNarrowMenu()
         if (!onNavigate && section === 'home') {
-          const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-          window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' })
+          scrollToTop()
         }
       }
     },
@@ -208,7 +205,7 @@ export const Navbar = memo(function Navbar({
   }, [])
 
   return (
-    <header ref={barRef} className={`edunexus-navbar ${className}`.trim()}>
+    <header ref={barRef} className={cn('edunexus-navbar', className)}>
       <NavbarAmbient />
 
       <div className="edunexus-navbar-surface">

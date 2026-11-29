@@ -1,25 +1,19 @@
 import { Router } from 'express'
-import { z } from 'zod'
 import { env } from '../config/env.js'
-import { databaseProvider, prisma } from '../db/prisma.js'
+import { prisma } from '../db/prisma.js'
 import { HttpError } from '../middleware/errorHandler.js'
+import {
+  createSlugParamSchema,
+  debugProviderField,
+  setPublicCacheHeaders,
+} from '../utils/common.js'
 import { TtlCache } from '../utils/ttlCache.js'
 
 export const slidesRouter = Router()
 
 const slidesListCache = new TtlCache<unknown>(env.CACHE_TTL_MS, 4)
 const slideDetailCache = new TtlCache<unknown>(env.CACHE_TTL_MS, 16)
-const isProd = env.NODE_ENV === 'production'
-const debugProviderField = isProd ? {} : { provider: databaseProvider }
-
-const slugParamSchema = z.object({
-  slug: z
-    .string()
-    .trim()
-    .min(1)
-    .max(64)
-    .regex(/^[a-z0-9-]+$/, 'Invalid slide slug format'),
-})
+const slugParamSchema = createSlugParamSchema('slide', 64)
 
 const SLIDE_SELECT = {
   slug: true,
@@ -160,10 +154,7 @@ function serializeSlide(slide: RawSlideRecord) {
 
 /** GET /api/slides — Ordered published header hero slides (TTL-cached) */
 slidesRouter.get('/', async (_req, res) => {
-  res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300')
-  if (!isProd) {
-    res.setHeader('X-Database-Provider', databaseProvider)
-  }
+  setPublicCacheHeaders(res)
 
   const cached = slidesListCache.get('all')
   if (cached !== undefined) {
@@ -193,10 +184,7 @@ slidesRouter.get('/', async (_req, res) => {
 slidesRouter.get('/:slug', async (req, res) => {
   const { slug } = slugParamSchema.parse(req.params)
 
-  res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300')
-  if (!isProd) {
-    res.setHeader('X-Database-Provider', databaseProvider)
-  }
+  setPublicCacheHeaders(res)
 
   const cached = slideDetailCache.get(slug)
   if (cached !== undefined) {
