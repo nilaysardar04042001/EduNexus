@@ -1,31 +1,45 @@
 import { memo } from 'react'
-import { HeaderSlideFrame } from './HeaderSlideFrame'
+import type { MouseEventHandler } from 'react'
+import { SLIDE_2_DEFAULT_DATA } from './defaultSlidesData'
+import { HeaderSlideContent } from './HeaderSlideContent'
 import type { HeaderSlideProps } from './types'
 
-/**
- * Slide 2 of the EduNexus header banner slider.
- * Blank transparent slide component ready for custom content.
- */
+export interface HeaderSlide2Props extends HeaderSlideProps {
+  exploreCoursesHref?: string
+  startLearningHref?: string
+  onExploreCourses?: MouseEventHandler<HTMLAnchorElement>
+  onStartLearning?: MouseEventHandler<HTMLAnchorElement>
+}
+
+/** Slide 2 — Explore Courses & Learning (hydrated from DB or instant default fallback). */
 export const HeaderSlide2 = memo(function HeaderSlide2({
+  data = SLIDE_2_DEFAULT_DATA,
   index,
   total,
   isActive,
   ariaLabel,
   className,
   children,
-}: HeaderSlideProps) {
+  exploreCoursesHref,
+  startLearningHref,
+  onExploreCourses,
+  onStartLearning,
+}: HeaderSlide2Props) {
   return (
-    <HeaderSlideFrame
-      slideId="slide-2"
+    <HeaderSlideContent
+      data={data}
       index={index}
       total={total}
       isActive={isActive}
-      variant={1}
       ariaLabel={ariaLabel}
       className={className}
+      primaryCtaHref={exploreCoursesHref}
+      secondaryCtaHref={startLearningHref}
+      onPrimaryCtaClick={onExploreCourses}
+      onSecondaryCtaClick={onStartLearning}
     >
       {children}
-    </HeaderSlideFrame>
+    </HeaderSlideContent>
   )
 })
 

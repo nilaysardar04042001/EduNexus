@@ -2,19 +2,32 @@ import { faChevronLeft } from '@fortawesome/free-solid-svg-icons/faChevronLeft'
 import { faChevronRight } from '@fortawesome/free-solid-svg-icons/faChevronRight'
 import { faPause } from '@fortawesome/free-solid-svg-icons/faPause'
 import { faPlay } from '@fortawesome/free-solid-svg-icons/faPlay'
-import { memo, useCallback, useEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
+import { fetchHeaderSlides } from '../../utils/slidesApi'
 import './HeaderImageSlider.css'
-import { DEFAULT_HEADER_SLIDES, HeaderSlideFrame } from './slides'
-import type { HeaderSlideComponent, HeaderSlideItem, HeaderSlideProps } from './slides'
+import {
+  DEFAULT_HEADER_SLIDES,
+  HeaderSlideContent,
+  HeaderSlideFrame,
+  SLIDE_COMPONENT_BY_ID,
+} from './slides'
+import type {
+  HeaderSlideComponent,
+  HeaderSlideData,
+  HeaderSlideItem,
+  HeaderSlideProps,
+} from './slides'
 
 export type { HeaderSlideComponent, HeaderSlideItem, HeaderSlideProps }
 
 export interface HeaderImageSliderProps {
-  /** Optional custom slides; defaults to the 8 modular HeaderSlide1-HeaderSlide8 components */
+  /** Optional custom slides; defaults to the 5 modular HeaderSlide1-HeaderSlide5 components */
   slides?: readonly HeaderSlideItem[]
   /** Auto-advance interval in milliseconds (default: 4000) */
   intervalMs?: number
+  /** Externally pause auto-advance (e.g. while full-screen SplashScreen is covering the page) */
+  paused?: boolean
 }
 
 type FaIconDef = typeof faChevronLeft
@@ -44,10 +57,40 @@ function SliderIcon({ icon }: { icon: FaIconDef }) {
  * - Built on native horizontal CSS scroll-snap with accessible Previous/Next, Marker, and Pause/Play controls.
  */
 export const HeaderImageSlider = memo(function HeaderImageSlider({
-  slides = DEFAULT_HEADER_SLIDES,
+  slides,
   intervalMs = 4000,
+  paused = false,
 }: HeaderImageSliderProps) {
-  const slideCount = slides.length
+  const [dbSlides, setDbSlides] = useState<readonly HeaderSlideData[] | null>(null)
+
+  // Hydrate slides from DB (/api/slides) when no explicit custom slides prop is passed
+  useEffect(() => {
+    if (slides !== undefined) return undefined
+
+    let isActive = true
+    void fetchHeaderSlides().then((fetched) => {
+      if (isActive && fetched !== null) {
+        setDbSlides(fetched)
+      }
+    })
+
+    return () => {
+      isActive = false
+    }
+  }, [slides])
+
+  const resolvedSlides = useMemo<readonly HeaderSlideItem[]>(() => {
+    if (slides !== undefined) return slides
+    if (dbSlides === null) return DEFAULT_HEADER_SLIDES
+
+    return dbSlides.map((slideData) => ({
+      id: slideData.id,
+      Component: SLIDE_COMPONENT_BY_ID[slideData.id],
+      data: slideData,
+    }))
+  }, [dbSlides, slides])
+
+  const slideCount = resolvedSlides.length
   const sliderRef = useRef<HTMLDivElement | null>(null)
   const trackRef = useRef<HTMLDivElement | null>(null)
 
@@ -72,7 +115,16 @@ export const HeaderImageSlider = memo(function HeaderImageSlider({
   const lastSettledIndexRef = useRef(0)
   const lastChangeWasUserRef = useRef(false)
 
+  const safeActiveIndex = slideCount > 0 ? Math.min(activeIndex, slideCount - 1) : 0
+
+  useEffect(() => {
+    if (activeIndexRef.current >= slideCount && slideCount > 0) {
+      activeIndexRef.current = slideCount - 1
+    }
+  }, [slideCount])
+
   const isAutoPaused =
+    paused ||
     slideCount <= 1 ||
     isPointerHovering ||
     isTouchDragging ||
@@ -394,19 +446,36 @@ export const HeaderImageSlider = memo(function HeaderImageSlider({
         role="group"
         aria-label="Slides"
       >
-        {slides.map((slide, index) => {
+        {resolvedSlides.map((slide, index) => {
           const SlideComponent = slide.Component
           if (SlideComponent) {
             return (
               <SlideComponent
                 key={slide.id}
+                data={slide.data}
                 index={index}
                 total={slideCount}
-                isActive={activeIndex === index}
+                isActive={safeActiveIndex === index}
                 ariaLabel={slide.label}
               >
                 {slide.content}
               </SlideComponent>
+            )
+          }
+
+          if (slide.data) {
+            return (
+              <HeaderSlideContent
+                key={slide.id}
+                data={slide.data}
+                index={index}
+                total={slideCount}
+                isActive={safeActiveIndex === index}
+                isPrimaryHero={index === 0}
+                ariaLabel={slide.label}
+              >
+                {slide.content}
+              </HeaderSlideContent>
             )
           }
 
@@ -416,7 +485,7 @@ export const HeaderImageSlider = memo(function HeaderImageSlider({
               slideId={slide.id}
               index={index}
               total={slideCount}
-              isActive={activeIndex === index}
+              isActive={safeActiveIndex === index}
               ariaLabel={slide.label}
             >
               {slide.content}
@@ -430,10 +499,10 @@ export const HeaderImageSlider = memo(function HeaderImageSlider({
         {statusMessage}
       </output>
 
-      {/* Bottom Slide Markers (8 multi-color dots always visible) + Preserved Pause / Play Button */}
+      {/* Bottom Slide Markers (multi-color dots always visible) + Preserved Pause / Play Button */}
       <div className="edunexus-banner-footer">
         <nav className="edunexus-banner-markers" aria-label="Choose a slide">
-          {slides.map((slide, index) => (
+          {resolvedSlides.map((slide, index) => (
             <button
               key={slide.id}
               type="button"
@@ -441,7 +510,7 @@ export const HeaderImageSlider = memo(function HeaderImageSlider({
               data-dot-color={index % 8}
               className="edunexus-banner-marker"
               aria-label={`Go to slide ${index + 1}`}
-              aria-current={activeIndex === index ? 'true' : undefined}
+              aria-current={safeActiveIndex === index ? 'true' : undefined}
               onClick={handleMarkerClick}
             >
               <span className="edunexus-banner-marker-dot" aria-hidden="true" />

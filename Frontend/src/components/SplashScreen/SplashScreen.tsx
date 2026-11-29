@@ -26,6 +26,7 @@ export interface SplashScreenProps {
 
 const DEFAULT_TAGLINE = ['Learn', 'Practice', 'Create', 'Excel'] as const
 const EXIT_DURATION_MS = 420
+const REDUCED_MOTION_MAX_DURATION_MS = 450
 
 /** Smooth ease-out cubic curve for natural progress feel. */
 function easeOutCubic(t: number): number {
@@ -42,6 +43,9 @@ export const SplashScreen = memo(function SplashScreen({
   footerPlatformText = 'Your Learning & Practice Platform',
 }: SplashScreenProps) {
   const [isExiting, setIsExiting] = useState(false)
+  const [isTabHidden, setIsTabHidden] = useState(
+    () => typeof document !== 'undefined' && document.hidden,
+  )
 
   // DOM refs for 60fps GPU-composited progress updates with ZERO React re-renders
   const barFillRef = useRef<HTMLDivElement>(null)
@@ -61,25 +65,35 @@ export const SplashScreen = memo(function SplashScreen({
     isReadyRef.current = isReady
   }, [isReady])
 
-  // Lock background page scrolling while splash overlay is mounted
+  // Pause decorative animations when tab is hidden
   useEffect(() => {
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    const syncVisibility = () => {
+      setIsTabHidden(document.hidden)
+    }
+    document.addEventListener('visibilitychange', syncVisibility)
     return () => {
-      document.body.style.overflow = previousOverflow
+      document.removeEventListener('visibilitychange', syncVisibility)
     }
   }, [])
 
-  // Zero-re-render rAF progress loop driving GPU transform: translate3d(...)
+  // Zero-re-render rAF progress loop (with reduced-motion fast path, hidden-tab clock pause & Escape skip)
   useEffect(() => {
+    hasCompletedRef.current = false
+
     const safeDuration = Math.max(400, duration)
-    const startTime = performance.now()
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
     let rafId: number | null = null
     let exitTimerId: number | null = null
+    let reducedTimerId: number | null = null
     let currentProgress = 0
     let lastAriaValue = -1
     let settleStart: number | null = null
     let progressAtSettle = 0
+    let activeElapsed = 0
+    let lastFrameTime = performance.now()
 
     const applyProgressToDom = (value: number) => {
       const clamped = Math.max(4, Math.min(100, value))
@@ -99,52 +113,105 @@ export const SplashScreen = memo(function SplashScreen({
       }
     }
 
-    const finishSplash = () => {
+    const finishSplash = (immediate = false) => {
       if (hasCompletedRef.current) return
       hasCompletedRef.current = true
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId)
+        rafId = null
+      }
+      if (reducedTimerId !== null) {
+        window.clearTimeout(reducedTimerId)
+        reducedTimerId = null
+      }
+
       applyProgressToDom(100)
       setIsExiting(true)
+
+      if (immediate || prefersReducedMotion) {
+        onFinishRef.current?.()
+        return
+      }
 
       exitTimerId = window.setTimeout(() => {
         onFinishRef.current?.()
       }, EXIT_DURATION_MS)
     }
 
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        finishSplash(true)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+
+    if (prefersReducedMotion) {
+      // Static reduced-motion path: zero rAF churn, instant dismissal once ready
+      const reducedHoldMs = Math.min(safeDuration, REDUCED_MOTION_MAX_DURATION_MS)
+      applyProgressToDom(isReadyRef.current ? 100 : 75)
+
+      const pollReady = () => {
+        if (hasCompletedRef.current) return
+        if (isReadyRef.current) {
+          finishSplash(true)
+          return
+        }
+        applyProgressToDom(90)
+        reducedTimerId = window.setTimeout(pollReady, 150)
+      }
+
+      reducedTimerId = window.setTimeout(pollReady, reducedHoldMs)
+
+      return () => {
+        window.removeEventListener('keydown', handleKeyDown)
+        if (reducedTimerId !== null) window.clearTimeout(reducedTimerId)
+        if (exitTimerId !== null) window.clearTimeout(exitTimerId)
+      }
+    }
+
     const tick = (now: number) => {
-      const elapsed = now - startTime
-      const rawRatio = Math.min(1, elapsed / safeDuration)
+      if (hasCompletedRef.current) return
+
+      // Pause progress accumulation while tab is hidden (clamp huge dt jumps on tab resume)
+      const delta = document.hidden ? 0 : Math.min(100, Math.max(0, now - lastFrameTime))
+      lastFrameTime = now
+      activeElapsed += delta
+
+      const rawRatio = Math.min(1, activeElapsed / safeDuration)
       const ready = isReadyRef.current
 
       if (settleStart !== null) {
-        const settleRatio = Math.min(1, (now - settleStart) / 350)
+        const settleRatio = Math.min(1, (activeElapsed - settleStart) / 350)
         currentProgress =
           progressAtSettle + (100 - progressAtSettle) * easeOutCubic(settleRatio)
         applyProgressToDom(currentProgress)
 
         if (settleRatio >= 1) {
-          finishSplash()
+          finishSplash(false)
           return
         }
-      } else if (!ready) {
+      } else if (ready) {
+        if (rawRatio >= 1 && currentProgress < 99.5) {
+          settleStart = activeElapsed
+          progressAtSettle = currentProgress
+        } else {
+          currentProgress = Math.max(currentProgress, easeOutCubic(rawRatio) * 100)
+          applyProgressToDom(currentProgress)
+
+          if (rawRatio >= 1) {
+            finishSplash(false)
+            return
+          }
+        }
+      } else {
         if (rawRatio < 1) {
           currentProgress = Math.max(currentProgress, easeOutCubic(rawRatio) * 92)
         } else {
-          const overtime = elapsed - safeDuration
+          const overtime = activeElapsed - safeDuration
           const asymptotic = 92 + 5 * (1 - Math.exp(-overtime / 4000))
           currentProgress = Math.max(currentProgress, asymptotic)
         }
         applyProgressToDom(currentProgress)
-      } else if (rawRatio >= 1 && currentProgress < 99.5) {
-        settleStart = now
-        progressAtSettle = currentProgress
-      } else {
-        currentProgress = Math.max(currentProgress, easeOutCubic(rawRatio) * 100)
-        applyProgressToDom(currentProgress)
-
-        if (rawRatio >= 1) {
-          finishSplash()
-          return
-        }
       }
 
       rafId = window.requestAnimationFrame(tick)
@@ -154,20 +221,21 @@ export const SplashScreen = memo(function SplashScreen({
     rafId = window.requestAnimationFrame(tick)
 
     return () => {
+      window.removeEventListener('keydown', handleKeyDown)
       if (rafId !== null) window.cancelAnimationFrame(rafId)
+      if (reducedTimerId !== null) window.clearTimeout(reducedTimerId)
       if (exitTimerId !== null) window.clearTimeout(exitTimerId)
     }
   }, [duration])
 
+  const shouldPauseAmbient = isExiting || isTabHidden
+
   return (
     <div
-      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- full-screen overlay status region, not an inline form <output>
-      role="status"
-      aria-live="polite"
       aria-busy={!isExiting}
-      className={`edunexus-splash-root fixed inset-0 z-100 flex flex-col items-center justify-between overflow-hidden bg-[radial-gradient(ellipse_at_top,#081d58_0%,#030e30_48%,#02081f_100%)] text-white transition-opacity duration-400 ease-out ${
+      className={`edunexus-splash-root fixed inset-0 z-100 flex flex-col items-center justify-between bg-[radial-gradient(ellipse_at_top,#081d58_0%,#030e30_48%,#02081f_100%)] text-white ${
         isExiting ? 'pointer-events-none opacity-0' : 'opacity-100'
-      }`}
+      } ${shouldPauseAmbient ? 'is-paused' : ''}`.trim()}
     >
       {/* Background Luminous Waves & Floating Educational Icons */}
       <WaveBackground />
@@ -183,13 +251,13 @@ export const SplashScreen = memo(function SplashScreen({
           <SplashLogo className="w-52 sm:w-64 md:w-72 h-auto" />
         </div>
 
-        {/* Wordmark (LCP Element) — Renders immediately at opacity: 1 with zero delay */}
-        <h1 className="edunexus-lcp-enter text-5xl sm:text-6xl md:text-[4.25rem] font-extrabold leading-none tracking-tight select-none">
+        {/* Wordmark — Uses <p> so Home Screen hero keeps the document's single semantic <h1> */}
+        <p className="edunexus-lcp-enter font-brand text-5xl sm:text-6xl md:text-[4.25rem] font-extrabold leading-none tracking-tight select-none">
           <span className="text-white">Edu</span>
           <span className="bg-linear-to-r from-[#00D8FF] via-[#4C8DFF] to-[#C278FF] bg-clip-text text-transparent">
             Nexus
           </span>
-        </h1>
+        </p>
 
         {/* Tagline: ——— Learn • Practice • Create • Excel ——— */}
         <div className="edunexus-animate-enter edunexus-delay-1 mt-4 sm:mt-5 flex items-center justify-center gap-3 sm:gap-4">
@@ -197,7 +265,7 @@ export const SplashScreen = memo(function SplashScreen({
             className="inline-block h-[1.5px] w-6 sm:w-12 rounded-full bg-linear-to-r from-transparent to-white/45"
             aria-hidden="true"
           />
-          <p className="flex flex-wrap items-center justify-center gap-x-2.5 sm:gap-x-3.5 gap-y-1 text-sm sm:text-base md:text-[1.0625rem] font-medium tracking-wide text-slate-200/95">
+          <p className="font-heading flex flex-wrap items-center justify-center gap-x-2.5 sm:gap-x-3.5 gap-y-1 text-sm sm:text-base md:text-[1.0625rem] font-medium tracking-wide text-slate-200/95">
             {taglineItems.map((item, index) => (
               <Fragment key={item}>
                 <span>{item}</span>
@@ -234,7 +302,7 @@ export const SplashScreen = memo(function SplashScreen({
             />
           </div>
 
-          <p className="mt-3.5 text-sm sm:text-[0.95rem] font-medium tracking-wide text-slate-200/95">
+          <p className="font-mono mt-3.5 text-xs sm:text-sm font-medium tracking-wide text-slate-200/95">
             {statusText}
             {showPercentage && (
               <span ref={percentTextRef} className="ml-1.5 tabular-nums text-cyan-300">
@@ -245,16 +313,16 @@ export const SplashScreen = memo(function SplashScreen({
         </div>
       </div>
 
-      {/* Bottom Footer Pill Badge */}
-      <footer className="edunexus-animate-enter edunexus-delay-3 relative z-10 mb-6 sm:mb-8 px-4">
+      {/* Bottom Platform Pill Badge (uses <div> instead of <footer> to keep one page contentinfo landmark) */}
+      <div className="edunexus-animate-enter edunexus-delay-3 relative z-10 mb-6 sm:mb-8 px-4">
         <div className="inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 rounded-full border border-[#6E5CE6]/60 bg-[#041036]/88 px-5 sm:px-7 py-2.5 text-xs sm:text-sm text-slate-200/95 shadow-[0_0_24px_rgba(99,102,241,0.25)]">
-          <span className="font-semibold tracking-wide text-white">EduNexus</span>
+          <span className="font-brand font-bold tracking-wide text-white">EduNexus</span>
           <span className="text-slate-400/70" aria-hidden="true">
             |
           </span>
-          <span className="font-normal text-slate-200/90">{footerPlatformText}</span>
+          <span className="font-editorial font-medium text-slate-200/90">{footerPlatformText}</span>
         </div>
-      </footer>
+      </div>
     </div>
   )
 })

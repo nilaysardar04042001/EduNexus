@@ -48,12 +48,13 @@ export const Navbar = memo(function Navbar({
   activeAuthAction,
   onNavigate,
   onAuthAction,
+  paused = false,
   className = '',
 }: NavbarProps) {
   const uid = useId()
   const siteMenuId = `${uid}-site-menu`
 
-  const barRef = useRef<HTMLDivElement | null>(null)
+  const barRef = useRef<HTMLElement | null>(null)
   const innerRef = useRef<HTMLDivElement | null>(null)
   const menuRef = useRef<HTMLUListElement | null>(null)
 
@@ -66,13 +67,13 @@ export const Navbar = memo(function Navbar({
   // Keep <meta name="color-scheme"> synchronized across tabs via window storage events
   useEffect(() => subscribeColorSchemeStorageSync(), [])
 
-  // Pause navbar ambient animations when tab is hidden to avoid background GPU/CPU work
+  // Pause navbar ambient animations when tab is hidden or splash overlay covers the viewport
   useEffect(() => {
     const bar = barRef.current
     if (!bar) return undefined
 
     const syncVisibility = () => {
-      bar.classList.toggle('is-paused', document.hidden)
+      bar.classList.toggle('is-paused', document.hidden || paused)
     }
 
     syncVisibility()
@@ -80,7 +81,7 @@ export const Navbar = memo(function Navbar({
     return () => {
       document.removeEventListener('visibilitychange', syncVisibility)
     }
-  }, [])
+  }, [paused])
 
   // Dynamically measure whether Brand + Middle Switch + Right Controls fit inline in one bar
   useEffect(() => {
@@ -89,6 +90,7 @@ export const Navbar = memo(function Navbar({
     const menu = menuRef.current
     if (!bar || !inner || !menu) return undefined
 
+    let isDisposed = false
     let measureRafId: number | null = null
     let resizeRafId: number | null = null
 
@@ -133,6 +135,14 @@ export const Navbar = memo(function Navbar({
 
     syncLayout(true)
 
+    if ('fonts' in document) {
+      void document.fonts.ready.then(() => {
+        if (!isDisposed) {
+          syncLayout(true)
+        }
+      })
+    }
+
     const observer = new ResizeObserver(() => {
       if (resizeRafId !== null) return
       resizeRafId = requestAnimationFrame(() => {
@@ -144,6 +154,7 @@ export const Navbar = memo(function Navbar({
     observer.observe(menu)
 
     return () => {
+      isDisposed = true
       observer.disconnect()
       if (resizeRafId !== null) {
         cancelAnimationFrame(resizeRafId)
@@ -168,8 +179,9 @@ export const Navbar = memo(function Navbar({
         event.preventDefault()
         onNavigate?.(section)
         closeNarrowMenu()
-        if (section === 'home') {
-          window.scrollTo({ top: 0, behavior: 'smooth' })
+        if (!onNavigate && section === 'home') {
+          const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' })
         }
       }
     },
@@ -196,7 +208,7 @@ export const Navbar = memo(function Navbar({
   }, [])
 
   return (
-    <div ref={barRef} className={`edunexus-navbar ${className}`.trim()}>
+    <header ref={barRef} className={`edunexus-navbar ${className}`.trim()}>
       <NavbarAmbient />
 
       <div className="edunexus-navbar-surface">
@@ -227,7 +239,7 @@ export const Navbar = memo(function Navbar({
       </div>
 
       <NavbarEdgeAccent />
-    </div>
+    </header>
   )
 })
 

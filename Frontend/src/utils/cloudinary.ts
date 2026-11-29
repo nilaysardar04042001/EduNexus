@@ -77,20 +77,20 @@ export const EDUNEXUS_LOGO_128_URL = buildCloudinaryImageUrl(EDUNEXUS_LOGO_PUBLI
 export const EDUNEXUS_HEADER_BANNER_PUBLIC_ID = 'EduNexus_Neon_Learning_Banner_yck9sn'
 export const EDUNEXUS_HEADER_BANNER_VERSION = 'v1795350388'
 
-// Mobile (<640px): full 3:1 banner (2172x724) matching comfortable 128px mobile height
+// Standard (<1920px): full 3:1 banner (2172x724) matching hero height cleanly across mobile, tablet, laptop & desktop
 export const EDUNEXUS_HEADER_BANNER_MOBILE_WIDTH = 2172
 export const EDUNEXUS_HEADER_BANNER_MOBILE_HEIGHT = 724
-const HEADER_BANNER_MOBILE_WIDTHS = [640, 960] as const
+const HEADER_BANNER_STANDARD_WIDTHS = [640, 960, 1440, 2172] as const
 
 export const EDUNEXUS_HEADER_BANNER_MOBILE_DEFAULT_URL = buildCloudinaryImageUrl(
   EDUNEXUS_HEADER_BANNER_PUBLIC_ID,
   {
-    width: 960,
+    width: 1440,
     version: EDUNEXUS_HEADER_BANNER_VERSION,
   },
 )
 
-export const EDUNEXUS_HEADER_BANNER_MOBILE_SRCSET = HEADER_BANNER_MOBILE_WIDTHS.map(
+export const EDUNEXUS_HEADER_BANNER_MOBILE_SRCSET = HEADER_BANNER_STANDARD_WIDTHS.map(
   (width) =>
     `${buildCloudinaryImageUrl(EDUNEXUS_HEADER_BANNER_PUBLIC_ID, {
       width,
@@ -98,13 +98,14 @@ export const EDUNEXUS_HEADER_BANNER_MOBILE_SRCSET = HEADER_BANNER_MOBILE_WIDTHS.
     })} ${width}w`,
 ).join(', ')
 
-export const EDUNEXUS_HEADER_BANNER_MOBILE_SIZES = 'calc(100vw - 1rem)'
+export const EDUNEXUS_HEADER_BANNER_MOBILE_SIZES =
+  '(min-width: 1024px) calc(100vw - 1.75rem), (min-width: 640px) calc(100vw - 1.25rem), calc(100vw - 1rem)'
 
-// Tablet & Laptop (640px - 1279px): clean 4.68:1 pre-cropped band (2172x464, y=58) matching 184px -> 232px heights
+// Ultrawide (1920px+): clean 4.68:1 pre-cropped band (2172x464, y=58) for wide panoramic displays
 export const EDUNEXUS_HEADER_BANNER_TABLET_WIDTH = 2172
 export const EDUNEXUS_HEADER_BANNER_TABLET_HEIGHT = 464
 const HEADER_BANNER_TABLET_CROP = 'c_crop,w_2172,h_464,x_0,y_58'
-const HEADER_BANNER_TABLET_WIDTHS = [960, 1440] as const
+const HEADER_BANNER_TABLET_WIDTHS = [1440, 2172] as const
 
 export const EDUNEXUS_HEADER_BANNER_TABLET_SRCSET = HEADER_BANNER_TABLET_WIDTHS.map(
   (width) =>
@@ -115,52 +116,13 @@ export const EDUNEXUS_HEADER_BANNER_TABLET_SRCSET = HEADER_BANNER_TABLET_WIDTHS.
     })} ${width}w`,
 ).join(', ')
 
-export const EDUNEXUS_HEADER_BANNER_TABLET_SIZES =
-  '(min-width: 1024px) calc(100vw - 1.75rem), calc(100vw - 1.25rem)'
-
-// Desktop & Ultrawide (1280px+): 7.5:1 ultra-wide panoramic band seamlessly outpainted with Cloudinary gen_fill
-export const EDUNEXUS_HEADER_BANNER_WIDE_WIDTH = 2172
-export const EDUNEXUS_HEADER_BANNER_WIDE_HEIGHT = 290
-const HEADER_BANNER_WIDE_TRANSFORM = 'c_crop,w_2172,h_464,x_0,y_58/c_pad,ar_75:10,b_gen_fill'
-const HEADER_BANNER_WIDE_WIDTHS = [1440, 2172] as const
-
-export const EDUNEXUS_HEADER_BANNER_WIDE_SRCSET = HEADER_BANNER_WIDE_WIDTHS.map(
-  (width) =>
-    `${buildCloudinaryImageUrl(EDUNEXUS_HEADER_BANNER_PUBLIC_ID, {
-      width,
-      format: 'webp',
-      preTransform: HEADER_BANNER_WIDE_TRANSFORM,
-      version: EDUNEXUS_HEADER_BANNER_VERSION,
-    })} ${width}w`,
-).join(', ')
-
-export const EDUNEXUS_HEADER_BANNER_WIDE_SIZES = 'calc(100vw - 1.75rem)'
+export const EDUNEXUS_HEADER_BANNER_TABLET_SIZES = 'calc(100vw - 1.75rem)'
 
 // Header Slide 1 square emblem from Cloudinary EduNexus/Images folder (1254x1254 1:1 PNG)
 export const EDUNEXUS_SLIDE1_IMAGE_PUBLIC_ID = 'EduNexus_-_HeroBanner_zetlae'
 export const EDUNEXUS_SLIDE1_IMAGE_VERSION = 'v1795341871'
-export const EDUNEXUS_SLIDE1_IMAGE_SIZE = 512
-const SLIDE1_IMAGE_WIDTHS = [256, 384, 512, 640] as const
 
-export const EDUNEXUS_SLIDE1_IMAGE_DEFAULT_URL = buildCloudinaryImageUrl(
-  EDUNEXUS_SLIDE1_IMAGE_PUBLIC_ID,
-  {
-    width: 384,
-    height: 384,
-    crop: 'fill',
-    version: EDUNEXUS_SLIDE1_IMAGE_VERSION,
-  },
-)
-
-export const EDUNEXUS_SLIDE1_IMAGE_SRCSET = SLIDE1_IMAGE_WIDTHS.map(
-  (size) =>
-    `${buildCloudinaryImageUrl(EDUNEXUS_SLIDE1_IMAGE_PUBLIC_ID, {
-      width: size,
-      height: size,
-      crop: 'fill',
-      version: EDUNEXUS_SLIDE1_IMAGE_VERSION,
-    })} ${size}w`,
-).join(', ')
-
-export const EDUNEXUS_SLIDE1_IMAGE_SIZES =
-  '(min-width: 1536px) 280px, (min-width: 1280px) 256px, (min-width: 1024px) 224px, (min-width: 768px) 188px, 104px'
+// Header Slide 4 futuristic coding workspace visual (16:9 landscape JPG on Cloudinary)
+export const EDUNEXUS_SLIDE4_IMAGE_PUBLIC_ID =
+  'GE_ocBxAc8RG6_GxOSOFQOoMFuKXULnVHydO1aok3lfqO2YOX6HNs8LP5fV0IhA5aRHf8t6acEH6007otVegUvBP0M9NfUeQZLW27Sz0Fo7opNBQ_uJFG8rUW7eIEF72EerYbnxQLPB6M5qfG-npgg-RKzUXMuUqmxTJsQscw3MmYUtiUrDdBFl32jZdb_JD_x8ehfg'
+export const EDUNEXUS_SLIDE4_IMAGE_VERSION = 'v1795404362'

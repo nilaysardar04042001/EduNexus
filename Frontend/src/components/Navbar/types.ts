@@ -16,6 +16,8 @@ export interface NavbarProps {
   onNavigate?: (section: NavSectionId) => void
   /** Callback invoked when user clicks Registration or Login in the top-right switch */
   onAuthAction?: (action: NavAuthAction) => void
+  /** Pause ambient GPU animations (e.g. while full-screen splash overlay covers the viewport) */
+  paused?: boolean
   /** Optional extra classes on the outer navbar wrapper */
   className?: string
 }

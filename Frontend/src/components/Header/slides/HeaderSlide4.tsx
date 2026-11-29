@@ -1,31 +1,57 @@
 import { memo } from 'react'
-import { HeaderSlideFrame } from './HeaderSlideFrame'
+import type { MouseEventHandler } from 'react'
+import { SLIDE_4_DEFAULT_DATA } from './defaultSlidesData'
+import { HeaderSlideContent } from './HeaderSlideContent'
 import type { HeaderSlideProps } from './types'
 
-/**
- * Slide 4 of the EduNexus header banner slider.
- * Blank transparent slide component ready for custom content.
- */
+export interface HeaderSlide4Props extends HeaderSlideProps {
+  imageSrc?: string
+  imageSrcSet?: string
+  imageSizes?: string
+  imageAlt?: string
+  startBuildingHref?: string
+  exploreProjectsHref?: string
+  onStartBuilding?: MouseEventHandler<HTMLAnchorElement>
+  onExploreProjects?: MouseEventHandler<HTMLAnchorElement>
+}
+
+/** Slide 4 — Create & Build (hydrated from DB or instant default fallback). */
 export const HeaderSlide4 = memo(function HeaderSlide4({
+  data = SLIDE_4_DEFAULT_DATA,
   index,
   total,
   isActive,
   ariaLabel,
   className,
   children,
-}: HeaderSlideProps) {
+  imageSrc,
+  imageSrcSet,
+  imageSizes,
+  imageAlt,
+  startBuildingHref,
+  exploreProjectsHref,
+  onStartBuilding,
+  onExploreProjects,
+}: HeaderSlide4Props) {
   return (
-    <HeaderSlideFrame
-      slideId="slide-4"
+    <HeaderSlideContent
+      data={data}
       index={index}
       total={total}
       isActive={isActive}
-      variant={0}
       ariaLabel={ariaLabel}
       className={className}
+      primaryCtaHref={startBuildingHref}
+      secondaryCtaHref={exploreProjectsHref}
+      onPrimaryCtaClick={onStartBuilding}
+      onSecondaryCtaClick={onExploreProjects}
+      imageSrcOverride={imageSrc}
+      imageSrcSetOverride={imageSrcSet}
+      imageSizesOverride={imageSizes}
+      imageAltOverride={imageAlt}
     >
       {children}
-    </HeaderSlideFrame>
+    </HeaderSlideContent>
   )
 })
 

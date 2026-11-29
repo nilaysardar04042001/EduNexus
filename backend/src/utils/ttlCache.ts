@@ -4,7 +4,7 @@ interface CacheEntry<T> {
 }
 
 /**
- * Lightweight bounded in-memory TTL cache to minimize Turso remote read rows & network RTT
+ * Lightweight bounded in-memory LRU+TTL cache to minimize Turso remote read rows & network RTT
  * for read-heavy public catalog endpoints.
  */
 export class TtlCache<T> {
@@ -27,20 +27,36 @@ export class TtlCache<T> {
       return undefined
     }
 
+    // Refresh insertion order for LRU recency
+    this.store.delete(key)
+    this.store.set(key, entry)
     return entry.value
   }
 
   set(key: string, value: T): void {
     if (this.ttlMs <= 0) return
+    const now = Date.now()
+
+    // Delete existing key first so in-place updates refresh recency without triggering eviction
+    this.store.delete(key)
+
     if (this.store.size >= this.maxEntries) {
-      const oldestKey = this.store.keys().next().value
-      if (oldestKey !== undefined) {
-        this.store.delete(oldestKey)
+      for (const [entryKey, entry] of this.store) {
+        if (now > entry.expiresAt) {
+          this.store.delete(entryKey)
+        }
+      }
+      if (this.store.size >= this.maxEntries) {
+        const oldestKey = this.store.keys().next().value
+        if (oldestKey !== undefined) {
+          this.store.delete(oldestKey)
+        }
       }
     }
+
     this.store.set(key, {
       value,
-      expiresAt: Date.now() + this.ttlMs,
+      expiresAt: now + this.ttlMs,
     })
   }
 

@@ -69,6 +69,7 @@ model Course {
   questions      PracticeQuestion[]
   enrollments    Enrollment[]
 
+  @@index([isPublished, sortOrder])
   @@index([isFeaturedHero, sortOrder])
   @@index([pillar])
 }
@@ -183,4 +184,70 @@ model DailyActivity {
 
   @@unique([userId, activityDate])
   @@index([userId, activityDate])
+}
+
+model HeaderSlide {
+  id                 String             @id @default(cuid())
+  slug               String             @unique
+  sortOrder          Int                @default(0)
+  themeKey           String             // welcome | courses | practice | build | analyze
+  variant            Int                @default(0) // 0 | 1 | 2
+  eyebrow            String
+  headingPrefix      String
+  headingHighlight   String
+  subheading         String
+  description        String
+  cardsSectionTitle  String
+  cardsTabLabel      String
+  pointsSectionTitle String
+  pointsTabLabel     String
+  closingLead        String
+  mottoBrand         String             @default("EduNexus")
+  mottoTagline       String
+  primaryCtaLabel    String
+  primaryCtaHref     String
+  primaryCtaIcon     String
+  secondaryCtaLabel  String
+  secondaryCtaHref   String
+  secondaryCtaIcon   String
+  mediaPublicId      String?
+  mediaVersion       String?
+  mediaExtension     String?            // png | jpg | webp
+  mediaAspect        String?            // square | wide
+  mediaAlt           String?
+  isPublished        Boolean            @default(true)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  cards              HeaderSlideCard[]
+  points             HeaderSlidePoint[]
+
+  @@index([isPublished, sortOrder])
+}
+
+model HeaderSlideCard {
+  id          String      @id @default(cuid())
+  slideId     String
+  itemKey     String
+  title       String
+  tag         String?
+  description String
+  iconKey     String
+  accentKey   String
+  sortOrder   Int         @default(0)
+
+  slide       HeaderSlide @relation(fields: [slideId], references: [id], onDelete: Cascade)
+
+  @@index([slideId, sortOrder])
+}
+
+model HeaderSlidePoint {
+  id        String      @id @default(cuid())
+  slideId   String
+  text      String
+  sortOrder Int         @default(0)
+
+  slide     HeaderSlide @relation(fields: [slideId], references: [id], onDelete: Cascade)
+
+  @@index([slideId, sortOrder])
 }

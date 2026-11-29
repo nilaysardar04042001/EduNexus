@@ -10,18 +10,31 @@ const server = app.listen(env.PORT, () => {
   )
 })
 
+// Production-safe HTTP timeouts to prevent slow-client stalls & proxy 502 resets
+server.keepAliveTimeout = 65_000
+server.headersTimeout = 66_000
+server.requestTimeout = 30_000
+
 let isShuttingDown = false
 
-async function shutdown(signal: string) {
+function shutdown(signal: string) {
   if (isShuttingDown) return
   isShuttingDown = true
   console.log(`\nReceived ${signal}. Shutting down EduNexus Backend gracefully...`)
 
+  // Failsafe so keep-alive sockets can never hang shutdown indefinitely
+  const forceExitTimer = setTimeout(() => {
+    process.exit(1)
+  }, 5000)
+  forceExitTimer.unref()
+
   server.close(async () => {
+    clearTimeout(forceExitTimer)
     await prisma.$disconnect()
     process.exit(0)
   })
+  server.closeIdleConnections()
 }
 
-process.on('SIGINT', () => void shutdown('SIGINT'))
-process.on('SIGTERM', () => void shutdown('SIGTERM'))
+process.on('SIGINT', () => shutdown('SIGINT'))
+process.on('SIGTERM', () => shutdown('SIGTERM'))

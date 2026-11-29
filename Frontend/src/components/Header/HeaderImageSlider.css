@@ -13,19 +13,19 @@
   min-inline-size: 0;
   min-block-size: 100%;
   inline-size: 100%;
-  padding: 0.3rem;
+  padding: 0.2rem 0.25rem;
   contain: layout style paint;
 }
 
 @media (min-width: 640px) {
   .edunexus-banner-slider {
-    padding: 0.4rem 0.45rem;
+    padding: 0.25rem 0.35rem;
   }
 }
 
 @media (min-width: 1024px) {
   .edunexus-banner-slider {
-    padding: 0.45rem 0.55rem;
+    padding: 0.3rem 0.45rem;
   }
 }
 
@@ -79,13 +79,13 @@
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.36),
     inset 0 -1px 0 rgba(56, 189, 248, 0.22);
-  padding: 0.65rem 0.75rem 1.85rem;
+  padding: 0.42rem 0.65rem 1.45rem;
   display: flex;
   align-items: stretch;
   justify-content: center;
 }
 
-/* Subtle angle variations across blank slides so automatic transitions are visually perceptible */
+/* Subtle angle variations across slides so automatic transitions are visually perceptible */
 .edunexus-banner-slide[data-slide-variant="1"] {
   background-image: linear-gradient(
     135deg,
@@ -111,13 +111,13 @@
   }
 
   .edunexus-banner-slide {
-    padding: 0.8rem 1.95rem 1.95rem;
+    padding: 0.46rem 1.75rem 1.5rem;
   }
 }
 
 @media (min-width: 1024px) {
   .edunexus-banner-slide {
-    padding: 0.95rem 2.25rem 2.05rem;
+    padding: 0.5rem 2.15rem 1.55rem;
   }
 }
 
@@ -125,7 +125,7 @@
 .edunexus-banner-nav-controls {
   position: absolute;
   inset-block: 0;
-  inset-inline: 0.35rem;
+  inset-inline: 0.22rem;
   z-index: 2;
   display: flex;
   align-items: center;
@@ -135,7 +135,7 @@
 
 @media (min-width: 640px) {
   .edunexus-banner-nav-controls {
-    inset-inline: 0.5rem;
+    inset-inline: 0.3rem;
   }
 }
 
@@ -144,8 +144,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: 1.75rem;
-  block-size: 1.75rem;
+  inline-size: 1.55rem;
+  block-size: 1.55rem;
   border-radius: 9999px;
   border: 1px solid rgba(255, 255, 255, 0.42);
   background-color: rgba(4, 12, 42, 0.7);
@@ -205,7 +205,7 @@
 /* Bottom-center Floating Multi-Color Dots + Preserved Play/Pause Control */
 .edunexus-banner-footer {
   position: absolute;
-  inset-block-end: 0.45rem;
+  inset-block-end: 0.22rem;
   inset-inline: 0;
   z-index: 3;
   display: flex;
@@ -217,7 +217,7 @@
 
 @media (min-width: 640px) {
   .edunexus-banner-footer {
-    inset-block-end: 0.6rem;
+    inset-block-end: 0.28rem;
     gap: 0.35rem;
   }
 }

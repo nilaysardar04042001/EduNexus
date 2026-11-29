@@ -29,7 +29,7 @@ export const NavbarNavMenu = memo(function NavbarNavMenu({
   onAuthClick,
 }: NavbarNavMenuProps) {
   return (
-    <nav className="edunexus-site-nav" data-nav-part="middle" aria-label="Primary navigation">
+    <nav className="edunexus-site-nav" data-nav-part="middle" aria-label="Primary">
       <button
         type="button"
         className="edunexus-menu-button"

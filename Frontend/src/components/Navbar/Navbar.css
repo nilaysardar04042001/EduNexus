@@ -555,6 +555,7 @@
   position: relative;
   z-index: 2;
   contain: layout style;
+  font-family: var(--edunexus-font-ui);
   background-color: var(--nav-surface-glass);
 }
 
@@ -709,7 +710,8 @@
 }
 
 .edunexus-brand-title {
-  font-size: 0.94rem;
+  font-family: var(--edunexus-font-brand);
+  font-size: 0.96rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--nav-text-strong);
@@ -724,9 +726,10 @@
 
 .edunexus-home-tagline {
   margin-block-start: 0.16rem;
-  font-size: 0.58rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
+  font-family: var(--edunexus-font-mono);
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   background-image: linear-gradient(
     90deg,
     var(--tagline-c1) 0%,

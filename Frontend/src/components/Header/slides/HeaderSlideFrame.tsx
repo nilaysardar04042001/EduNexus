@@ -1,9 +1,13 @@
 import { memo } from 'react'
 import type { ReactNode } from 'react'
 
+import type { HeaderSlideThemeKey } from './types'
+
 export interface HeaderSlideFrameProps {
   /** Stable identifier for the slide (e.g. "slide-1") */
   slideId: string
+  /** Optional semantic color theme applied to the slide container */
+  themeKey?: HeaderSlideThemeKey
   /** Zero-based position of the slide inside the slider track */
   index: number
   /** Total number of slides in the slider */
@@ -26,6 +30,7 @@ export interface HeaderSlideFrameProps {
  */
 export const HeaderSlideFrame = memo(function HeaderSlideFrame({
   slideId,
+  themeKey,
   index,
   total,
   isActive,
@@ -40,6 +45,7 @@ export const HeaderSlideFrame = memo(function HeaderSlideFrame({
     <div
       className={`edunexus-banner-slide ${className}`.trim()}
       data-slide-id={slideId}
+      data-slide-theme={themeKey}
       data-slide-index={index}
       data-slide-variant={resolvedVariant}
       data-active={isActive ? 'true' : 'false'}
