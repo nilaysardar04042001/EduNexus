@@ -55,12 +55,11 @@ EduNexus/
 │       ├── App.tsx                     # Splash lifecycle, inert isolation, landmarks & hash navigation
 │       ├── index.css                   # Tailwind v4 dark-mode sync, --in-oklab, skip-link & scroll rules
 │       ├── styles/fonts.css            # 7-role typography tokens & runtime data-font-preset switching
-│       ├── utils/                      # common, navigation, theme, fonts, cloudinary, slidesApi (+ index.ts)
+│       ├── utils/                      # common, navigation, theme, fonts, cloudinary (+ index.ts)
 │       └── components/
 │           ├── common/                 # Reusable Material UI-style Card, Button, and SvgIcon primitives
 │           ├── SplashScreen/           # Lazy-loaded intro overlay (zero-rAF reduced-motion & Esc skip)
-│           ├── Navbar/                 # Sticky <header> with rainbow ribbons, segmented switch & popover
-│           └── Header/                 # Cloudinary banner, 5-slide DB slider & 4-section Material hub cards
+│           └── Navbar/                 # Sticky <header> with rainbow ribbons, segmented switch & popover
 ├── backend/                            # Express 5 + TypeScript + Prisma 6 + Turso libSQL
 │   ├── .env.example                    # Environment variable template
 │   ├── prisma/                         # 14-model schema, SQL migrations (0001-0003), Turso runner & seed

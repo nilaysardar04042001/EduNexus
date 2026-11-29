@@ -19,16 +19,12 @@ App.tsx
     │   ├── <nav aria-label="Primary">     (5-item Segmented Switch / mobile Popover)
     │   ├── NavbarAuthSwitch               (Register / Login segmented switch)
     │   └── NavbarThemeToggle              (Light / Dark <meta name="color-scheme"> toggle)
-    └── <main id="main-content">           (Single non-empty main landmark)
-        └── Header
-            ├── HeaderImage                (Responsive Cloudinary banner + LCP preload)
-            │   └── HeaderImageSlider      (5 DB-backed slides; Slide 1 owns the page <h1>)
-            └── HeaderCards                (4 Logical Sections × 2 Material Cards = 8 Hubs)
+    └── <main id="main-content">           (App content shell — ready for pages)
 ```
 
 ### Splash Screen Coordination ([`SplashScreen/`](../Frontend/src/components/SplashScreen/))
-- **Zero Flash:** Static matching dark `SPLASH_FALLBACK` prevents the Home Screen from flashing while the lazy `SplashScreen` chunk (`~21.7 kB` JS / `~3.4 kB` CSS) loads; repeat visits in the same session download `0 kB`.
-- **Focus & GPU Isolation:** While `showSplash` is `true`, the app shell is marked `inert`, and `paused={showSplash}` freezes ambient `Navbar` ribbons, `HeaderImageSlider` auto-advance, and `HeaderCards` aura drift.
+- **Zero Flash:** Static matching dark `SPLASH_FALLBACK` prevents the page from flashing while the lazy `SplashScreen` chunk (`~21.7 kB` JS / `~3.4 kB` CSS) loads; repeat visits in the same session download `0 kB`.
+- **Focus & GPU Isolation:** While `showSplash` is `true`, the app shell is marked `inert`, and `paused={showSplash}` freezes ambient `Navbar` ribbons.
 - **Accessibility & Motion:** Uses `overflow: hidden; overscroll-behavior: contain` (never mutating `document.body.style.overflow`), opts animations into `@media (prefers-reduced-motion: no-preference)`, provides a zero-`rAF` reduced-motion fast path, pauses on `document.hidden`, and supports instant `Escape`-key skip.
 
 ---
@@ -59,17 +55,16 @@ To prevent code duplication and keep bundle size compact, shared UI primitives a
 - **`Button`** ([`Button.tsx`](../Frontend/src/components/common/Button.tsx), [`Button.css`](../Frontend/src/components/common/Button.css)):
   - Material UI–style button supporting `variant` (`contained`, `tonal`, `outlined`, `text`), `size` (`small`, `medium`, `large`), `fullWidth`, stationary `startIcon` / `endIcon`, Material M3 state layers (`::before`), pure-CSS radial press ripple (`::after`), and polymorphic `as` (`button` | `a` | `span`).
 - **`SvgIcon`** ([`SvgIcon.tsx`](../Frontend/src/components/common/SvgIcon.tsx)):
-  - Direct-SVG Font Awesome 7 renderer shared by `Navbar`, `HeaderImageSlider`, `HeaderCards`, `CardMedia`, `Button`, and `SlideIcon` (zero `@fortawesome/fontawesome-svg-core` runtime overhead).
+  - Direct-SVG Font Awesome 7 renderer shared by `Navbar`, `CardMedia`, and `Button` (zero `@fortawesome/fontawesome-svg-core` runtime overhead).
 
 ### Shared Frontend Utilities ([`Frontend/src/utils/`](../Frontend/src/utils/index.ts))
 | Module | Exports & Role |
 | :--- | :--- |
 | [`common.ts`](../Frontend/src/utils/common.ts) | `cn`, `isRecord`, `prefersReducedMotion`, `subscribeReducedMotion`, `isDocumentHidden`, `subscribeDocumentVisibility`, `scrollToTop`, `scrollToElementById`, safe storage helpers, `fetchJsonWithTimeout` |
 | [`navigation.ts`](../Frontend/src/utils/navigation.ts) | `PLATFORM_JOURNEY_STAGES`, `HASH_TO_NAV_SECTION`, `HASH_TARGET_ALIAS`, hash & section navigation helpers |
-| [`slidesApi.ts`](../Frontend/src/utils/slidesApi.ts) | Deduplicated, retry-safe `fetchHeaderSlides()` hydrator for `GET /api/slides` with instant fallback |
 | [`fonts.ts`](../Frontend/src/utils/fonts.ts) | 7-role Google Fonts registry & CSP-safe `data-font-preset` runtime preset switcher (`default`, `editorial`, `technical`, `system`) |
 | [`theme.ts`](../Frontend/src/utils/theme.ts) | Two-state Light/Dark `<meta name="color-scheme">` toggle + cross-tab storage synchronization |
-| [`cloudinary.ts`](../Frontend/src/utils/cloudinary.ts) | Responsive Cloudinary `f_auto,q_auto` URL & `srcSet` builders for Logo, Banner, and Slide media |
+| [`cloudinary.ts`](../Frontend/src/utils/cloudinary.ts) | Responsive Cloudinary `f_auto,q_auto` URL builder for the EduNexus brand logo |
 
 ---
 

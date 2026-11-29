@@ -1,5 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { Header } from './components/Header'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { Navbar } from './components/Navbar'
 import type { NavSectionId } from './components/Navbar'
 import { readStorage, writeStorage } from './utils/common'
@@ -8,9 +7,6 @@ import {
   getInitialNavSection,
   navigateToHashTarget,
   navigateToNavSection,
-  normalizeHash,
-  resolveNavSectionFromHash,
-  resolveTargetIdFromHash,
 } from './utils/navigation'
 
 const SplashScreen = lazy(() => import('./components/SplashScreen'))
@@ -34,11 +30,10 @@ function shouldShowInitialSplash(): boolean {
 function App() {
   const [showSplash, setShowSplash] = useState<boolean>(shouldShowInitialSplash)
   const [activeSection, setActiveSection] = useState<NavSectionId>(getInitialNavSection)
-  const mainRef = useRef<HTMLElement | null>(null)
 
   useEffect(() => initFontManagement(), [])
 
-  // Keep Navbar active section & in-page anchor/CTA links synchronized via the central navigation map
+  // Keep Navbar active section synchronized with URL hash changes
   useEffect(() => {
     const handleHashChange = () => {
       const mappedSection = navigateToHashTarget(window.location.hash)
@@ -47,37 +42,9 @@ function App() {
       }
     }
 
-    const mainEl = mainRef.current
-    const handleInPageLinkClick = (event: MouseEvent) => {
-      const target = event.target
-      if (!(target instanceof Element)) return
-      const anchor = target.closest('a[href^="#"]')
-      if (!(anchor instanceof HTMLAnchorElement)) return
-
-      const rawHref = anchor.getAttribute('href')
-      if (!rawHref) return
-
-      const normalized = normalizeHash(rawHref)
-      if (!normalized) return
-
-      const mappedSection = resolveNavSectionFromHash(normalized)
-      if (mappedSection) {
-        setActiveSection(mappedSection)
-      }
-
-      const resolvedTargetId = resolveTargetIdFromHash(normalized)
-      if (resolvedTargetId !== normalized) {
-        event.preventDefault()
-        navigateToHashTarget(normalized)
-      }
-    }
-
     window.addEventListener('hashchange', handleHashChange)
-    mainEl?.addEventListener('click', handleInPageLinkClick)
-
     return () => {
       window.removeEventListener('hashchange', handleHashChange)
-      mainEl?.removeEventListener('click', handleInPageLinkClick)
     }
   }, [])
 
@@ -104,9 +71,7 @@ function App() {
           Skip to main content
         </a>
         <Navbar activeSection={activeSection} paused={showSplash} onNavigate={handleNavigate} />
-        <main ref={mainRef} id="main-content" className="flex flex-1 flex-col">
-          <Header paused={showSplash} />
-        </main>
+        <main id="main-content" className="flex flex-1 flex-col" />
       </div>
     </div>
   )
