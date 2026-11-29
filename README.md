@@ -30,15 +30,15 @@
 
 EduNexus organizes every screen, navigation item, hero slide, and platform hub card in one unified progression:
 
-| Stage | Navbar Item | Hero Slide (DB-Backed) | Platform Section & Anchor | Material Hub Cards |
+| Stage | Navbar Route | Hero Slide (DB-Backed) | Loaded Page & Section | Material Hub Cards |
 | :---: | :--- | :--- | :--- | :--- |
-| `00` | **Home** (`#home`) | Slide 1 — *Welcome to EduNexus* | Top Hero Banner | CTAs → `#learning-hub`, `#courses` |
-| `01` | **Courses** (`#courses`) | Slide 2 — *Explore Courses & Learning* | **01 Learning** (`#courses`) | **Learning Hub** (`#learning-hub`), **Digital Library** (`#digital-library`) |
-| `02` | **Practice** (`#practice`) | Slide 3 — *Practice & Improve* | **02 Practice** (`#practice`) | **Practice Zone** (`#practice-zone`), **Exam Preparation** (`#exam-preparation`) |
-| `03` | **Projects** (`#projects`) | Slide 4 — *Create & Build* | **03 Development** (`#projects`) | **Coding Playground** (`#coding-playground`), **Project Workspace** (`#project-workspace`) |
-| `04` | **About** (`#about`) | Slide 5 — *Analyze & Track* | **04 Tracking & Community** (`#about`) | **Performance Analytics** (`#performance-analytics`), **Developer Corner** (`#developer-corner`) |
+| `00` | **Home** (`/`) | Slide 1 — *Welcome to EduNexus* | `HomePage` (synchronous) | CTAs → `/courses#learning-hub`, `/courses` |
+| `01` | **Courses** (`/courses`) | Slide 2 — *Explore Courses & Learning* | `LazyCoursesPage` + `/courses/:slug` | **Learning Hub** (`/courses`), **Digital Library** (`/courses#digital-library`) |
+| `02` | **Practice** (`/practice`) | Slide 3 — *Practice & Improve* | `LazyPracticePage` | **Practice Zone** (`/practice`), **Exam Preparation** (`/practice#exam-preparation`) |
+| `03` | **Projects** (`/projects`) | Slide 4 — *Create & Build* | `LazyProjectsPage` | **Coding Playground** (`/projects`), **Project Workspace** (`/projects#project-workspace`) |
+| `04` | **About** (`/about`) | Slide 5 — *Analyze & Track* | `LazyAboutPage` | **Performance Analytics** (`/about`), **Developer Corner** (`/about#developer-corner`) |
 
-All links and shorthand CTA aliases (`#learn`, `#quiz`, `#progress`) are coordinated from a single source of truth in [`Frontend/src/utils/navigation.ts`](./Frontend/src/utils/navigation.ts).
+All routes, page titles, and legacy `#hash` / shorthand CTA aliases (`#learn`, `#quiz`, `#progress`) are coordinated from [`Frontend/src/utils/navigation.ts`](./Frontend/src/utils/navigation.ts) and loaded through [`PageView`](./Frontend/src/pages/PageView.tsx) + [`PageLoader`](./Frontend/src/components/common/PageLoader.tsx).
 
 ---
 
@@ -52,14 +52,15 @@ EduNexus/
 │   ├── public/                         # _headers (strict CSP/HSTS/cache) & brand PNGs
 │   ├── vite.config.ts                  # Rolldown vendor splitting + /api -> :4000 dev proxy
 │   └── src/
-│       ├── App.tsx                     # Splash lifecycle, inert isolation, landmarks & hash navigation
+│       ├── App.tsx                     # Splash lifecycle, SPA router, PageProgressBar & landmarks
 │       ├── index.css                   # Tailwind v4 dark-mode sync, --in-oklab, skip-link & scroll rules
 │       ├── styles/fonts.css            # 7-role typography tokens & runtime data-font-preset switching
-│       ├── utils/                      # common, navigation, theme, fonts, cloudinary, slidesApi (+ index.ts)
+│       ├── pages/                      # HomePage + lazy Courses/Practice/Projects/About + PageView
+│       ├── utils/                      # common, navigation, theme, fonts, cloudinary, slidesApi, catalogApi
 │       └── components/
-│           ├── common/                 # Reusable Material UI-style Card, Button, and SvgIcon primitives
+│           ├── common/                 # Material Card, Button, PageLoader/ProgressBar, SvgIcon primitives
 │           ├── SplashScreen/           # Lazy-loaded intro overlay (zero-rAF reduced-motion & Esc skip)
-│           ├── Navbar/                 # Sticky <header> with rainbow ribbons, segmented switch & popover
+│           ├── Navbar/                 # Sticky <header> with rainbow ribbons, segmented switch & prefetch
 │           └── Header/                 # Cloudinary banner, 5-slide DB slider & 4-section Material hub cards
 ├── backend/                            # Express 5 + TypeScript + Prisma 6 + Turso libSQL
 │   ├── .env.example                    # Environment variable template

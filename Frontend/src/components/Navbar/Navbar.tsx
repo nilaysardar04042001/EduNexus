@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useId, useRef, useState } from 'react'
-import type { MouseEvent } from 'react'
+import type { MouseEvent, SyntheticEvent } from 'react'
 import { cn, isDocumentHidden, scrollToTop, subscribeDocumentVisibility } from '../../utils/common'
 import { subscribeColorSchemeStorageSync, toggleColorScheme } from '../../utils/theme'
 import { NavbarAmbient, NavbarEdgeAccent } from './NavbarAmbient'
@@ -48,6 +48,7 @@ export const Navbar = memo(function Navbar({
   activeSection = 'home',
   activeAuthAction,
   onNavigate,
+  onPreloadSection,
   onAuthAction,
   paused = false,
   className = '',
@@ -172,6 +173,9 @@ export const Navbar = memo(function Navbar({
 
   const handleNavLinkClick = useCallback(
     (event: MouseEvent<HTMLAnchorElement>) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+        return
+      }
       const section = event.currentTarget.dataset.section
       if (isNavSectionId(section)) {
         event.preventDefault()
@@ -183,6 +187,16 @@ export const Navbar = memo(function Navbar({
       }
     },
     [closeNarrowMenu, onNavigate],
+  )
+
+  const handleNavLinkPreload = useCallback(
+    (event: SyntheticEvent<HTMLAnchorElement>) => {
+      const section = event.currentTarget.dataset.section
+      if (isNavSectionId(section)) {
+        onPreloadSection?.(section)
+      }
+    },
+    [onPreloadSection],
   )
 
   const handleAuthLinkClick = useCallback(
@@ -220,6 +234,7 @@ export const Navbar = memo(function Navbar({
             activeAuthAction={currentAuthAction}
             menuRef={menuRef}
             onNavLinkClick={handleNavLinkClick}
+            onNavLinkPreload={handleNavLinkPreload}
             onAuthClick={handleAuthLinkClick}
           />
 

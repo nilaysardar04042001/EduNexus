@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import type { MouseEvent, RefObject } from 'react'
+import type { MouseEvent, RefObject, SyntheticEvent } from 'react'
 import { NavbarAuthSwitch } from './NavbarAuthSwitch'
 import { MenuBarsIcon, NavIcon } from './NavbarIcons'
 import { NAV_SWITCH_ITEMS } from './types'
@@ -11,6 +11,7 @@ export interface NavbarNavMenuProps {
   activeAuthAction: NavAuthAction
   menuRef: RefObject<HTMLUListElement | null>
   onNavLinkClick: (event: MouseEvent<HTMLAnchorElement>) => void
+  onNavLinkPreload?: (event: SyntheticEvent<HTMLAnchorElement>) => void
   onAuthClick: (event: MouseEvent<HTMLAnchorElement>) => void
 }
 
@@ -26,6 +27,7 @@ export const NavbarNavMenu = memo(function NavbarNavMenu({
   activeAuthAction,
   menuRef,
   onNavLinkClick,
+  onNavLinkPreload,
   onAuthClick,
 }: NavbarNavMenuProps) {
   return (
@@ -59,6 +61,8 @@ export const NavbarNavMenu = memo(function NavbarNavMenu({
                 href={item.href}
                 data-section={item.id}
                 onClick={onNavLinkClick}
+                onPointerEnter={onNavLinkPreload}
+                onFocus={onNavLinkPreload}
                 aria-current={isActive ? 'page' : undefined}
                 className="edunexus-nav-link"
               >

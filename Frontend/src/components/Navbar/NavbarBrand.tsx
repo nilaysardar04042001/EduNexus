@@ -14,7 +14,7 @@ export const NavbarBrand = memo(function NavbarBrand({ onHomeClick }: NavbarBran
   return (
     <div className="edunexus-nav-left" data-nav-part="left">
       <a
-        href="#home"
+        href="/"
         data-section="home"
         onClick={onHomeClick}
         aria-label="EduNexus — Go to Home page"

@@ -55,7 +55,7 @@ export const DEFAULT_HEADER_CARD_SECTIONS: readonly HeaderCardSection[] = [
         description:
           'Explore subject-wise Computer Science and programming courses with clear, step-by-step explanations.',
         actionLabel: 'Open Learning Hub',
-        href: '#learning-hub',
+        href: '/courses',
         icon: faGraduationCap,
         colorMix: 'sky-mint',
       },
@@ -69,7 +69,7 @@ export const DEFAULT_HEADER_CARD_SECTIONS: readonly HeaderCardSection[] = [
         description:
           'Access organized study notes, concept cheat sheets, and topic references anytime you need them.',
         actionLabel: 'Browse Library',
-        href: '#digital-library',
+        href: '/courses#digital-library',
         icon: faBookBookmark,
         colorMix: 'periwinkle-ice',
       },
@@ -92,7 +92,7 @@ export const DEFAULT_HEADER_CARD_SECTIONS: readonly HeaderCardSection[] = [
         description:
           'Strengthen core concepts through interactive questions, topic-wise exercises, and problem sets.',
         actionLabel: 'Enter Practice Zone',
-        href: '#practice-zone',
+        href: '/practice',
         icon: faListCheck,
         colorMix: 'mint-lemon',
       },
@@ -106,7 +106,7 @@ export const DEFAULT_HEADER_CARD_SECTIONS: readonly HeaderCardSection[] = [
         description:
           'Test your speed and accuracy with timed quizzes, mock examinations, and knowledge assessments.',
         actionLabel: 'Start Exam Prep',
-        href: '#exam-preparation',
+        href: '/practice#exam-preparation',
         icon: faStopwatch,
         colorMix: 'peach-butter',
       },
@@ -129,7 +129,7 @@ export const DEFAULT_HEADER_CARD_SECTIONS: readonly HeaderCardSection[] = [
         description:
           'Write, execute, and experiment with code directly in an interactive multi-language coding space.',
         actionLabel: 'Launch Playground',
-        href: '#coding-playground',
+        href: '/projects',
         icon: faLaptopCode,
         colorMix: 'lavender-sky',
       },
@@ -143,7 +143,7 @@ export const DEFAULT_HEADER_CARD_SECTIONS: readonly HeaderCardSection[] = [
         description:
           'Organize development files, build practical software projects, and turn ideas into real applications.',
         actionLabel: 'Open Workspace',
-        href: '#project-workspace',
+        href: '/projects#project-workspace',
         icon: faFolderOpen,
         colorMix: 'rose-lilac',
       },
@@ -166,7 +166,7 @@ export const DEFAULT_HEADER_CARD_SECTIONS: readonly HeaderCardSection[] = [
         description:
           'Track completed lessons, review quiz accuracy, spot weak areas, and celebrate learning milestones.',
         actionLabel: 'View Analytics',
-        href: '#performance-analytics',
+        href: '/about',
         icon: faChartLine,
         colorMix: 'aqua-seafoam',
       },
@@ -180,7 +180,7 @@ export const DEFAULT_HEADER_CARD_SECTIONS: readonly HeaderCardSection[] = [
         description:
           'Share code approaches, explore developer guides, showcase projects, and learn alongside peers.',
         actionLabel: 'Visit Dev Corner',
-        href: '#developer-corner',
+        href: '/about#developer-corner',
         icon: faUsers,
         colorMix: 'coral-apricot',
       },
