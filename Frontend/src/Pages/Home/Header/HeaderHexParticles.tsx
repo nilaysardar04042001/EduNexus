@@ -23,10 +23,20 @@ interface HexColorTone {
 }
 
 const WASM_URL = '/wasm/hex_particles.wasm'
+
+/**
+ * Memory-safe Canvas 2D limits for soft glowing ambient background particles:
+ * - Caps backing store at <= 921,600 pixels (~3.5 MiB single RGBA buffer even on 4K/2x HiDPI screens)
+ * - Packs all 20 glowing hexagon sprites into ONE single 10x2 offscreen sprite sheet (~780 KiB)
+ *   instead of allocating 20 separate GPU canvas surfaces
+ * - Paces ambient background redraws to ~30fps to cut GPU swapchain memory churn & battery usage
+ */
+const MAX_CANVAS_PIXELS = 1280 * 720
+const FRAME_INTERVAL_MS = 1000 / 30
 const SPRITE_BASE_RADIUS = 28
-const SPRITE_PADDING = 30
-const SPRITE_LOGICAL_SIZE = (SPRITE_BASE_RADIUS + SPRITE_PADDING) * 2
-const SPRITE_HALF_SIZE = SPRITE_LOGICAL_SIZE / 2
+const SPRITE_PADDING = 22
+const SPRITE_CELL_SIZE = (SPRITE_BASE_RADIUS + SPRITE_PADDING) * 2
+const SPRITE_HALF_CELL = SPRITE_CELL_SIZE / 2
 
 /** 10 distinct glowing colors cycled across the 20 Rust-driven Hexagon particles. */
 const HEX_COLOR_PALETTE: readonly HexColorTone[] = [
@@ -91,69 +101,69 @@ function traceHexagonPath(ctx: CanvasRenderingContext2D, radius: number): void {
   ctx.closePath()
 }
 
-function createHexSprite(tone: HexColorTone, isHollow: boolean, dpr: number): HTMLCanvasElement {
-  const sprite = document.createElement('canvas')
-  const backingSize = Math.round(SPRITE_LOGICAL_SIZE * dpr)
-  sprite.width = backingSize
-  sprite.height = backingSize
+/**
+ * Packs all 20 glowing hexagon sprites (10 palette colors x 2 filled/hollow styles)
+ * into ONE compact 1000x200 offscreen sprite sheet so runtime rendering uses zero
+ * per-frame `shadowBlur` and allocates only 1 GPU texture instead of 20.
+ */
+function buildHexSpriteSheet(): HTMLCanvasElement {
+  const sheet = document.createElement('canvas')
+  sheet.width = HEX_COLOR_PALETTE.length * SPRITE_CELL_SIZE
+  sheet.height = 2 * SPRITE_CELL_SIZE
 
-  const sctx = sprite.getContext('2d')
-  if (!sctx) return sprite
+  const sctx = sheet.getContext('2d')
+  if (!sctx) return sheet
 
-  sctx.setTransform(dpr, 0, 0, dpr, SPRITE_HALF_SIZE * dpr, SPRITE_HALF_SIZE * dpr)
-  sctx.shadowColor = tone.glow
-  sctx.shadowBlur = 18 * dpr
   sctx.lineJoin = 'round'
 
-  traceHexagonPath(sctx, SPRITE_BASE_RADIUS)
+  for (let col = 0; col < HEX_COLOR_PALETTE.length; col += 1) {
+    const tone = HEX_COLOR_PALETTE[col]
+    const cx = col * SPRITE_CELL_SIZE + SPRITE_HALF_CELL
 
-  if (isHollow) {
-    sctx.strokeStyle = tone.stroke
-    sctx.lineWidth = 1.9
-    sctx.stroke()
-
-    // Subtle inner crystalline accent ring baked once into the sprite
-    sctx.shadowBlur = 9 * dpr
-    sctx.globalAlpha = 0.48
-    traceHexagonPath(sctx, SPRITE_BASE_RADIUS * 0.56)
-    sctx.lineWidth = 1.05
-    sctx.stroke()
-  } else {
+    // Row 0: Filled glowing crystalline hexagon
+    sctx.save()
+    sctx.translate(cx, SPRITE_HALF_CELL)
+    sctx.shadowColor = tone.glow
+    sctx.shadowBlur = 16
+    traceHexagonPath(sctx, SPRITE_BASE_RADIUS)
     sctx.fillStyle = tone.fill
     sctx.fill()
     sctx.strokeStyle = tone.stroke
     sctx.lineWidth = 1.65
     sctx.stroke()
+    sctx.restore()
+
+    // Row 1: Hollow double-ring glowing hexagon
+    sctx.save()
+    sctx.translate(cx, SPRITE_CELL_SIZE + SPRITE_HALF_CELL)
+    sctx.shadowColor = tone.glow
+    sctx.shadowBlur = 16
+    traceHexagonPath(sctx, SPRITE_BASE_RADIUS)
+    sctx.strokeStyle = tone.stroke
+    sctx.lineWidth = 1.9
+    sctx.stroke()
+
+    sctx.shadowBlur = 8
+    sctx.globalAlpha = 0.48
+    traceHexagonPath(sctx, SPRITE_BASE_RADIUS * 0.56)
+    sctx.lineWidth = 1.05
+    sctx.stroke()
+    sctx.restore()
   }
 
-  return sprite
-}
-
-/**
- * Pre-bakes 20 offscreen glowing hexagon sprites (10 palette colors x 2 filled/hollow styles)
- * so 60fps animation uses hardware-accelerated `drawImage` with zero per-frame `shadowBlur`.
- */
-function buildHexSpriteAtlas(dpr: number): readonly HTMLCanvasElement[] {
-  const sprites: HTMLCanvasElement[] = []
-  for (const tone of HEX_COLOR_PALETTE) {
-    sprites.push(createHexSprite(tone, false, dpr))
-    sprites.push(createHexSprite(tone, true, dpr))
-  }
-  return sprites
+  return sheet
 }
 
 function drawHexParticles(
   ctx: CanvasRenderingContext2D,
-  width: number,
-  height: number,
-  dpr: number,
+  renderScale: number,
   buffer: Float32Array,
   count: number,
   stride: number,
-  spriteAtlas: readonly HTMLCanvasElement[],
+  spriteSheet: HTMLCanvasElement,
 ): void {
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-  ctx.clearRect(0, 0, width, height)
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
 
   const paletteLength = HEX_COLOR_PALETTE.length
 
@@ -167,34 +177,37 @@ function drawHexParticles(
     const glow = buffer[base + 5]
     const rawIndex = Math.trunc(buffer[base + 6]) % paletteLength
     const colorIndex = rawIndex >= 0 ? rawIndex : 0
-    const isHollowOffset = buffer[base + 7] >= 0.5 ? 1 : 0
-    const sprite = spriteAtlas[colorIndex * 2 + isHollowOffset]
+    const row = buffer[base + 7] >= 0.5 ? 1 : 0
 
-    const scale = radius / SPRITE_BASE_RADIUS
+    const scale = (radius / SPRITE_BASE_RADIUS) * renderScale
     const cos = Math.cos(angle) * scale
     const sin = Math.sin(angle) * scale
     const glowPulse = 0.85 + 0.15 * Math.min(1, Math.max(0, (glow - 10) / 18))
 
-    ctx.setTransform(cos * dpr, sin * dpr, -sin * dpr, cos * dpr, x * dpr, y * dpr)
+    ctx.setTransform(cos, sin, -sin, cos, x * renderScale, y * renderScale)
     ctx.globalAlpha = Math.min(1, alpha * glowPulse)
     ctx.drawImage(
-      sprite,
-      -SPRITE_HALF_SIZE,
-      -SPRITE_HALF_SIZE,
-      SPRITE_LOGICAL_SIZE,
-      SPRITE_LOGICAL_SIZE,
+      spriteSheet,
+      colorIndex * SPRITE_CELL_SIZE,
+      row * SPRITE_CELL_SIZE,
+      SPRITE_CELL_SIZE,
+      SPRITE_CELL_SIZE,
+      -SPRITE_HALF_CELL,
+      -SPRITE_HALF_CELL,
+      SPRITE_CELL_SIZE,
+      SPRITE_CELL_SIZE,
     )
   }
 
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0)
   ctx.globalAlpha = 1
 }
 
 /**
  * Rust WebAssembly–powered 20-particle glowing Hexagon background canvas.
  * - Physics, motion, rotation, and breathing glow pulse are computed in Rust (`hex_particles.wasm`).
- * - Pre-bakes glowing hexagon sprites once per DPR and blits zero-copy from WASM linear memory
- *   with zero per-frame `shadowBlur` or typed-array GC allocations.
+ * - Renders from a single 1000x200 offscreen sprite sheet with capped GPU backing resolution
+ *   (<= 921,600 px) and 30fps pacing to keep total browser memory footprint low across HiDPI screens.
  * - Pauses automatically on hidden tabs, off-screen scroll, or `prefers-reduced-motion: reduce`.
  */
 export const HeaderHexParticles = memo(function HeaderHexParticles() {
@@ -208,15 +221,15 @@ export const HeaderHexParticles = memo(function HeaderHexParticles() {
 
     let isDisposed = false
     let rafId: number | null = null
-    let lastTimestamp = performance.now()
+    let lastRenderTimestamp = performance.now()
     let reducedMotion = prefersReducedMotion()
     let tabHidden = isDocumentHidden()
     let isInViewport = true
 
     let width = Math.max(1, canvas.clientWidth)
     let height = Math.max(1, canvas.clientHeight)
-    let currentDpr = Math.min(window.devicePixelRatio || 1, 2)
-    let spriteAtlas = buildHexSpriteAtlas(currentDpr)
+    let renderScale = 1
+    const spriteSheet = buildHexSpriteSheet()
 
     let wasm: HexParticlesWasmExports | null = null
     let particleCount = 0
@@ -227,22 +240,22 @@ export const HeaderHexParticles = memo(function HeaderHexParticles() {
     const syncCanvasDimensions = () => {
       const nextWidth = Math.max(1, canvas.clientWidth)
       const nextHeight = Math.max(1, canvas.clientHeight)
-      const nextDpr = Math.min(window.devicePixelRatio || 1, 2)
+      const area = nextWidth * nextHeight
 
-      if (nextDpr !== currentDpr) {
-        currentDpr = nextDpr
-        spriteAtlas = buildHexSpriteAtlas(currentDpr)
-      }
-
+      // Cap physical backing pixels at <= 921,600 (1x max) so HiDPI / 1080p+ displays stay memory-lean
+      renderScale = area > MAX_CANVAS_PIXELS ? Math.sqrt(MAX_CANVAS_PIXELS / area) : 1
       width = nextWidth
       height = nextHeight
-      canvas.width = Math.round(nextWidth * currentDpr)
-      canvas.height = Math.round(nextHeight * currentDpr)
-      ctx.setTransform(currentDpr, 0, 0, currentDpr, 0, 0)
+      canvas.width = Math.max(1, Math.round(nextWidth * renderScale))
+      canvas.height = Math.max(1, Math.round(nextHeight * renderScale))
+      ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0)
     }
 
     const renderCurrentFrame = () => {
-      if (!wasm) return
+      if (!wasm || tabHidden) return
+      if (canvas.width <= 1 || canvas.height <= 1) {
+        syncCanvasDimensions()
+      }
       if (!renderView || renderView.buffer !== wasm.memory.buffer) {
         renderView = new Float32Array(
           wasm.memory.buffer,
@@ -252,13 +265,11 @@ export const HeaderHexParticles = memo(function HeaderHexParticles() {
       }
       drawHexParticles(
         ctx,
-        width,
-        height,
-        currentDpr,
+        renderScale,
         renderView,
         particleCount,
         particleStride,
-        spriteAtlas,
+        spriteSheet,
       )
     }
 
@@ -274,22 +285,36 @@ export const HeaderHexParticles = memo(function HeaderHexParticles() {
         rafId = null
         return
       }
-      const dtSec = Math.min(0.05, Math.max(0, (now - lastTimestamp) / 1000))
-      lastTimestamp = now
-      wasm.step_particles(dtSec)
-      renderCurrentFrame()
+      const elapsedMs = now - lastRenderTimestamp
+      if (elapsedMs >= FRAME_INTERVAL_MS) {
+        lastRenderTimestamp = now
+        const dtSec = Math.min(0.05, Math.max(0, elapsedMs / 1000))
+        wasm.step_particles(dtSec)
+        renderCurrentFrame()
+      }
       rafId = window.requestAnimationFrame(tick)
     }
 
     const syncLoopState = () => {
       if (!wasm || isDisposed) return
-      if (reducedMotion || tabHidden || !isInViewport) {
+      if (tabHidden) {
+        stopLoop()
+        // Release full-viewport GPU surface while tab is hidden; restored on visibility return
+        canvas.width = 1
+        canvas.height = 1
+        return
+      }
+      if (reducedMotion || !isInViewport) {
         stopLoop()
         renderCurrentFrame()
         return
       }
+      if (canvas.width <= 1 || canvas.height <= 1) {
+        syncCanvasDimensions()
+        renderCurrentFrame()
+      }
       if (rafId === null) {
-        lastTimestamp = performance.now()
+        lastRenderTimestamp = performance.now()
         rafId = window.requestAnimationFrame(tick)
       }
     }
@@ -350,7 +375,7 @@ export const HeaderHexParticles = memo(function HeaderHexParticles() {
 
         canvas.dataset.wasmEngine = 'rust'
         canvas.dataset.particleCount = String(particleCount)
-        canvas.dataset.renderMode = 'sprite-atlas'
+        canvas.dataset.renderMode = 'sprite-sheet'
 
         renderCurrentFrame()
         syncLoopState()
@@ -366,6 +391,11 @@ export const HeaderHexParticles = memo(function HeaderHexParticles() {
       intersectionObserver?.disconnect()
       stopVisibility()
       stopReducedMotion()
+      // Deterministically release GPU/Skia backing surfaces on unmount
+      spriteSheet.width = 0
+      spriteSheet.height = 0
+      canvas.width = 0
+      canvas.height = 0
     }
   }, [])
 
