@@ -1,6 +1,5 @@
 import IconButton from '@mui/material/IconButton'
 import type { SxProps, Theme } from '@mui/material/styles'
-import Tooltip from '@mui/material/Tooltip'
 import { memo } from 'react'
 import { EDUNEXUS_THEMES, getNextThemeId, getThemeMeta } from '../../utils/theme'
 import type { EduNexusThemeId } from '../../utils/theme'
@@ -32,18 +31,17 @@ export const NavbarThemeToggle = memo(function NavbarThemeToggle({
   const ariaLabel = `Current theme: ${currentMeta.label} (${currentIndex} of ${totalThemes}). Switch to ${nextMeta.label} theme`
 
   return (
-    <Tooltip title={tooltip} placement="bottom-end">
-      <IconButton
-        type="button"
-        onClick={onToggle}
-        aria-label={ariaLabel}
-        data-active-theme={activeTheme}
-        size="small"
-        className="edunexus-mui-btn-theme"
-        sx={THEME_BTN_SX}
-      >
-        <ThemeModeIcon themeId={activeTheme} />
-      </IconButton>
-    </Tooltip>
+    <IconButton
+      type="button"
+      onClick={onToggle}
+      title={tooltip}
+      aria-label={ariaLabel}
+      data-active-theme={activeTheme}
+      size="small"
+      className="edunexus-mui-btn-theme"
+      sx={THEME_BTN_SX}
+    >
+      <ThemeModeIcon themeId={activeTheme} />
+    </IconButton>
   )
 })

@@ -198,3 +198,5 @@ export const NavbarNotifications = memo(function NavbarNotifications({
     </>
   )
 })
+
+export default NavbarNotifications

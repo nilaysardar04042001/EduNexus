@@ -156,27 +156,21 @@ function serializeSlide(slide: RawSlideRecord) {
 slidesRouter.get('/', async (_req, res) => {
   setPublicCacheHeaders(res)
 
-  const cached = slidesListCache.get('all')
-  if (cached !== undefined) {
-    res.setHeader('X-Cache', 'HIT')
-    res.json(cached)
-    return
-  }
+  const { value: payload, hit } = await slidesListCache.getOrLoad('all', async () => {
+    const slides = await prisma.headerSlide.findMany({
+      where: { isPublished: true },
+      orderBy: { sortOrder: 'asc' },
+      select: SLIDE_SELECT,
+    })
 
-  const slides = await prisma.headerSlide.findMany({
-    where: { isPublished: true },
-    orderBy: { sortOrder: 'asc' },
-    select: SLIDE_SELECT,
+    return {
+      count: slides.length,
+      ...debugProviderField,
+      data: slides.map(serializeSlide),
+    }
   })
 
-  const payload = {
-    count: slides.length,
-    ...debugProviderField,
-    data: slides.map(serializeSlide),
-  }
-
-  slidesListCache.set('all', payload)
-  res.setHeader('X-Cache', 'MISS')
+  res.setHeader('X-Cache', hit ? 'HIT' : 'MISS')
   res.json(payload)
 })
 
@@ -186,28 +180,22 @@ slidesRouter.get('/:slug', async (req, res) => {
 
   setPublicCacheHeaders(res)
 
-  const cached = slideDetailCache.get(slug)
-  if (cached !== undefined) {
-    res.setHeader('X-Cache', 'HIT')
-    res.json(cached)
-    return
-  }
+  const { value: payload, hit } = await slideDetailCache.getOrLoad(slug, async () => {
+    const slide = await prisma.headerSlide.findFirst({
+      where: { slug, isPublished: true },
+      select: SLIDE_SELECT,
+    })
 
-  const slide = await prisma.headerSlide.findFirst({
-    where: { slug, isPublished: true },
-    select: SLIDE_SELECT,
+    if (!slide) {
+      throw new HttpError(404, `Header slide "${slug}" not found`)
+    }
+
+    return {
+      ...debugProviderField,
+      data: serializeSlide(slide),
+    }
   })
 
-  if (!slide) {
-    throw new HttpError(404, `Header slide "${slug}" not found`)
-  }
-
-  const payload = {
-    ...debugProviderField,
-    data: serializeSlide(slide),
-  }
-
-  slideDetailCache.set(slug, payload)
-  res.setHeader('X-Cache', 'MISS')
+  res.setHeader('X-Cache', hit ? 'HIT' : 'MISS')
   res.json(payload)
 })

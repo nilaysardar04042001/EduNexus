@@ -19,8 +19,8 @@ export default defineConfig({
               priority: 25,
             },
             {
-              name: 'mui-vendor',
-              test: /[\\/]node_modules[\\/](@mui|@emotion)[\\/]/,
+              name: 'mui-core',
+              test: /[\\/]node_modules[\\/](@emotion|@mui[\\/](system|styled-engine|utils|private-theming))[\\/]/,
               priority: 20,
             },
           ],

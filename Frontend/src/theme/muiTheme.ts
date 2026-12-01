@@ -159,15 +159,17 @@ function buildEduNexusTheme(spec: ThemePaletteSpec): Theme {
   })
 }
 
-const CACHED_THEMES: Readonly<Record<EduNexusThemeId, Theme>> = {
-  light: buildEduNexusTheme(THEME_SPECS.light),
-  dark: buildEduNexusTheme(THEME_SPECS.dark),
-  ocean: buildEduNexusTheme(THEME_SPECS.ocean),
-  forest: buildEduNexusTheme(THEME_SPECS.forest),
-  sunset: buildEduNexusTheme(THEME_SPECS.sunset),
-}
+const CACHED_THEMES: Partial<Record<EduNexusThemeId, Theme>> = {}
 
-/** Returns a cached, referentially stable Material UI theme for any of the 5 modern EduNexus themes. */
+/**
+ * Lazily creates and caches a referentially stable Material UI theme on first use so
+ * initial page load only constructs the active theme instead of all 5 up front.
+ */
 export function getEduNexusMuiTheme(themeId: EduNexusThemeId): Theme {
-  return CACHED_THEMES[themeId]
+  let cached = CACHED_THEMES[themeId]
+  if (!cached) {
+    cached = buildEduNexusTheme(THEME_SPECS[themeId])
+    CACHED_THEMES[themeId] = cached
+  }
+  return cached
 }

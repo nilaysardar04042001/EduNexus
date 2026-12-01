@@ -43,97 +43,91 @@ coursesRouter.get('/', async (req, res) => {
 
   setPublicCacheHeaders(res)
 
-  const cached = courseListCache.get(cacheKey)
-  if (cached !== undefined) {
-    res.setHeader('X-Cache', 'HIT')
-    res.json(cached)
-    return
-  }
-
-  const courses = await prisma.course.findMany({
-    where: {
-      isPublished: true,
-      ...(query.featured === undefined ? {} : { isFeaturedHero: query.featured }),
-      ...(query.pillar === undefined ? {} : { pillar: query.pillar }),
-      ...(query.level === undefined ? {} : { level: { contains: query.level } }),
-      ...(query.search === undefined
-        ? {}
-        : {
-            OR: [
-              { title: { contains: query.search } },
-              { summary: { contains: query.search } },
-              { category: { contains: query.search } },
-            ],
-          }),
-    },
-    orderBy: { sortOrder: 'asc' },
-    select: {
-      id: true,
-      slug: true,
-      order: true,
-      shortLabel: true,
-      title: true,
-      category: true,
-      level: true,
-      summary: true,
-      duration: true,
-      modulesLabel: true,
-      credential: true,
-      imageKey: true,
-      imageAlt: true,
-      pillar: true,
-      iconKey: true,
-      isFeaturedHero: true,
-      outcomes: {
-        orderBy: { sortOrder: 'asc' },
-        select: { text: true },
+  const { value: payload, hit } = await courseListCache.getOrLoad(cacheKey, async () => {
+    const courses = await prisma.course.findMany({
+      where: {
+        isPublished: true,
+        ...(query.featured === undefined ? {} : { isFeaturedHero: query.featured }),
+        ...(query.pillar === undefined ? {} : { pillar: query.pillar }),
+        ...(query.level === undefined ? {} : { level: { contains: query.level } }),
+        ...(query.search === undefined
+          ? {}
+          : {
+              OR: [
+                { title: { contains: query.search } },
+                { summary: { contains: query.search } },
+                { category: { contains: query.search } },
+              ],
+            }),
       },
-      tools: {
-        orderBy: { sortOrder: 'asc' },
-        select: { id: true, label: true, logoKey: true },
-      },
-      _count: {
-        select: {
-          modules: true,
-          questions: true,
+      orderBy: { sortOrder: 'asc' },
+      select: {
+        id: true,
+        slug: true,
+        order: true,
+        shortLabel: true,
+        title: true,
+        category: true,
+        level: true,
+        summary: true,
+        duration: true,
+        modulesLabel: true,
+        credential: true,
+        imageKey: true,
+        imageAlt: true,
+        pillar: true,
+        iconKey: true,
+        isFeaturedHero: true,
+        outcomes: {
+          orderBy: { sortOrder: 'asc' },
+          select: { text: true },
+        },
+        tools: {
+          orderBy: { sortOrder: 'asc' },
+          select: { id: true, label: true, logoKey: true },
+        },
+        _count: {
+          select: {
+            modules: true,
+            questions: true,
+          },
         },
       },
-    },
+    })
+
+    return {
+      count: courses.length,
+      ...debugProviderField,
+      data: courses.map((course) => ({
+        id: course.id,
+        slug: course.slug,
+        order: course.order,
+        shortLabel: course.shortLabel,
+        title: course.title,
+        category: course.category,
+        level: course.level,
+        summary: course.summary,
+        duration: course.duration,
+        modules: course.modulesLabel,
+        credential: course.credential,
+        imageKey: course.imageKey,
+        imageAlt: course.imageAlt,
+        pillar: course.pillar,
+        icon: course.iconKey,
+        isFeaturedHero: course.isFeaturedHero,
+        moduleCount: course._count.modules,
+        questionCount: course._count.questions,
+        studyOutcomes: course.outcomes.map((o) => o.text),
+        tools: course.tools.map((t) => ({
+          id: t.id,
+          label: t.label,
+          logo: t.logoKey,
+        })),
+      })),
+    }
   })
 
-  const payload = {
-    count: courses.length,
-    ...debugProviderField,
-    data: courses.map((course) => ({
-      id: course.id,
-      slug: course.slug,
-      order: course.order,
-      shortLabel: course.shortLabel,
-      title: course.title,
-      category: course.category,
-      level: course.level,
-      summary: course.summary,
-      duration: course.duration,
-      modules: course.modulesLabel,
-      credential: course.credential,
-      imageKey: course.imageKey,
-      imageAlt: course.imageAlt,
-      pillar: course.pillar,
-      icon: course.iconKey,
-      isFeaturedHero: course.isFeaturedHero,
-      moduleCount: course._count.modules,
-      questionCount: course._count.questions,
-      studyOutcomes: course.outcomes.map((o) => o.text),
-      tools: course.tools.map((t) => ({
-        id: t.id,
-        label: t.label,
-        logo: t.logoKey,
-      })),
-    })),
-  }
-
-  courseListCache.set(cacheKey, payload)
-  res.setHeader('X-Cache', 'MISS')
+  res.setHeader('X-Cache', hit ? 'HIT' : 'MISS')
   res.json(payload)
 })
 
@@ -143,119 +137,113 @@ coursesRouter.get('/:slug', async (req, res) => {
 
   setPublicCacheHeaders(res)
 
-  const cached = courseDetailCache.get(slug)
-  if (cached !== undefined) {
-    res.setHeader('X-Cache', 'HIT')
-    res.json(cached)
-    return
-  }
-
-  const course = await prisma.course.findFirst({
-    where: { slug, isPublished: true },
-    select: {
-      id: true,
-      slug: true,
-      order: true,
-      shortLabel: true,
-      title: true,
-      category: true,
-      level: true,
-      summary: true,
-      duration: true,
-      modulesLabel: true,
-      credential: true,
-      imageKey: true,
-      imageAlt: true,
-      pillar: true,
-      iconKey: true,
-      isFeaturedHero: true,
-      outcomes: {
-        orderBy: { sortOrder: 'asc' },
-        select: { text: true },
-      },
-      tools: {
-        orderBy: { sortOrder: 'asc' },
-        select: { id: true, label: true, logoKey: true },
-      },
-      modules: {
-        orderBy: { sortOrder: 'asc' },
-        select: {
-          id: true,
-          title: true,
-          description: true,
-          outcome: true,
-          sortOrder: true,
-          lessons: {
-            orderBy: { sortOrder: 'asc' },
-            select: {
-              id: true,
-              slug: true,
-              title: true,
-              summary: true,
-              durationMins: true,
-              sortOrder: true,
+  const { value: payload, hit } = await courseDetailCache.getOrLoad(slug, async () => {
+    const course = await prisma.course.findFirst({
+      where: { slug, isPublished: true },
+      select: {
+        id: true,
+        slug: true,
+        order: true,
+        shortLabel: true,
+        title: true,
+        category: true,
+        level: true,
+        summary: true,
+        duration: true,
+        modulesLabel: true,
+        credential: true,
+        imageKey: true,
+        imageAlt: true,
+        pillar: true,
+        iconKey: true,
+        isFeaturedHero: true,
+        outcomes: {
+          orderBy: { sortOrder: 'asc' },
+          select: { text: true },
+        },
+        tools: {
+          orderBy: { sortOrder: 'asc' },
+          select: { id: true, label: true, logoKey: true },
+        },
+        modules: {
+          orderBy: { sortOrder: 'asc' },
+          select: {
+            id: true,
+            title: true,
+            description: true,
+            outcome: true,
+            sortOrder: true,
+            lessons: {
+              orderBy: { sortOrder: 'asc' },
+              select: {
+                id: true,
+                slug: true,
+                title: true,
+                summary: true,
+                durationMins: true,
+                sortOrder: true,
+              },
             },
           },
         },
-      },
-      questions: {
-        orderBy: { sortOrder: 'asc' },
-        select: {
-          id: true,
-          difficulty: true,
-          prompt: true,
-          optionsJson: true,
-          answerIndex: true,
-          explanation: true,
-          xpReward: true,
+        questions: {
+          orderBy: { sortOrder: 'asc' },
+          select: {
+            id: true,
+            difficulty: true,
+            prompt: true,
+            optionsJson: true,
+            answerIndex: true,
+            explanation: true,
+            xpReward: true,
+          },
         },
       },
-    },
+    })
+
+    if (!course) {
+      throw new HttpError(404, `Course "${slug}" not found`)
+    }
+
+    return {
+      ...debugProviderField,
+      data: {
+        id: course.id,
+        slug: course.slug,
+        order: course.order,
+        shortLabel: course.shortLabel,
+        title: course.title,
+        category: course.category,
+        level: course.level,
+        summary: course.summary,
+        duration: course.duration,
+        modulesLabel: course.modulesLabel,
+        credential: course.credential,
+        imageKey: course.imageKey,
+        imageAlt: course.imageAlt,
+        pillar: course.pillar,
+        icon: course.iconKey,
+        isFeaturedHero: course.isFeaturedHero,
+        studyOutcomes: course.outcomes.map((o) => o.text),
+        tools: course.tools.map((t) => ({
+          id: t.id,
+          label: t.label,
+          logo: t.logoKey,
+        })),
+        modules: course.modules,
+        questions: course.questions.map((q) => ({
+          id: q.id,
+          difficulty: q.difficulty,
+          prompt: q.prompt,
+          options: parseQuestionOptions(q.optionsJson),
+          answerIndex: q.answerIndex,
+          explanation: q.explanation,
+          xpReward: q.xpReward,
+        })),
+      },
+    }
   })
 
-  if (!course) {
-    throw new HttpError(404, `Course "${slug}" not found`)
-  }
-
-  const payload = {
-    ...debugProviderField,
-    data: {
-      id: course.id,
-      slug: course.slug,
-      order: course.order,
-      shortLabel: course.shortLabel,
-      title: course.title,
-      category: course.category,
-      level: course.level,
-      summary: course.summary,
-      duration: course.duration,
-      modulesLabel: course.modulesLabel,
-      credential: course.credential,
-      imageKey: course.imageKey,
-      imageAlt: course.imageAlt,
-      pillar: course.pillar,
-      icon: course.iconKey,
-      isFeaturedHero: course.isFeaturedHero,
-      studyOutcomes: course.outcomes.map((o) => o.text),
-      tools: course.tools.map((t) => ({
-        id: t.id,
-        label: t.label,
-        logo: t.logoKey,
-      })),
-      modules: course.modules,
-      questions: course.questions.map((q) => ({
-        id: q.id,
-        difficulty: q.difficulty,
-        prompt: q.prompt,
-        options: parseQuestionOptions(q.optionsJson),
-        answerIndex: q.answerIndex,
-        explanation: q.explanation,
-        xpReward: q.xpReward,
-      })),
-    },
-  }
-
-  courseDetailCache.set(slug, payload)
-  res.setHeader('X-Cache', 'MISS')
+  res.setHeader('X-Cache', hit ? 'HIT' : 'MISS')
   res.json(payload)
 })

@@ -4,20 +4,22 @@ import Divider from '@mui/material/Divider'
 import IconButton from '@mui/material/IconButton'
 import Toolbar from '@mui/material/Toolbar'
 import type { SxProps, Theme } from '@mui/material/styles'
-import { memo, useCallback, useEffect, useId, useRef, useState } from 'react'
+import { lazy, memo, Suspense, useCallback, useEffect, useId, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 import { cn, isDocumentHidden, scrollToTop, subscribeDocumentVisibility } from '../../utils/common'
 import { cycleTheme, getActiveThemeId, subscribeActiveTheme } from '../../utils/theme'
 import type { EduNexusThemeId } from '../../utils/theme'
+import { prefetchNavbarMobileDrawer } from './drawerLoader'
 import { NavbarAuthSwitch } from './NavbarAuthSwitch'
 import { NavbarBrand } from './NavbarBrand'
 import { MenuBarsIcon } from './NavbarIcons'
 import { NavbarNavMenu } from './NavbarNavMenu'
-import { NavbarNotifications } from './NavbarNotifications'
 import { NavbarThemeToggle } from './NavbarThemeToggle'
 import { isNavAuthAction, isNavSectionId } from './types'
 import type { NavAuthAction, NavbarProps } from './types'
 import './Navbar.css'
+
+const NavbarNotifications = lazy(() => import('./NavbarNotifications'))
 
 function getInitialAuthAction(): NavAuthAction {
   if (typeof window !== 'undefined' && window.location.hash === '#login') {
@@ -79,6 +81,7 @@ export const Navbar = memo(function Navbar({
   const menuButtonRef = useRef<HTMLButtonElement | null>(null)
 
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [hasOpenedDrawer, setHasOpenedDrawer] = useState(false)
   const [isTabHidden, setIsTabHidden] = useState(isDocumentHidden)
   const [internalAuthAction, setInternalAuthAction] = useState<NavAuthAction>(getInitialAuthAction)
   const [internalTheme, setInternalTheme] = useState<EduNexusThemeId>(getActiveThemeId)
@@ -98,6 +101,7 @@ export const Navbar = memo(function Navbar({
     if (document.activeElement instanceof HTMLElement) {
       document.activeElement.blur()
     }
+    setHasOpenedDrawer(true)
     setMobileOpen(true)
   }, [])
 
@@ -171,10 +175,11 @@ export const Navbar = memo(function Navbar({
         {/* Left: EduNexus Brand Home Button */}
         <NavbarBrand onHomeClick={handleNavLinkClick} />
 
-        {/* Center (Desktop) + Slide-over Drawer (Mobile/Tablet): Home, Courses, Practices, Development, Resources */}
+        {/* Center (Desktop) + Lazy Slide-over Drawer (Mobile/Tablet): Home, Courses, Practices, Development, Resources */}
         <NavbarNavMenu
           drawerId={drawerId}
           mobileOpen={mobileOpen}
+          hasOpenedDrawer={hasOpenedDrawer}
           activeSection={activeSection}
           activeAuthAction={currentAuthAction}
           isAuthenticated={isAuthenticated}
@@ -188,7 +193,9 @@ export const Navbar = memo(function Navbar({
         <Box sx={RIGHT_CONTROLS_SX}>
           {isAuthenticated ? (
             <>
-              <NavbarNotifications notifications={notifications} />
+              <Suspense fallback={null}>
+                <NavbarNotifications notifications={notifications} />
+              </Suspense>
               <Divider orientation="vertical" flexItem sx={VERTICAL_DIVIDER_SX} />
             </>
           ) : (
@@ -209,6 +216,8 @@ export const Navbar = memo(function Navbar({
             ref={menuButtonRef}
             type="button"
             onClick={handleMobileOpen}
+            onPointerEnter={prefetchNavbarMobileDrawer}
+            onFocus={prefetchNavbarMobileDrawer}
             aria-label="Open navigation menu"
             aria-expanded={mobileOpen}
             aria-controls={drawerId}

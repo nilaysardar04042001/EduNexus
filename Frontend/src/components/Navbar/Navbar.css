@@ -17,6 +17,7 @@
   position: absolute;
   inset: 0;
   overflow: clip;
+  contain: layout style paint;
   pointer-events: none;
   z-index: 0;
 }
@@ -30,7 +31,6 @@
   inline-size: 52%;
   border-radius: 9999px;
   pointer-events: none;
-  will-change: transform;
 }
 
 .edunexus-mui-appbar-bg::before {
@@ -76,10 +76,12 @@
 /* Opt in to ambient gradient color-mixing motion strictly under no-preference */
 @media (prefers-reduced-motion: no-preference) {
   .edunexus-mui-appbar-bg::before {
+    will-change: transform;
     animation: edunexus-nav-mix-left 14s ease-in-out infinite;
   }
 
   .edunexus-mui-appbar-bg::after {
+    will-change: transform;
     animation: edunexus-nav-mix-right 17s ease-in-out infinite;
   }
 }
@@ -87,6 +89,7 @@
 .edunexus-mui-appbar.is-paused .edunexus-mui-appbar-bg::before,
 .edunexus-mui-appbar.is-paused .edunexus-mui-appbar-bg::after {
   animation-play-state: paused;
+  will-change: auto;
 }
 
 .edunexus-mui-appbar-edge {

@@ -23,6 +23,10 @@ interface HexColorTone {
 }
 
 const WASM_URL = '/wasm/hex_particles.wasm'
+const SPRITE_BASE_RADIUS = 28
+const SPRITE_PADDING = 30
+const SPRITE_LOGICAL_SIZE = (SPRITE_BASE_RADIUS + SPRITE_PADDING) * 2
+const SPRITE_HALF_SIZE = SPRITE_LOGICAL_SIZE / 2
 
 /** 10 distinct glowing colors cycled across the 20 Rust-driven Hexagon particles. */
 const HEX_COLOR_PALETTE: readonly HexColorTone[] = [
@@ -87,15 +91,71 @@ function traceHexagonPath(ctx: CanvasRenderingContext2D, radius: number): void {
   ctx.closePath()
 }
 
+function createHexSprite(tone: HexColorTone, isHollow: boolean, dpr: number): HTMLCanvasElement {
+  const sprite = document.createElement('canvas')
+  const backingSize = Math.round(SPRITE_LOGICAL_SIZE * dpr)
+  sprite.width = backingSize
+  sprite.height = backingSize
+
+  const sctx = sprite.getContext('2d')
+  if (!sctx) return sprite
+
+  sctx.setTransform(dpr, 0, 0, dpr, SPRITE_HALF_SIZE * dpr, SPRITE_HALF_SIZE * dpr)
+  sctx.shadowColor = tone.glow
+  sctx.shadowBlur = 18 * dpr
+  sctx.lineJoin = 'round'
+
+  traceHexagonPath(sctx, SPRITE_BASE_RADIUS)
+
+  if (isHollow) {
+    sctx.strokeStyle = tone.stroke
+    sctx.lineWidth = 1.9
+    sctx.stroke()
+
+    // Subtle inner crystalline accent ring baked once into the sprite
+    sctx.shadowBlur = 9 * dpr
+    sctx.globalAlpha = 0.48
+    traceHexagonPath(sctx, SPRITE_BASE_RADIUS * 0.56)
+    sctx.lineWidth = 1.05
+    sctx.stroke()
+  } else {
+    sctx.fillStyle = tone.fill
+    sctx.fill()
+    sctx.strokeStyle = tone.stroke
+    sctx.lineWidth = 1.65
+    sctx.stroke()
+  }
+
+  return sprite
+}
+
+/**
+ * Pre-bakes 20 offscreen glowing hexagon sprites (10 palette colors x 2 filled/hollow styles)
+ * so 60fps animation uses hardware-accelerated `drawImage` with zero per-frame `shadowBlur`.
+ */
+function buildHexSpriteAtlas(dpr: number): readonly HTMLCanvasElement[] {
+  const sprites: HTMLCanvasElement[] = []
+  for (const tone of HEX_COLOR_PALETTE) {
+    sprites.push(createHexSprite(tone, false, dpr))
+    sprites.push(createHexSprite(tone, true, dpr))
+  }
+  return sprites
+}
+
 function drawHexParticles(
   ctx: CanvasRenderingContext2D,
   width: number,
   height: number,
+  dpr: number,
   buffer: Float32Array,
   count: number,
   stride: number,
+  spriteAtlas: readonly HTMLCanvasElement[],
 ): void {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   ctx.clearRect(0, 0, width, height)
+
+  const paletteLength = HEX_COLOR_PALETTE.length
 
   for (let i = 0; i < count; i += 1) {
     const base = i * stride
@@ -105,47 +165,36 @@ function drawHexParticles(
     const angle = buffer[base + 3]
     const alpha = buffer[base + 4]
     const glow = buffer[base + 5]
-    const colorIndex = Math.trunc(buffer[base + 6]) % HEX_COLOR_PALETTE.length
-    const isHollow = buffer[base + 7] >= 0.5
-    const tone = HEX_COLOR_PALETTE[colorIndex >= 0 ? colorIndex : 0]
+    const rawIndex = Math.trunc(buffer[base + 6]) % paletteLength
+    const colorIndex = rawIndex >= 0 ? rawIndex : 0
+    const isHollowOffset = buffer[base + 7] >= 0.5 ? 1 : 0
+    const sprite = spriteAtlas[colorIndex * 2 + isHollowOffset]
 
-    ctx.save()
-    ctx.translate(x, y)
-    ctx.rotate(angle)
-    ctx.globalAlpha = alpha
-    ctx.shadowColor = tone.glow
-    ctx.shadowBlur = glow
-    ctx.lineJoin = 'round'
+    const scale = radius / SPRITE_BASE_RADIUS
+    const cos = Math.cos(angle) * scale
+    const sin = Math.sin(angle) * scale
+    const glowPulse = 0.85 + 0.15 * Math.min(1, Math.max(0, (glow - 10) / 18))
 
-    traceHexagonPath(ctx, radius)
-
-    if (isHollow) {
-      ctx.strokeStyle = tone.stroke
-      ctx.lineWidth = 1.85
-      ctx.stroke()
-
-      // Subtle inner crystalline accent ring
-      ctx.shadowBlur = glow * 0.45
-      ctx.globalAlpha = alpha * 0.48
-      traceHexagonPath(ctx, radius * 0.56)
-      ctx.lineWidth = 1
-      ctx.stroke()
-    } else {
-      ctx.fillStyle = tone.fill
-      ctx.fill()
-      ctx.strokeStyle = tone.stroke
-      ctx.lineWidth = 1.6
-      ctx.stroke()
-    }
-
-    ctx.restore()
+    ctx.setTransform(cos * dpr, sin * dpr, -sin * dpr, cos * dpr, x * dpr, y * dpr)
+    ctx.globalAlpha = Math.min(1, alpha * glowPulse)
+    ctx.drawImage(
+      sprite,
+      -SPRITE_HALF_SIZE,
+      -SPRITE_HALF_SIZE,
+      SPRITE_LOGICAL_SIZE,
+      SPRITE_LOGICAL_SIZE,
+    )
   }
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  ctx.globalAlpha = 1
 }
 
 /**
  * Rust WebAssembly–powered 20-particle glowing Hexagon background canvas.
  * - Physics, motion, rotation, and breathing glow pulse are computed in Rust (`hex_particles.wasm`).
- * - Renders zero-copy from WASM linear memory onto Canvas 2D with automatic DPR scaling.
+ * - Pre-bakes glowing hexagon sprites once per DPR and blits zero-copy from WASM linear memory
+ *   with zero per-frame `shadowBlur` or typed-array GC allocations.
  * - Pauses automatically on hidden tabs, off-screen scroll, or `prefers-reduced-motion: reduce`.
  */
 export const HeaderHexParticles = memo(function HeaderHexParticles() {
@@ -166,27 +215,51 @@ export const HeaderHexParticles = memo(function HeaderHexParticles() {
 
     let width = Math.max(1, canvas.clientWidth)
     let height = Math.max(1, canvas.clientHeight)
+    let currentDpr = Math.min(window.devicePixelRatio || 1, 2)
+    let spriteAtlas = buildHexSpriteAtlas(currentDpr)
+
     let wasm: HexParticlesWasmExports | null = null
     let particleCount = 0
     let particleStride = 0
+    let renderPtr = 0
+    let renderView: Float32Array | null = null
 
     const syncCanvasDimensions = () => {
       const nextWidth = Math.max(1, canvas.clientWidth)
       const nextHeight = Math.max(1, canvas.clientHeight)
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const nextDpr = Math.min(window.devicePixelRatio || 1, 2)
+
+      if (nextDpr !== currentDpr) {
+        currentDpr = nextDpr
+        spriteAtlas = buildHexSpriteAtlas(currentDpr)
+      }
 
       width = nextWidth
       height = nextHeight
-      canvas.width = Math.round(nextWidth * dpr)
-      canvas.height = Math.round(nextHeight * dpr)
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      canvas.width = Math.round(nextWidth * currentDpr)
+      canvas.height = Math.round(nextHeight * currentDpr)
+      ctx.setTransform(currentDpr, 0, 0, currentDpr, 0, 0)
     }
 
     const renderCurrentFrame = () => {
       if (!wasm) return
-      const ptr = wasm.render_buffer_ptr()
-      const view = new Float32Array(wasm.memory.buffer, ptr, particleCount * particleStride)
-      drawHexParticles(ctx, width, height, view, particleCount, particleStride)
+      if (!renderView || renderView.buffer !== wasm.memory.buffer) {
+        renderView = new Float32Array(
+          wasm.memory.buffer,
+          renderPtr,
+          particleCount * particleStride,
+        )
+      }
+      drawHexParticles(
+        ctx,
+        width,
+        height,
+        currentDpr,
+        renderView,
+        particleCount,
+        particleStride,
+        spriteAtlas,
+      )
     }
 
     const stopLoop = () => {
@@ -265,12 +338,19 @@ export const HeaderHexParticles = memo(function HeaderHexParticles() {
         wasm = exports
         particleCount = exports.particle_count()
         particleStride = exports.particle_stride()
+        renderPtr = exports.render_buffer_ptr()
+        renderView = new Float32Array(
+          exports.memory.buffer,
+          renderPtr,
+          particleCount * particleStride,
+        )
 
         const seed = (Date.now() ^ 0x9e3779b9) >>> 0
         exports.init_particles(width, height, seed)
 
         canvas.dataset.wasmEngine = 'rust'
         canvas.dataset.particleCount = String(particleCount)
+        canvas.dataset.renderMode = 'sprite-atlas'
 
         renderCurrentFrame()
         syncLoopState()

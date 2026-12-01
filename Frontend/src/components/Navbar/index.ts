@@ -2,8 +2,8 @@ export { Navbar, default } from './Navbar'
 export { NavbarAuthSwitch } from './NavbarAuthSwitch'
 export { NavbarBrand } from './NavbarBrand'
 export { NavbarNavMenu } from './NavbarNavMenu'
-export { NavbarNotifications } from './NavbarNotifications'
 export { NavbarThemeToggle } from './NavbarThemeToggle'
+export type { NavbarNotificationsProps } from './NavbarNotifications'
 export {
   CloseMenuIcon,
   LoginIcon,
