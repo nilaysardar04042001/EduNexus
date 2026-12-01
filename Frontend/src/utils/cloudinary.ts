@@ -73,3 +73,25 @@ export const EDUNEXUS_LOGO_128_URL = buildCloudinaryImageUrl(EDUNEXUS_LOGO_PUBLI
   height: 128,
   version: EDUNEXUS_LOGO_VERSION,
 })
+
+export const EDUNEXUS_HOME_HEADER_BG_PUBLIC_ID = 'home-page-header-background_lxt2ub'
+export const EDUNEXUS_HOME_HEADER_BG_VERSION = 'v1796042243'
+const HOME_HEADER_BG_WIDTHS = [640, 960, 1440, 1920] as const
+
+export const EDUNEXUS_HOME_HEADER_BG_DEFAULT_URL = buildCloudinaryImageUrl(
+  EDUNEXUS_HOME_HEADER_BG_PUBLIC_ID,
+  {
+    width: 1440,
+    version: EDUNEXUS_HOME_HEADER_BG_VERSION,
+    extension: 'jpg',
+  },
+)
+
+export const EDUNEXUS_HOME_HEADER_BG_SRCSET = HOME_HEADER_BG_WIDTHS.map(
+  (width) =>
+    `${buildCloudinaryImageUrl(EDUNEXUS_HOME_HEADER_BG_PUBLIC_ID, {
+      width,
+      version: EDUNEXUS_HOME_HEADER_BG_VERSION,
+      extension: 'jpg',
+    })} ${width}w`,
+).join(', ')

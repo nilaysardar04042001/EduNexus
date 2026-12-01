@@ -1,6 +1,7 @@
 /* Production SplashScreen — Compositor-Only Animations, Scroll Containment & Reduced-Motion Safe */
 
 .edunexus-splash-root {
+  z-index: 1600;
   color-scheme: dark;
   contain: layout style paint;
   overflow: hidden;

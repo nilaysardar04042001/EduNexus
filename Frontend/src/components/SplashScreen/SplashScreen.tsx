@@ -228,7 +228,7 @@ export const SplashScreen = memo(function SplashScreen({
     <div
       aria-busy={!isExiting}
       className={cn(
-        'edunexus-splash-root fixed inset-0 z-100 flex flex-col items-center justify-between bg-[radial-gradient(ellipse_at_top,#081d58_0%,#030e30_48%,#02081f_100%)] text-white',
+        'edunexus-splash-root fixed inset-0 z-1600 flex flex-col items-center justify-between bg-[radial-gradient(ellipse_at_top,#081d58_0%,#030e30_48%,#02081f_100%)] text-white',
         isExiting ? 'pointer-events-none opacity-0' : 'opacity-100',
         shouldPauseAmbient && 'is-paused',
       )}

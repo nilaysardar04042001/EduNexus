@@ -1,53 +1,94 @@
-import { faBars } from '@fortawesome/free-solid-svg-icons/faBars'
-import { faBookOpen } from '@fortawesome/free-solid-svg-icons/faBookOpen'
-import { faCircleInfo } from '@fortawesome/free-solid-svg-icons/faCircleInfo'
-import { faCode } from '@fortawesome/free-solid-svg-icons/faCode'
-import { faCubes } from '@fortawesome/free-solid-svg-icons/faCubes'
-import { faHouse } from '@fortawesome/free-solid-svg-icons/faHouse'
-import { faMoon } from '@fortawesome/free-solid-svg-icons/faMoon'
-import { faRightToBracket } from '@fortawesome/free-solid-svg-icons/faRightToBracket'
-import { faSun } from '@fortawesome/free-solid-svg-icons/faSun'
-import { faUserPlus } from '@fortawesome/free-solid-svg-icons/faUserPlus'
-import { SvgIcon } from '../common'
-import type { FaIconDefinition } from '../common'
+import AutoStoriesRounded from '@mui/icons-material/AutoStoriesRounded'
+import CloseRounded from '@mui/icons-material/CloseRounded'
+import CodeRounded from '@mui/icons-material/CodeRounded'
+import DarkModeRounded from '@mui/icons-material/DarkModeRounded'
+import HomeRounded from '@mui/icons-material/HomeRounded'
+import LightModeRounded from '@mui/icons-material/LightModeRounded'
+import LoginRounded from '@mui/icons-material/LoginRounded'
+import MenuBookRounded from '@mui/icons-material/MenuBookRounded'
+import MenuRounded from '@mui/icons-material/MenuRounded'
+import NotificationsNoneRounded from '@mui/icons-material/NotificationsNoneRounded'
+import NotificationsRounded from '@mui/icons-material/NotificationsRounded'
+import ParkRounded from '@mui/icons-material/ParkRounded'
+import PersonAddRounded from '@mui/icons-material/PersonAddRounded'
+import TerminalRounded from '@mui/icons-material/TerminalRounded'
+import WaterRounded from '@mui/icons-material/WaterRounded'
+import WbTwilightRounded from '@mui/icons-material/WbTwilightRounded'
+import type { EduNexusThemeId } from '../../utils/theme'
 import type { NavSectionId } from './types'
 
 export type NavIconName = NavSectionId
 
-const NAV_ICON_MAP: Record<NavIconName, FaIconDefinition> = {
-  home: faHouse,
-  courses: faBookOpen,
-  practice: faCode,
-  projects: faCubes,
-  about: faCircleInfo,
+export function NavIcon({ name, className }: { name: NavIconName; className?: string }) {
+  switch (name) {
+    case 'home':
+      return <HomeRounded fontSize="small" aria-hidden="true" className={className} />
+    case 'courses':
+      return <MenuBookRounded fontSize="small" aria-hidden="true" className={className} />
+    case 'practices':
+      return <CodeRounded fontSize="small" aria-hidden="true" className={className} />
+    case 'development':
+      return <TerminalRounded fontSize="small" aria-hidden="true" className={className} />
+    case 'resources':
+      return <AutoStoriesRounded fontSize="small" aria-hidden="true" className={className} />
+  }
 }
 
-export function NavIcon({
-  name,
-  className = 'edunexus-nav-icon',
+export function ThemeModeIcon({
+  themeId,
+  className,
 }: {
-  name: NavIconName
+  themeId: EduNexusThemeId
   className?: string
 }) {
-  return <SvgIcon icon={NAV_ICON_MAP[name]} className={`svg-inline--fa ${className}`} />
+  switch (themeId) {
+    case 'light':
+      return <LightModeRounded fontSize="small" aria-hidden="true" className={className} />
+    case 'dark':
+      return <DarkModeRounded fontSize="small" aria-hidden="true" className={className} />
+    case 'ocean':
+      return <WaterRounded fontSize="small" aria-hidden="true" className={className} />
+    case 'forest':
+      return <ParkRounded fontSize="small" aria-hidden="true" className={className} />
+    case 'sunset':
+      return <WbTwilightRounded fontSize="small" aria-hidden="true" className={className} />
+  }
 }
 
-export function MenuBarsIcon({ className = 'edunexus-menu-icon' }: { className?: string }) {
-  return <SvgIcon icon={faBars} className={`svg-inline--fa ${className}`} />
+export function NotificationBellIcon({
+  active = false,
+  className,
+}: {
+  active?: boolean
+  className?: string
+}) {
+  return active ? (
+    <NotificationsRounded fontSize="small" aria-hidden="true" className={className} />
+  ) : (
+    <NotificationsNoneRounded fontSize="small" aria-hidden="true" className={className} />
+  )
 }
 
-export function RegisterIcon({ className = 'edunexus-auth-icon' }: { className?: string }) {
-  return <SvgIcon icon={faUserPlus} className={`svg-inline--fa ${className}`} />
+export function MenuBarsIcon({ className }: { className?: string }) {
+  return <MenuRounded aria-hidden="true" className={className} />
 }
 
-export function LoginIcon({ className = 'edunexus-auth-icon' }: { className?: string }) {
-  return <SvgIcon icon={faRightToBracket} className={`svg-inline--fa ${className}`} />
+export function CloseMenuIcon({ className }: { className?: string }) {
+  return <CloseRounded aria-hidden="true" className={className} />
 }
 
-export function SunIcon({ className = 'edunexus-theme-icon' }: { className?: string }) {
-  return <SvgIcon icon={faSun} className={`svg-inline--fa ${className}`} />
+export function RegisterIcon({ className }: { className?: string }) {
+  return <PersonAddRounded fontSize="small" aria-hidden="true" className={className} />
 }
 
-export function MoonIcon({ className = 'edunexus-theme-icon' }: { className?: string }) {
-  return <SvgIcon icon={faMoon} className={`svg-inline--fa ${className}`} />
+export function LoginIcon({ className }: { className?: string }) {
+  return <LoginRounded fontSize="small" aria-hidden="true" className={className} />
+}
+
+export function SunIcon({ className }: { className?: string }) {
+  return <LightModeRounded fontSize="small" aria-hidden="true" className={className} />
+}
+
+export function MoonIcon({ className }: { className?: string }) {
+  return <DarkModeRounded fontSize="small" aria-hidden="true" className={className} />
 }

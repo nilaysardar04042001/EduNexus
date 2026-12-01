@@ -52,14 +52,16 @@ EduNexus/
 │   ├── public/                         # _headers (strict CSP/HSTS/cache) & brand PNGs
 │   ├── vite.config.ts                  # Rolldown vendor splitting + /api -> :4000 dev proxy
 │   └── src/
-│       ├── App.tsx                     # Splash lifecycle, inert isolation, landmarks & hash navigation
-│       ├── index.css                   # Tailwind v4 dark-mode sync, --in-oklab, skip-link & scroll rules
+│       ├── App.tsx                     # Splash lifecycle, MUI ThemeProvider, Navbar & Home page
+│       ├── index.css                   # @layer theme/base/mui/utilities, Tailwind v4 dark-mode & skip-link
 │       ├── styles/fonts.css            # 7-role typography tokens & runtime data-font-preset switching
+│       ├── theme/muiTheme.ts           # Cached 5-theme Material UI palettes (Aurora/Obsidian/Lagoon/Botanical/Ember)
+│       ├── Pages/Home/                 # Full-viewport Home page divided into Header, Main, and Footer
 │       ├── utils/                      # common, navigation, theme, fonts, cloudinary (+ index.ts)
 │       └── components/
 │           ├── common/                 # Reusable Material UI-style Card, Button, and SvgIcon primitives
 │           ├── SplashScreen/           # Lazy-loaded intro overlay (zero-rAF reduced-motion & Esc skip)
-│           └── Navbar/                 # Sticky <header> with rainbow ribbons, segmented switch & popover
+│           └── Navbar/                 # Animated gradient MUI AppBar (5 links, logged-in Notification, themed Login/Register & 5-Theme button)
 ├── backend/                            # Express 5 + TypeScript + Prisma 6 + Turso libSQL
 │   ├── .env.example                    # Environment variable template
 │   ├── prisma/                         # 14-model schema, SQL migrations (0001-0003), Turso runner & seed

@@ -1,41 +1,23 @@
+import AppBar from '@mui/material/AppBar'
+import Box from '@mui/material/Box'
+import Divider from '@mui/material/Divider'
+import IconButton from '@mui/material/IconButton'
+import Toolbar from '@mui/material/Toolbar'
+import type { SxProps, Theme } from '@mui/material/styles'
 import { memo, useCallback, useEffect, useId, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 import { cn, isDocumentHidden, scrollToTop, subscribeDocumentVisibility } from '../../utils/common'
-import { subscribeColorSchemeStorageSync, toggleColorScheme } from '../../utils/theme'
-import { NavbarAmbient, NavbarEdgeAccent } from './NavbarAmbient'
+import { cycleTheme, getActiveThemeId, subscribeActiveTheme } from '../../utils/theme'
+import type { EduNexusThemeId } from '../../utils/theme'
 import { NavbarAuthSwitch } from './NavbarAuthSwitch'
 import { NavbarBrand } from './NavbarBrand'
+import { MenuBarsIcon } from './NavbarIcons'
 import { NavbarNavMenu } from './NavbarNavMenu'
+import { NavbarNotifications } from './NavbarNotifications'
 import { NavbarThemeToggle } from './NavbarThemeToggle'
 import { isNavAuthAction, isNavSectionId } from './types'
 import type { NavAuthAction, NavbarProps } from './types'
 import './Navbar.css'
-
-function isPopoverOpen(el: HTMLElement): boolean {
-  try {
-    return el.matches(':popover-open')
-  } catch {
-    return el.classList.contains(':popover-open')
-  }
-}
-
-function safeShowPopover(el: HTMLElement): void {
-  if (typeof el.showPopover !== 'function') return
-  try {
-    el.showPopover()
-  } catch {
-    // Ignore if popover is already open or unsupported
-  }
-}
-
-function safeHidePopover(el: HTMLElement): void {
-  if (typeof el.hidePopover !== 'function') return
-  try {
-    el.hidePopover()
-  } catch {
-    // Ignore if popover is already closed
-  }
-}
 
 function getInitialAuthAction(): NavAuthAction {
   if (typeof window !== 'undefined' && window.location.hash === '#login') {
@@ -44,145 +26,113 @@ function getInitialAuthAction(): NavAuthAction {
   return 'register'
 }
 
+const TOOLBAR_SX: SxProps<Theme> = {
+  position: 'relative',
+  zIndex: 1,
+  minHeight: 'var(--edunexus-navbar-height, 4rem)',
+  px: { xs: 1.5, sm: 2.5, lg: 3 },
+  gap: { xs: 1, lg: 1.5 },
+  justifyContent: 'space-between',
+}
+
+const RIGHT_CONTROLS_SX: SxProps<Theme> = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: 1,
+}
+
+const DESKTOP_AUTH_SX: SxProps<Theme> = {
+  display: { xs: 'none', sm: 'flex' },
+  alignItems: 'center',
+}
+
+const VERTICAL_DIVIDER_SX: SxProps<Theme> = {
+  display: { xs: 'none', sm: 'block' },
+  height: 24,
+}
+
+const MOBILE_TRIGGER_SX: SxProps<Theme> = {
+  display: { xs: 'inline-flex', lg: 'none' },
+  width: 38,
+  height: 38,
+}
+
+/**
+ * EduNexus primary navigation bar built with Material UI:
+ * - Animated oklab color-mixing gradient background across all 5 modern themes
+ * - Links: Home, Courses, Practices, Development, Resources
+ * - Right controls: Notification (logged-in only), Login & Register (logged-out), Single 5-Theme button
+ */
 export const Navbar = memo(function Navbar({
   activeSection = 'home',
   activeAuthAction,
+  activeTheme,
+  isAuthenticated = false,
+  notifications,
   onNavigate,
   onAuthAction,
+  onCycleTheme,
   paused = false,
   className = '',
 }: NavbarProps) {
-  const uid = useId()
-  const siteMenuId = `${uid}-site-menu`
+  const drawerId = `${useId()}-mobile-drawer`
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null)
 
-  const barRef = useRef<HTMLElement | null>(null)
-  const innerRef = useRef<HTMLDivElement | null>(null)
-  const menuRef = useRef<HTMLUListElement | null>(null)
-
-  const isWideRef = useRef<boolean>(false)
-  const lastWidthRef = useRef<number>(0)
-
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const [isTabHidden, setIsTabHidden] = useState(isDocumentHidden)
   const [internalAuthAction, setInternalAuthAction] = useState<NavAuthAction>(getInitialAuthAction)
+  const [internalTheme, setInternalTheme] = useState<EduNexusThemeId>(getActiveThemeId)
+
   const currentAuthAction = activeAuthAction ?? internalAuthAction
+  const currentTheme = activeTheme ?? internalTheme
+  const isAmbientPaused = paused || isTabHidden
 
-  // Keep <meta name="color-scheme"> synchronized across tabs via window storage events
-  useEffect(() => subscribeColorSchemeStorageSync(), [])
+  useEffect(() => subscribeDocumentVisibility(setIsTabHidden), [])
 
-  // Pause navbar ambient animations when tab is hidden or splash overlay covers the viewport
   useEffect(() => {
-    const bar = barRef.current
-    if (!bar) return undefined
+    if (activeTheme !== undefined) return undefined
+    return subscribeActiveTheme(setInternalTheme)
+  }, [activeTheme])
 
-    const syncVisibility = (hidden: boolean) => {
-      bar.classList.toggle('is-paused', hidden || paused)
+  const handleMobileOpen = useCallback(() => {
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur()
     }
-
-    syncVisibility(isDocumentHidden())
-    return subscribeDocumentVisibility(syncVisibility)
-  }, [paused])
-
-  // Dynamically measure whether Brand + Middle Switch + Right Controls fit inline in one bar
-  useEffect(() => {
-    const bar = barRef.current
-    const inner = innerRef.current
-    const menu = menuRef.current
-    if (!bar || !inner || !menu) return undefined
-
-    let isDisposed = false
-    let measureRafId: number | null = null
-    let resizeRafId: number | null = null
-
-    const syncLayout = (forceMeasure = false) => {
-      const currentWidth = bar.clientWidth
-      // While collapsed, only remeasure when the bar grows to prevent shrink thrashing
-      if (!forceMeasure && !isWideRef.current && currentWidth <= lastWidthRef.current) {
-        lastWidthRef.current = currentWidth
-        return
-      }
-      lastWidthRef.current = currentWidth
-
-      const wasMenuOpen = !isWideRef.current && isPopoverOpen(menu)
-
-      bar.classList.add('is-measuring')
-      bar.classList.add('is-wide')
-      menu.removeAttribute('popover')
-
-      const fitsInline = inner.scrollWidth <= inner.clientWidth
-
-      if (fitsInline) {
-        isWideRef.current = true
-        bar.classList.add('is-wide')
-        menu.removeAttribute('popover')
-      } else {
-        isWideRef.current = false
-        bar.classList.remove('is-wide')
-        menu.setAttribute('popover', 'auto')
-        if (wasMenuOpen) {
-          safeShowPopover(menu)
-        }
-      }
-
-      if (measureRafId !== null) {
-        cancelAnimationFrame(measureRafId)
-      }
-      measureRafId = requestAnimationFrame(() => {
-        bar.classList.remove('is-measuring')
-        measureRafId = null
-      })
-    }
-
-    syncLayout(true)
-
-    if ('fonts' in document) {
-      void document.fonts.ready.then(() => {
-        if (!isDisposed) {
-          syncLayout(true)
-        }
-      })
-    }
-
-    const observer = new ResizeObserver(() => {
-      if (resizeRafId !== null) return
-      resizeRafId = requestAnimationFrame(() => {
-        resizeRafId = null
-        syncLayout(false)
-      })
-    })
-    observer.observe(bar)
-    observer.observe(menu)
-
-    return () => {
-      isDisposed = true
-      observer.disconnect()
-      if (resizeRafId !== null) {
-        cancelAnimationFrame(resizeRafId)
-      }
-      if (measureRafId !== null) {
-        cancelAnimationFrame(measureRafId)
-      }
-    }
+    setMobileOpen(true)
   }, [])
 
-  const closeNarrowMenu = useCallback(() => {
-    const menu = menuRef.current
-    if (menu && !isWideRef.current && isPopoverOpen(menu)) {
-      safeHidePopover(menu)
+  const handleMobileClose = useCallback(() => {
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur()
     }
+    setMobileOpen(false)
+  }, [])
+
+  const handleDrawerExited = useCallback(() => {
+    requestAnimationFrame(() => {
+      const button = menuButtonRef.current
+      if (button && button.offsetParent !== null) {
+        button.focus()
+      }
+    })
   }, [])
 
   const handleNavLinkClick = useCallback(
     (event: MouseEvent<HTMLAnchorElement>) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+        return
+      }
       const section = event.currentTarget.dataset.section
       if (isNavSectionId(section)) {
         event.preventDefault()
         onNavigate?.(section)
-        closeNarrowMenu()
+        setMobileOpen(false)
         if (!onNavigate && section === 'home') {
           scrollToTop()
         }
       }
     },
-    [closeNarrowMenu, onNavigate],
+    [onNavigate],
   )
 
   const handleAuthLinkClick = useCallback(
@@ -194,49 +144,84 @@ export const Navbar = memo(function Navbar({
           event.preventDefault()
           onAuthAction(action)
         }
-        closeNarrowMenu()
+        setMobileOpen(false)
       }
     },
-    [closeNarrowMenu, onAuthAction],
+    [onAuthAction],
   )
 
-  const handleThemeToggleClick = useCallback(() => {
-    toggleColorScheme()
-  }, [])
+  const handleThemeCycleClick = useCallback(() => {
+    if (onCycleTheme) {
+      onCycleTheme()
+      return
+    }
+    setInternalTheme(cycleTheme())
+  }, [onCycleTheme])
 
   return (
-    <header ref={barRef} className={cn('edunexus-navbar', className)}>
-      <NavbarAmbient />
+    <AppBar
+      position="sticky"
+      color="default"
+      elevation={0}
+      className={cn('edunexus-mui-appbar', isAmbientPaused && 'is-paused', className)}
+    >
+      <div className="edunexus-mui-appbar-bg" aria-hidden="true" />
 
-      <div className="edunexus-navbar-surface">
-        <div ref={innerRef} className="edunexus-navbar-inner">
-          {/* Left Part: Brand Home Button */}
-          <NavbarBrand onHomeClick={handleNavLinkClick} />
+      <Toolbar disableGutters sx={TOOLBAR_SX}>
+        {/* Left: EduNexus Brand Home Button */}
+        <NavbarBrand onHomeClick={handleNavLinkClick} />
 
-          {/* Middle Part (Desktop) / Right-Side Left Part (Mobile Menu Button) */}
-          <NavbarNavMenu
-            siteMenuId={siteMenuId}
-            activeSection={activeSection}
-            activeAuthAction={currentAuthAction}
-            menuRef={menuRef}
-            onNavLinkClick={handleNavLinkClick}
-            onAuthClick={handleAuthLinkClick}
-          />
+        {/* Center (Desktop) + Slide-over Drawer (Mobile/Tablet): Home, Courses, Practices, Development, Resources */}
+        <NavbarNavMenu
+          drawerId={drawerId}
+          mobileOpen={mobileOpen}
+          activeSection={activeSection}
+          activeAuthAction={currentAuthAction}
+          isAuthenticated={isAuthenticated}
+          onMobileClose={handleMobileClose}
+          onDrawerExited={handleDrawerExited}
+          onNavLinkClick={handleNavLinkClick}
+          onAuthClick={handleAuthLinkClick}
+        />
 
-          {/* Right Part: Registration & Login Switch + Theme Toggle */}
-          <div className="edunexus-nav-right" data-nav-part="right">
-            <NavbarAuthSwitch
-              activeAction={currentAuthAction}
-              onAuthClick={handleAuthLinkClick}
-            />
-            <span className="edunexus-top-divider" aria-hidden="true" />
-            <NavbarThemeToggle onToggle={handleThemeToggleClick} />
-          </div>
-        </div>
-      </div>
+        {/* Right: Notification (logged-in only) + Login & Register (logged-out) + Single 5-Theme Button + Menu Trigger */}
+        <Box sx={RIGHT_CONTROLS_SX}>
+          {isAuthenticated ? (
+            <>
+              <NavbarNotifications notifications={notifications} />
+              <Divider orientation="vertical" flexItem sx={VERTICAL_DIVIDER_SX} />
+            </>
+          ) : (
+            <>
+              <Box sx={DESKTOP_AUTH_SX}>
+                <NavbarAuthSwitch
+                  activeAction={currentAuthAction}
+                  onAuthClick={handleAuthLinkClick}
+                />
+              </Box>
+              <Divider orientation="vertical" flexItem sx={VERTICAL_DIVIDER_SX} />
+            </>
+          )}
 
-      <NavbarEdgeAccent />
-    </header>
+          <NavbarThemeToggle activeTheme={currentTheme} onToggle={handleThemeCycleClick} />
+
+          <IconButton
+            ref={menuButtonRef}
+            type="button"
+            onClick={handleMobileOpen}
+            aria-label="Open navigation menu"
+            aria-expanded={mobileOpen}
+            aria-controls={drawerId}
+            size="small"
+            className="edunexus-mui-btn-icon"
+            sx={MOBILE_TRIGGER_SX}
+          >
+            <MenuBarsIcon />
+          </IconButton>
+        </Box>
+      </Toolbar>
+      <span className="edunexus-mui-appbar-edge" aria-hidden="true" />
+    </AppBar>
   )
 })
 

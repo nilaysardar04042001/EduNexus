@@ -16,6 +16,11 @@ export default defineConfig({
             {
               name: 'react-vendor',
               test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+              priority: 25,
+            },
+            {
+              name: 'mui-vendor',
+              test: /[\\/]node_modules[\\/](@mui|@emotion)[\\/]/,
               priority: 20,
             },
           ],

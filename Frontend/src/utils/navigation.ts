@@ -11,9 +11,8 @@ export interface PlatformJourneyStage {
 }
 
 /**
- * Canonical logical order of the EduNexus user journey:
- *   00 Home -> 01 Learning -> 02 Practice -> 03 Development -> 04 Tracking & Community
- * Keeps Navbar items, 5 Hero Slides, Slide CTAs, and 8 Material Hub Cards in lockstep.
+ * Canonical logical order of the EduNexus primary navigation sections:
+ *   00 Home -> 01 Courses -> 02 Practices -> 03 Development -> 04 Resources
  */
 export const PLATFORM_JOURNEY_STAGES: readonly PlatformJourneyStage[] = [
   {
@@ -29,65 +28,72 @@ export const PLATFORM_JOURNEY_STAGES: readonly PlatformJourneyStage[] = [
     navSection: 'courses',
     slideId: 'slide-2',
     sectionAnchor: 'courses',
-    label: 'Learning',
-    cardIds: ['learning-hub', 'digital-library'],
+    label: 'Courses',
+    cardIds: ['learning-hub'],
   },
   {
     order: '02',
-    navSection: 'practice',
+    navSection: 'practices',
     slideId: 'slide-3',
-    sectionAnchor: 'practice',
-    label: 'Practice',
+    sectionAnchor: 'practices',
+    label: 'Practices',
     cardIds: ['practice-zone', 'exam-preparation'],
   },
   {
     order: '03',
-    navSection: 'projects',
+    navSection: 'development',
     slideId: 'slide-4',
-    sectionAnchor: 'projects',
+    sectionAnchor: 'development',
     label: 'Development',
     cardIds: ['coding-playground', 'project-workspace'],
   },
   {
     order: '04',
-    navSection: 'about',
+    navSection: 'resources',
     slideId: 'slide-5',
-    sectionAnchor: 'about',
-    label: 'Tracking & Community',
-    cardIds: ['performance-analytics', 'developer-corner'],
+    sectionAnchor: 'resources',
+    label: 'Resources',
+    cardIds: ['digital-library', 'developer-corner'],
   },
 ] as const
 
-/** Maps every valid in-page anchor or CTA alias to its owning top-level Navbar section. */
+/** Maps every valid in-page anchor or legacy alias to its owning top-level Navbar section. */
 export const HASH_TO_NAV_SECTION: Readonly<Record<string, NavSectionId>> = {
   // 00 Home
   home: 'home',
-  // 01 Learning
+  // 01 Courses
   courses: 'courses',
   learn: 'courses',
   'learning-hub': 'courses',
-  'digital-library': 'courses',
-  // 02 Practice
-  practice: 'practice',
-  quiz: 'practice',
-  'practice-zone': 'practice',
-  'exam-preparation': 'practice',
+  // 02 Practices
+  practices: 'practices',
+  practice: 'practices',
+  quiz: 'practices',
+  'practice-zone': 'practices',
+  'exam-preparation': 'practices',
   // 03 Development
-  projects: 'projects',
-  'coding-playground': 'projects',
-  'project-workspace': 'projects',
-  // 04 Tracking & Community
-  about: 'about',
-  progress: 'about',
-  'performance-analytics': 'about',
-  'developer-corner': 'about',
+  development: 'development',
+  projects: 'development',
+  'coding-playground': 'development',
+  'project-workspace': 'development',
+  // 04 Resources
+  resources: 'resources',
+  resourses: 'resources',
+  about: 'resources',
+  progress: 'resources',
+  'digital-library': 'resources',
+  'performance-analytics': 'resources',
+  'developer-corner': 'resources',
 }
 
 /** Resolves semantic shorthand CTA hashes (e.g. `#learn`, `#quiz`, `#progress`) to DOM element IDs. */
 export const HASH_TARGET_ALIAS: Readonly<Record<string, string>> = {
-  learn: 'learning-hub',
-  quiz: 'exam-preparation',
-  progress: 'performance-analytics',
+  learn: 'courses',
+  practice: 'practices',
+  quiz: 'practices',
+  projects: 'development',
+  resourses: 'resources',
+  progress: 'resources',
 }
 
 /** Strips leading `#` and lowercases a URL hash token. */

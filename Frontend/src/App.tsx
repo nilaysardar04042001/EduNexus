@@ -1,6 +1,9 @@
+import { StyledEngineProvider, ThemeProvider } from '@mui/material/styles'
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { Navbar } from './components/Navbar'
 import type { NavSectionId } from './components/Navbar'
+import { Home } from './Pages/Home'
+import { getEduNexusMuiTheme } from './theme'
 import { readStorage, writeStorage } from './utils/common'
 import { initFontManagement } from './utils/fonts'
 import {
@@ -8,6 +11,8 @@ import {
   navigateToHashTarget,
   navigateToNavSection,
 } from './utils/navigation'
+import { cycleTheme, getActiveThemeId, subscribeActiveTheme } from './utils/theme'
+import type { EduNexusThemeId } from './utils/theme'
 
 const SplashScreen = lazy(() => import('./components/SplashScreen'))
 
@@ -15,7 +20,7 @@ const SPLASH_SEEN_KEY = 'edunexus_splash_seen'
 
 const SPLASH_FALLBACK = (
   <div
-    className="fixed inset-0 z-100 bg-[radial-gradient(ellipse_at_top,#081d58_0%,#030e30_48%,#02081f_100%)]"
+    className="fixed inset-0 z-1600 bg-[radial-gradient(ellipse_at_top,#081d58_0%,#030e30_48%,#02081f_100%)]"
     aria-hidden="true"
   />
 )
@@ -30,8 +35,10 @@ function shouldShowInitialSplash(): boolean {
 function App() {
   const [showSplash, setShowSplash] = useState<boolean>(shouldShowInitialSplash)
   const [activeSection, setActiveSection] = useState<NavSectionId>(getInitialNavSection)
+  const [activeTheme, setActiveTheme] = useState<EduNexusThemeId>(getActiveThemeId)
 
   useEffect(() => initFontManagement(), [])
+  useEffect(() => subscribeActiveTheme(setActiveTheme), [])
 
   // Keep Navbar active section synchronized with URL hash changes
   useEffect(() => {
@@ -53,27 +60,43 @@ function App() {
     navigateToNavSection(section)
   }, [])
 
+  const handleCycleTheme = useCallback(() => {
+    setActiveTheme(cycleTheme())
+  }, [])
+
   const handleSplashFinish = useCallback(() => {
     writeStorage(SPLASH_SEEN_KEY, '1', 'session')
     setShowSplash(false)
   }, [])
 
-  return (
-    <div className="flex min-h-dvh flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      {showSplash && (
-        <Suspense fallback={SPLASH_FALLBACK}>
-          <SplashScreen duration={1500} onFinish={handleSplashFinish} />
-        </Suspense>
-      )}
+  const muiTheme = getEduNexusMuiTheme(activeTheme)
 
-      <div className="flex flex-1 flex-col" inert={showSplash}>
-        <a href="#main-content" className="edunexus-skip-link">
-          Skip to main content
-        </a>
-        <Navbar activeSection={activeSection} paused={showSplash} onNavigate={handleNavigate} />
-        <main id="main-content" className="flex flex-1 flex-col" />
-      </div>
-    </div>
+  return (
+    <StyledEngineProvider enableCssLayer>
+      <ThemeProvider theme={muiTheme}>
+        <div className="edunexus-app-shell flex min-h-dvh flex-col">
+          {showSplash && (
+            <Suspense fallback={SPLASH_FALLBACK}>
+              <SplashScreen duration={1500} onFinish={handleSplashFinish} />
+            </Suspense>
+          )}
+
+          <div className="flex flex-1 flex-col" inert={showSplash}>
+            <a href="#main-content" className="edunexus-skip-link">
+              Skip to main content
+            </a>
+            <Navbar
+              activeSection={activeSection}
+              activeTheme={activeTheme}
+              paused={showSplash}
+              onNavigate={handleNavigate}
+              onCycleTheme={handleCycleTheme}
+            />
+            <Home />
+          </div>
+        </div>
+      </ThemeProvider>
+    </StyledEngineProvider>
   )
 }
 

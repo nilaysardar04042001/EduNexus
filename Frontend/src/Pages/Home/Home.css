@@ -1,0 +1,179 @@
+/* ============================================================================
+   Home Page Full-Viewport Section Layout
+   - Header, Main, and Footer share the exact same visible full-viewport height
+     beneath the sticky Navbar (`calc(100dvh - var(--edunexus-navbar-height))`)
+   - Header displays Cloudinary background artwork blended with a translucent
+     sky -> green -> red -> orange oklab color-mix overlay
+   - Uses inline-size: 100% (never 100vw) to avoid horizontal scrollbar overflow
+   ============================================================================ */
+
+.edunexus-home-page {
+  --edunexus-home-section-height: calc(100vh - var(--edunexus-navbar-height, 4rem));
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  inline-size: 100%;
+}
+
+@supports (min-block-size: 100dvh) {
+  .edunexus-home-page {
+    --edunexus-home-section-height: calc(100dvh - var(--edunexus-navbar-height, 4rem));
+  }
+}
+
+.edunexus-home-main-landmark {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+}
+
+.edunexus-home-header,
+.edunexus-home-main,
+.edunexus-home-footer {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  min-block-size: var(--edunexus-home-section-height);
+  scroll-margin-block-start: var(--edunexus-navbar-height, 4rem);
+}
+
+.edunexus-home-header {
+  position: relative;
+  isolation: isolate;
+}
+
+.edunexus-home-header-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.edunexus-home-header-bg-img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Transparent Sky -> Green -> Red -> Orange color-mix wash over the header artwork */
+.edunexus-home-header-mix {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 56% 52% at 12% 18% var(--in-oklab),
+      rgba(56, 189, 248, 0.34) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 54% 50% at 88% 20% var(--in-oklab),
+      rgba(34, 197, 94, 0.28) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 52% 50% at 18% 86% var(--in-oklab),
+      rgba(239, 68, 68, 0.26) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 56% 52% at 86% 84% var(--in-oklab),
+      rgba(249, 115, 22, 0.3) 0%,
+      transparent 70%
+    ),
+    linear-gradient(
+      125deg var(--in-oklab),
+      rgba(56, 189, 248, 0.3) 0%,
+      rgba(34, 197, 94, 0.24) 34%,
+      rgba(239, 68, 68, 0.22) 68%,
+      rgba(249, 115, 22, 0.28) 100%
+    );
+  pointer-events: none;
+}
+
+/* Slightly deepen backdrop wash in dark themes (OS default or explicit) for balanced foreground legibility */
+@media (prefers-color-scheme: dark) {
+  :root:where(:not(:has(> head > meta[name="color-scheme"][content="light"]))) .edunexus-home-header-mix {
+    background:
+      radial-gradient(
+        ellipse 56% 52% at 12% 18% var(--in-oklab),
+        rgba(56, 189, 248, 0.32) 0%,
+        transparent 70%
+      ),
+      radial-gradient(
+        ellipse 54% 50% at 88% 20% var(--in-oklab),
+        rgba(34, 197, 94, 0.26) 0%,
+        transparent 70%
+      ),
+      radial-gradient(
+        ellipse 52% 50% at 18% 86% var(--in-oklab),
+        rgba(239, 68, 68, 0.24) 0%,
+        transparent 70%
+      ),
+      radial-gradient(
+        ellipse 56% 52% at 86% 84% var(--in-oklab),
+        rgba(249, 115, 22, 0.28) 0%,
+        transparent 70%
+      ),
+      linear-gradient(
+        125deg var(--in-oklab),
+        rgba(14, 116, 144, 0.36) 0%,
+        rgba(21, 128, 61, 0.3) 34%,
+        rgba(185, 28, 28, 0.28) 68%,
+        rgba(194, 65, 12, 0.34) 100%
+      );
+  }
+}
+
+:root:where(:has(> head > meta[name="color-scheme"][content="dark"])) .edunexus-home-header-mix {
+  background:
+    radial-gradient(
+      ellipse 56% 52% at 12% 18% var(--in-oklab),
+      rgba(56, 189, 248, 0.32) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 54% 50% at 88% 20% var(--in-oklab),
+      rgba(34, 197, 94, 0.26) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 52% 50% at 18% 86% var(--in-oklab),
+      rgba(239, 68, 68, 0.24) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 56% 52% at 86% 84% var(--in-oklab),
+      rgba(249, 115, 22, 0.28) 0%,
+      transparent 70%
+    ),
+    linear-gradient(
+      125deg var(--in-oklab),
+      rgba(14, 116, 144, 0.36) 0%,
+      rgba(21, 128, 61, 0.3) 34%,
+      rgba(185, 28, 28, 0.28) 68%,
+      rgba(194, 65, 12, 0.34) 100%
+    );
+}
+
+.edunexus-home-header-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  inline-size: 100%;
+}
+
+.edunexus-home-main,
+.edunexus-home-footer {
+  border-block-start: 1px solid color-mix(in oklab, currentColor 10%, transparent);
+}
+
+@media (forced-colors: active) {
+  .edunexus-home-header-media {
+    display: none;
+  }
+}

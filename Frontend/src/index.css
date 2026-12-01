@@ -1,3 +1,4 @@
+@layer theme, base, mui, components, utilities;
 @import "tailwindcss";
 @import "./styles/fonts.css";
 
@@ -14,48 +15,393 @@
   }
 }
 
-/* Reflect <meta name="color-scheme"> override in CSS so light-dark() and browser UI follow it */
+/* ============================================================================
+   Modern 5-Theme Design Tokens (Aurora, Obsidian, Lagoon, Botanical, Ember)
+   - Root keeps `color-scheme: light dark` and low-specificity :where(:has(...))
+     so all 5 explicit themes override cleanly while honoring OS defaults.
+   - Uses perceptual oklab color mixing (--in-oklab) for clean gradients.
+   ============================================================================ */
 :root {
   color-scheme: light dark;
   --color-scheme: light;
-
-  --edunexus-accent-light: #0284c7;
-  --edunexus-accent-dark: #38bdf8;
-  --edunexus-accent: var(--edunexus-accent-light);
   --in-oklab: ;
 
+  /* Default Light: Aurora Mist */
+  --edunexus-accent: #1d4ed8;
+  --edunexus-secondary: #6d28d9;
+  --edunexus-page-bg: #f5f8ff;
+  --edunexus-page-fg: #0f172a;
+
+  /* Navbar animated gradient & color-mixing auras */
+  --edunexus-appbar-bg: linear-gradient(
+    105deg var(--in-oklab),
+    rgba(240, 247, 255, 0.9) 0%,
+    rgba(243, 238, 255, 0.9) 52%,
+    rgba(232, 250, 255, 0.9) 100%
+  );
+  --edunexus-nav-mix-1: rgba(59, 130, 246, 0.24);
+  --edunexus-nav-mix-2: rgba(139, 92, 246, 0.22);
+  --edunexus-nav-mix-3: rgba(6, 182, 212, 0.2);
+  --edunexus-appbar-edge: linear-gradient(
+    90deg var(--in-oklab),
+    #2563eb 0%,
+    #7c3aed 48%,
+    #06b6d4 100%
+  );
+
+  /* Theme-colored Navbar button tokens */
+  --edunexus-nav-active-bg: rgba(37, 99, 235, 0.13);
+  --edunexus-nav-active-border: rgba(37, 99, 235, 0.34);
+  --edunexus-nav-active-fg: #1d4ed8;
+  --edunexus-nav-hover-bg: rgba(109, 40, 217, 0.08);
+  --edunexus-nav-active-bar: linear-gradient(90deg var(--in-oklab), #2563eb, #7c3aed);
+
+  --edunexus-btn-login-bg: rgba(109, 40, 217, 0.1);
+  --edunexus-btn-login-hover: rgba(109, 40, 217, 0.18);
+  --edunexus-btn-login-fg: #5b21b6;
+  --edunexus-btn-login-border: rgba(109, 40, 217, 0.34);
+
+  --edunexus-btn-register-bg: linear-gradient(120deg var(--in-oklab), #1d4ed8 0%, #6d28d9 100%);
+  --edunexus-btn-register-hover: linear-gradient(120deg var(--in-oklab), #1e40af 0%, #5b21b6 100%);
+  --edunexus-btn-register-fg: #ffffff;
+  --edunexus-btn-register-shadow: 0 6px 18px -6px rgba(37, 99, 235, 0.52);
+
+  --edunexus-btn-theme-bg: linear-gradient(
+    135deg var(--in-oklab),
+    rgba(37, 99, 235, 0.14),
+    rgba(6, 182, 212, 0.18)
+  );
+  --edunexus-btn-theme-hover: linear-gradient(
+    135deg var(--in-oklab),
+    rgba(37, 99, 235, 0.24),
+    rgba(6, 182, 212, 0.28)
+  );
+  --edunexus-btn-theme-fg: #1d4ed8;
+  --edunexus-btn-theme-border: rgba(37, 99, 235, 0.38);
+
+  --edunexus-btn-icon-bg: rgba(255, 255, 255, 0.65);
+  --edunexus-btn-icon-hover: rgba(37, 99, 235, 0.12);
+  --edunexus-btn-icon-border: rgba(37, 99, 235, 0.24);
+  --edunexus-btn-icon-fg: #1e293b;
+
+  /* System Dark Fallback: Obsidian Neon */
   @media (prefers-color-scheme: dark) {
     --color-scheme: dark;
+    --edunexus-accent: #38bdf8;
+    --edunexus-secondary: #a78bfa;
+    --edunexus-page-bg: #060914;
+    --edunexus-page-fg: #f1f5f9;
+    --edunexus-appbar-bg: linear-gradient(
+      105deg var(--in-oklab),
+      rgba(9, 14, 34, 0.88) 0%,
+      rgba(22, 16, 48, 0.88) 52%,
+      rgba(8, 25, 44, 0.88) 100%
+    );
+    --edunexus-nav-mix-1: rgba(56, 189, 248, 0.24);
+    --edunexus-nav-mix-2: rgba(139, 92, 246, 0.28);
+    --edunexus-nav-mix-3: rgba(192, 132, 252, 0.22);
+    --edunexus-appbar-edge: linear-gradient(
+      90deg var(--in-oklab),
+      #38bdf8 0%,
+      #818cf8 50%,
+      #c084fc 100%
+    );
+    --edunexus-nav-active-bg: rgba(56, 189, 248, 0.16);
+    --edunexus-nav-active-border: rgba(56, 189, 248, 0.42);
+    --edunexus-nav-active-fg: #7dd3fc;
+    --edunexus-nav-hover-bg: rgba(167, 139, 250, 0.14);
+    --edunexus-nav-active-bar: linear-gradient(90deg var(--in-oklab), #38bdf8, #a78bfa);
+    --edunexus-btn-login-bg: rgba(167, 139, 250, 0.16);
+    --edunexus-btn-login-hover: rgba(167, 139, 250, 0.26);
+    --edunexus-btn-login-fg: #ddd6fe;
+    --edunexus-btn-login-border: rgba(167, 139, 250, 0.42);
+    --edunexus-btn-register-bg: linear-gradient(120deg var(--in-oklab), #0284c7 0%, #6366f1 100%);
+    --edunexus-btn-register-hover: linear-gradient(120deg var(--in-oklab), #0369a1 0%, #4f46e5 100%);
+    --edunexus-btn-register-fg: #ffffff;
+    --edunexus-btn-register-shadow: 0 6px 20px -6px rgba(56, 189, 248, 0.55);
+    --edunexus-btn-theme-bg: linear-gradient(
+      135deg var(--in-oklab),
+      rgba(56, 189, 248, 0.18),
+      rgba(167, 139, 250, 0.22)
+    );
+    --edunexus-btn-theme-hover: linear-gradient(
+      135deg var(--in-oklab),
+      rgba(56, 189, 248, 0.28),
+      rgba(167, 139, 250, 0.34)
+    );
+    --edunexus-btn-theme-fg: #7dd3fc;
+    --edunexus-btn-theme-border: rgba(56, 189, 248, 0.44);
+    --edunexus-btn-icon-bg: rgba(15, 23, 42, 0.55);
+    --edunexus-btn-icon-hover: rgba(56, 189, 248, 0.16);
+    --edunexus-btn-icon-border: rgba(148, 163, 184, 0.3);
+    --edunexus-btn-icon-fg: #e2e8f0;
   }
 
-  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+  &:where(:has(> head > meta[name="color-scheme"][content="dark"])) {
     color-scheme: dark;
     --color-scheme: dark;
+    --edunexus-accent: #38bdf8;
+    --edunexus-secondary: #a78bfa;
+    --edunexus-page-bg: #060914;
+    --edunexus-page-fg: #f1f5f9;
+    --edunexus-appbar-bg: linear-gradient(
+      105deg var(--in-oklab),
+      rgba(9, 14, 34, 0.88) 0%,
+      rgba(22, 16, 48, 0.88) 52%,
+      rgba(8, 25, 44, 0.88) 100%
+    );
+    --edunexus-nav-mix-1: rgba(56, 189, 248, 0.24);
+    --edunexus-nav-mix-2: rgba(139, 92, 246, 0.28);
+    --edunexus-nav-mix-3: rgba(192, 132, 252, 0.22);
+    --edunexus-appbar-edge: linear-gradient(
+      90deg var(--in-oklab),
+      #38bdf8 0%,
+      #818cf8 50%,
+      #c084fc 100%
+    );
+    --edunexus-nav-active-bg: rgba(56, 189, 248, 0.16);
+    --edunexus-nav-active-border: rgba(56, 189, 248, 0.42);
+    --edunexus-nav-active-fg: #7dd3fc;
+    --edunexus-nav-hover-bg: rgba(167, 139, 250, 0.14);
+    --edunexus-nav-active-bar: linear-gradient(90deg var(--in-oklab), #38bdf8, #a78bfa);
+    --edunexus-btn-login-bg: rgba(167, 139, 250, 0.16);
+    --edunexus-btn-login-hover: rgba(167, 139, 250, 0.26);
+    --edunexus-btn-login-fg: #ddd6fe;
+    --edunexus-btn-login-border: rgba(167, 139, 250, 0.42);
+    --edunexus-btn-register-bg: linear-gradient(120deg var(--in-oklab), #0284c7 0%, #6366f1 100%);
+    --edunexus-btn-register-hover: linear-gradient(120deg var(--in-oklab), #0369a1 0%, #4f46e5 100%);
+    --edunexus-btn-register-fg: #ffffff;
+    --edunexus-btn-register-shadow: 0 6px 20px -6px rgba(56, 189, 248, 0.55);
+    --edunexus-btn-theme-bg: linear-gradient(
+      135deg var(--in-oklab),
+      rgba(56, 189, 248, 0.18),
+      rgba(167, 139, 250, 0.22)
+    );
+    --edunexus-btn-theme-hover: linear-gradient(
+      135deg var(--in-oklab),
+      rgba(56, 189, 248, 0.28),
+      rgba(167, 139, 250, 0.34)
+    );
+    --edunexus-btn-theme-fg: #7dd3fc;
+    --edunexus-btn-theme-border: rgba(56, 189, 248, 0.44);
+    --edunexus-btn-icon-bg: rgba(15, 23, 42, 0.55);
+    --edunexus-btn-icon-hover: rgba(56, 189, 248, 0.16);
+    --edunexus-btn-icon-border: rgba(148, 163, 184, 0.3);
+    --edunexus-btn-icon-fg: #e2e8f0;
   }
 
-  &:has(> head > meta[name="color-scheme"][content="light"]) {
+  &:where(:has(> head > meta[name="color-scheme"][content="light"])) {
     color-scheme: light;
     --color-scheme: light;
+    --edunexus-accent: #1d4ed8;
+    --edunexus-secondary: #6d28d9;
+    --edunexus-page-bg: #f5f8ff;
+    --edunexus-page-fg: #0f172a;
+    --edunexus-appbar-bg: linear-gradient(
+      105deg var(--in-oklab),
+      rgba(240, 247, 255, 0.9) 0%,
+      rgba(243, 238, 255, 0.9) 52%,
+      rgba(232, 250, 255, 0.9) 100%
+    );
+    --edunexus-nav-mix-1: rgba(59, 130, 246, 0.24);
+    --edunexus-nav-mix-2: rgba(139, 92, 246, 0.22);
+    --edunexus-nav-mix-3: rgba(6, 182, 212, 0.2);
+    --edunexus-appbar-edge: linear-gradient(
+      90deg var(--in-oklab),
+      #2563eb 0%,
+      #7c3aed 48%,
+      #06b6d4 100%
+    );
+    --edunexus-nav-active-bg: rgba(37, 99, 235, 0.13);
+    --edunexus-nav-active-border: rgba(37, 99, 235, 0.34);
+    --edunexus-nav-active-fg: #1d4ed8;
+    --edunexus-nav-hover-bg: rgba(109, 40, 217, 0.08);
+    --edunexus-nav-active-bar: linear-gradient(90deg var(--in-oklab), #2563eb, #7c3aed);
+    --edunexus-btn-login-bg: rgba(109, 40, 217, 0.1);
+    --edunexus-btn-login-hover: rgba(109, 40, 217, 0.18);
+    --edunexus-btn-login-fg: #5b21b6;
+    --edunexus-btn-login-border: rgba(109, 40, 217, 0.34);
+    --edunexus-btn-register-bg: linear-gradient(120deg var(--in-oklab), #1d4ed8 0%, #6d28d9 100%);
+    --edunexus-btn-register-hover: linear-gradient(120deg var(--in-oklab), #1e40af 0%, #5b21b6 100%);
+    --edunexus-btn-register-fg: #ffffff;
+    --edunexus-btn-register-shadow: 0 6px 18px -6px rgba(37, 99, 235, 0.52);
+    --edunexus-btn-theme-bg: linear-gradient(
+      135deg var(--in-oklab),
+      rgba(37, 99, 235, 0.14),
+      rgba(6, 182, 212, 0.18)
+    );
+    --edunexus-btn-theme-hover: linear-gradient(
+      135deg var(--in-oklab),
+      rgba(37, 99, 235, 0.24),
+      rgba(6, 182, 212, 0.28)
+    );
+    --edunexus-btn-theme-fg: #1d4ed8;
+    --edunexus-btn-theme-border: rgba(37, 99, 235, 0.38);
+    --edunexus-btn-icon-bg: rgba(255, 255, 255, 0.65);
+    --edunexus-btn-icon-hover: rgba(37, 99, 235, 0.12);
+    --edunexus-btn-icon-border: rgba(37, 99, 235, 0.24);
+    --edunexus-btn-icon-fg: #1e293b;
   }
 
-  @supports not (color: light-dark(white, black)) {
-    @media (prefers-color-scheme: dark) {
-      &:not(:has(> head > meta[name="color-scheme"][content="light"])) {
-        --edunexus-accent: var(--edunexus-accent-dark);
-      }
-    }
-
-    &:has(> head > meta[name="color-scheme"][content="dark"]) {
-      --edunexus-accent: var(--edunexus-accent-dark);
-    }
-  }
-
-  @supports (color: light-dark(white, black)) {
-    --edunexus-accent: light-dark(var(--edunexus-accent-light), var(--edunexus-accent-dark));
-  }
-
+  --edunexus-navbar-height: 4rem;
   accent-color: var(--edunexus-accent);
-  scroll-padding-top: calc(var(--edunexus-navbar-height, 3.375rem) + 0.75rem);
+  scroll-padding-top: var(--edunexus-navbar-height, 4rem);
+}
+
+/* Theme 3: Lagoon Cyber (Ocean) */
+:root[data-theme="ocean"] {
+  --edunexus-accent: #2dd4bf;
+  --edunexus-secondary: #38bdf8;
+  --edunexus-page-bg: #031722;
+  --edunexus-page-fg: #e6f9ff;
+  --edunexus-appbar-bg: linear-gradient(
+    105deg var(--in-oklab),
+    rgba(4, 30, 46, 0.9) 0%,
+    rgba(7, 50, 62, 0.9) 50%,
+    rgba(6, 40, 64, 0.9) 100%
+  );
+  --edunexus-nav-mix-1: rgba(45, 212, 191, 0.28);
+  --edunexus-nav-mix-2: rgba(56, 189, 248, 0.26);
+  --edunexus-nav-mix-3: rgba(52, 211, 153, 0.22);
+  --edunexus-appbar-edge: linear-gradient(
+    90deg var(--in-oklab),
+    #14b8a6 0%,
+    #22d3ee 48%,
+    #34d399 100%
+  );
+  --edunexus-nav-active-bg: rgba(45, 212, 191, 0.17);
+  --edunexus-nav-active-border: rgba(45, 212, 191, 0.44);
+  --edunexus-nav-active-fg: #5eead4;
+  --edunexus-nav-hover-bg: rgba(56, 189, 248, 0.14);
+  --edunexus-nav-active-bar: linear-gradient(90deg var(--in-oklab), #2dd4bf, #38bdf8);
+  --edunexus-btn-login-bg: rgba(56, 189, 248, 0.16);
+  --edunexus-btn-login-hover: rgba(56, 189, 248, 0.26);
+  --edunexus-btn-login-fg: #bae6fd;
+  --edunexus-btn-login-border: rgba(56, 189, 248, 0.44);
+  --edunexus-btn-register-bg: linear-gradient(120deg var(--in-oklab), #2dd4bf 0%, #38bdf8 100%);
+  --edunexus-btn-register-hover: linear-gradient(120deg var(--in-oklab), #5eead4 0%, #7dd3fc 100%);
+  --edunexus-btn-register-fg: #031722;
+  --edunexus-btn-register-shadow: 0 6px 20px -6px rgba(45, 212, 191, 0.52);
+  --edunexus-btn-theme-bg: linear-gradient(
+    135deg var(--in-oklab),
+    rgba(45, 212, 191, 0.2),
+    rgba(52, 211, 153, 0.22)
+  );
+  --edunexus-btn-theme-hover: linear-gradient(
+    135deg var(--in-oklab),
+    rgba(45, 212, 191, 0.32),
+    rgba(52, 211, 153, 0.34)
+  );
+  --edunexus-btn-theme-fg: #5eead4;
+  --edunexus-btn-theme-border: rgba(45, 212, 191, 0.48);
+  --edunexus-btn-icon-bg: rgba(7, 39, 56, 0.62);
+  --edunexus-btn-icon-hover: rgba(45, 212, 191, 0.18);
+  --edunexus-btn-icon-border: rgba(45, 212, 191, 0.34);
+  --edunexus-btn-icon-fg: #cffafe;
+}
+
+/* Theme 4: Botanical Mint (Forest) */
+:root[data-theme="forest"] {
+  --edunexus-accent: #047857;
+  --edunexus-secondary: #0f766e;
+  --edunexus-page-bg: #eff8f3;
+  --edunexus-page-fg: #0b281d;
+  --edunexus-appbar-bg: linear-gradient(
+    105deg var(--in-oklab),
+    rgba(232, 249, 240, 0.92) 0%,
+    rgba(232, 248, 246, 0.92) 52%,
+    rgba(242, 250, 232, 0.92) 100%
+  );
+  --edunexus-nav-mix-1: rgba(16, 185, 129, 0.24);
+  --edunexus-nav-mix-2: rgba(20, 184, 166, 0.22);
+  --edunexus-nav-mix-3: rgba(132, 204, 22, 0.2);
+  --edunexus-appbar-edge: linear-gradient(
+    90deg var(--in-oklab),
+    #059669 0%,
+    #14b8a6 50%,
+    #84cc16 100%
+  );
+  --edunexus-nav-active-bg: rgba(4, 120, 87, 0.13);
+  --edunexus-nav-active-border: rgba(4, 120, 87, 0.36);
+  --edunexus-nav-active-fg: #065f46;
+  --edunexus-nav-hover-bg: rgba(15, 118, 110, 0.1);
+  --edunexus-nav-active-bar: linear-gradient(90deg var(--in-oklab), #059669, #0d9488);
+  --edunexus-btn-login-bg: rgba(15, 118, 110, 0.11);
+  --edunexus-btn-login-hover: rgba(15, 118, 110, 0.2);
+  --edunexus-btn-login-fg: #115e59;
+  --edunexus-btn-login-border: rgba(15, 118, 110, 0.36);
+  --edunexus-btn-register-bg: linear-gradient(120deg var(--in-oklab), #047857 0%, #0f766e 100%);
+  --edunexus-btn-register-hover: linear-gradient(120deg var(--in-oklab), #065f46 0%, #115e59 100%);
+  --edunexus-btn-register-fg: #ffffff;
+  --edunexus-btn-register-shadow: 0 6px 18px -6px rgba(4, 120, 87, 0.48);
+  --edunexus-btn-theme-bg: linear-gradient(
+    135deg var(--in-oklab),
+    rgba(16, 185, 129, 0.16),
+    rgba(132, 204, 22, 0.18)
+  );
+  --edunexus-btn-theme-hover: linear-gradient(
+    135deg var(--in-oklab),
+    rgba(16, 185, 129, 0.26),
+    rgba(132, 204, 22, 0.28)
+  );
+  --edunexus-btn-theme-fg: #047857;
+  --edunexus-btn-theme-border: rgba(4, 120, 87, 0.4);
+  --edunexus-btn-icon-bg: rgba(255, 255, 255, 0.72);
+  --edunexus-btn-icon-hover: rgba(4, 120, 87, 0.12);
+  --edunexus-btn-icon-border: rgba(4, 120, 87, 0.28);
+  --edunexus-btn-icon-fg: #0b281d;
+}
+
+/* Theme 5: Velvet Ember (Sunset) */
+:root[data-theme="sunset"] {
+  --edunexus-accent: #fb923c;
+  --edunexus-secondary: #f472b6;
+  --edunexus-page-bg: #14091f;
+  --edunexus-page-fg: #fdf4ff;
+  --edunexus-appbar-bg: linear-gradient(
+    105deg var(--in-oklab),
+    rgba(30, 12, 46, 0.9) 0%,
+    rgba(50, 16, 52, 0.9) 50%,
+    rgba(44, 18, 36, 0.9) 100%
+  );
+  --edunexus-nav-mix-1: rgba(251, 146, 60, 0.26);
+  --edunexus-nav-mix-2: rgba(244, 114, 182, 0.26);
+  --edunexus-nav-mix-3: rgba(192, 132, 252, 0.24);
+  --edunexus-appbar-edge: linear-gradient(
+    90deg var(--in-oklab),
+    #fb923c 0%,
+    #f472b6 50%,
+    #c084fc 100%
+  );
+  --edunexus-nav-active-bg: rgba(251, 146, 60, 0.18);
+  --edunexus-nav-active-border: rgba(251, 146, 60, 0.46);
+  --edunexus-nav-active-fg: #fdba74;
+  --edunexus-nav-hover-bg: rgba(244, 114, 182, 0.15);
+  --edunexus-nav-active-bar: linear-gradient(90deg var(--in-oklab), #fb923c, #f472b6);
+  --edunexus-btn-login-bg: rgba(244, 114, 182, 0.16);
+  --edunexus-btn-login-hover: rgba(244, 114, 182, 0.28);
+  --edunexus-btn-login-fg: #fbcfe8;
+  --edunexus-btn-login-border: rgba(244, 114, 182, 0.44);
+  --edunexus-btn-register-bg: linear-gradient(120deg var(--in-oklab), #fb923c 0%, #f472b6 100%);
+  --edunexus-btn-register-hover: linear-gradient(120deg var(--in-oklab), #fdba74 0%, #f9a8d4 100%);
+  --edunexus-btn-register-fg: #180822;
+  --edunexus-btn-register-shadow: 0 6px 20px -6px rgba(244, 114, 182, 0.55);
+  --edunexus-btn-theme-bg: linear-gradient(
+    135deg var(--in-oklab),
+    rgba(251, 146, 60, 0.22),
+    rgba(244, 114, 182, 0.24)
+  );
+  --edunexus-btn-theme-hover: linear-gradient(
+    135deg var(--in-oklab),
+    rgba(251, 146, 60, 0.34),
+    rgba(244, 114, 182, 0.36)
+  );
+  --edunexus-btn-theme-fg: #fdba74;
+  --edunexus-btn-theme-border: rgba(251, 146, 60, 0.48);
+  --edunexus-btn-icon-bg: rgba(38, 17, 56, 0.65);
+  --edunexus-btn-icon-hover: rgba(251, 146, 60, 0.18);
+  --edunexus-btn-icon-border: rgba(244, 114, 182, 0.34);
+  --edunexus-btn-icon-fg: #fce7f3;
 }
 
 @supports (background: linear-gradient(in oklab, white, black)) {
@@ -70,12 +416,20 @@
   }
 }
 
+.edunexus-app-shell {
+  background-color: var(--edunexus-page-bg);
+  color: var(--edunexus-page-fg);
+  transition:
+    background-color 220ms ease,
+    color 220ms ease;
+}
+
 /* Accessible Skip-to-Main-Content link (hidden until keyboard focus-visible) */
 .edunexus-skip-link {
   position: fixed;
   inset-block-start: 0.65rem;
   inset-inline-start: 0.75rem;
-  z-index: 120;
+  z-index: 1550;
   border-radius: 9999px;
   border: 2px solid #38bdf8;
   background-color: #030e30;

@@ -14,12 +14,17 @@ App.tsx
 │   └── SplashScreen (lazy-loaded on first session visit or ?splash=1)
 └── <div inert={showSplash}>
     ├── <a href="#main-content" class="edunexus-skip-link">Skip to main content</a>
-    ├── <header class="edunexus-navbar">   (Navbar — single page banner landmark)
-    │   ├── NavbarBrand                    (Home link + Cloudinary logo)
-    │   ├── <nav aria-label="Primary">     (5-item Segmented Switch / mobile Popover)
-    │   ├── NavbarAuthSwitch               (Register / Login segmented switch)
-    │   └── NavbarThemeToggle              (Light / Dark <meta name="color-scheme"> toggle)
-    └── <main id="main-content">           (App content shell — ready for pages)
+    ├── <header class="edunexus-mui-appbar"> (Material UI AppBar — animated oklab gradient color-mixing backdrop)
+    │   ├── NavbarBrand                      (MUI ButtonBase Home link + Cloudinary logo)
+    │   ├── <nav aria-label="Primary">       (Home, Courses, Practices, Development, Resources)
+    │   ├── NavbarNotifications              (MUI Badge + Popover — rendered only when user is logged in)
+    │   ├── NavbarAuthSwitch                 (Theme-colored Login tonal & Register gradient Buttons)
+    │   └── NavbarThemeToggle                (Single themed MUI IconButton cycling Aurora/Obsidian/Lagoon/Botanical/Ember)
+    └── Pages/Home                           (Equal full visible-viewport height per section)
+        ├── <main id="main-content">
+        │   ├── Header                       (<header id="home-header"> — calc(100dvh - navbar))
+        │   └── Main                         (<section id="home-main"> — calc(100dvh - navbar))
+        └── Footer                           (<footer id="home-footer"> — calc(100dvh - navbar), contentinfo)
 ```
 
 ### Splash Screen Coordination ([`SplashScreen/`](../Frontend/src/components/SplashScreen/))
@@ -63,7 +68,7 @@ To prevent code duplication and keep bundle size compact, shared UI primitives a
 | [`common.ts`](../Frontend/src/utils/common.ts) | `cn`, `isRecord`, `prefersReducedMotion`, `subscribeReducedMotion`, `isDocumentHidden`, `subscribeDocumentVisibility`, `scrollToTop`, `scrollToElementById`, safe storage helpers, `fetchJsonWithTimeout` |
 | [`navigation.ts`](../Frontend/src/utils/navigation.ts) | `PLATFORM_JOURNEY_STAGES`, `HASH_TO_NAV_SECTION`, `HASH_TARGET_ALIAS`, hash & section navigation helpers |
 | [`fonts.ts`](../Frontend/src/utils/fonts.ts) | 7-role Google Fonts registry & CSP-safe `data-font-preset` runtime preset switcher (`default`, `editorial`, `technical`, `system`) |
-| [`theme.ts`](../Frontend/src/utils/theme.ts) | Two-state Light/Dark `<meta name="color-scheme">` toggle + cross-tab storage synchronization |
+| [`theme.ts`](../Frontend/src/utils/theme.ts) | 5-theme switcher (`light`, `dark`, `ocean`, `forest`, `sunset`), `<html data-theme>` + `<meta name="color-scheme">` sync, and cross-tab storage synchronization |
 | [`cloudinary.ts`](../Frontend/src/utils/cloudinary.ts) | Responsive Cloudinary `f_auto,q_auto` URL builder for the EduNexus brand logo |
 
 ---
