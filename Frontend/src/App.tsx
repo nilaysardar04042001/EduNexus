@@ -92,7 +92,7 @@ function App() {
               onNavigate={handleNavigate}
               onCycleTheme={handleCycleTheme}
             />
-            <Home />
+            <Home onNavigate={handleNavigate} />
           </div>
         </div>
       </ThemeProvider>

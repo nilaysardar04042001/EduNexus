@@ -84,6 +84,21 @@
   --edunexus-btn-icon-border: rgba(37, 99, 235, 0.24);
   --edunexus-btn-icon-fg: #1e293b;
 
+  /* Header 4-part high-contrast translucent card & typography tokens */
+  --edunexus-header-surface: rgba(255, 255, 255, 0.84);
+  --edunexus-header-surface-strong: rgba(255, 255, 255, 0.92);
+  --edunexus-header-surface-border: rgba(37, 99, 235, 0.24);
+  --edunexus-header-ink: #0f172a;
+  --edunexus-header-ink-muted: #334155;
+  --edunexus-header-title-grad: linear-gradient(
+    105deg var(--in-oklab),
+    #1d4ed8 0%,
+    #6d28d9 54%,
+    #0284c7 100%
+  );
+  --edunexus-header-pill-bg: rgba(255, 255, 255, 0.9);
+  --edunexus-header-card-shadow: 0 14px 32px -18px rgba(15, 23, 42, 0.28);
+
   /* System Dark Fallback: Obsidian Neon (skipped when explicit light scheme is active) */
   @media (prefers-color-scheme: dark) {
     &:where(:not(:has(> head > meta[name="color-scheme"][content="light"]))) {
@@ -140,6 +155,19 @@
       --edunexus-btn-icon-hover: rgba(56, 189, 248, 0.16);
       --edunexus-btn-icon-border: rgba(148, 163, 184, 0.3);
       --edunexus-btn-icon-fg: #e2e8f0;
+      --edunexus-header-surface: rgba(8, 13, 30, 0.78);
+      --edunexus-header-surface-strong: rgba(11, 18, 40, 0.88);
+      --edunexus-header-surface-border: rgba(125, 211, 252, 0.26);
+      --edunexus-header-ink: #f8fafc;
+      --edunexus-header-ink-muted: #cbd5e1;
+      --edunexus-header-title-grad: linear-gradient(
+        105deg var(--in-oklab),
+        #38bdf8 0%,
+        #a78bfa 54%,
+        #f472b6 100%
+      );
+      --edunexus-header-pill-bg: rgba(12, 20, 44, 0.86);
+      --edunexus-header-card-shadow: 0 18px 38px -18px rgba(2, 6, 23, 0.68);
     }
   }
 
@@ -194,6 +222,19 @@
     --edunexus-btn-icon-hover: rgba(56, 189, 248, 0.16);
     --edunexus-btn-icon-border: rgba(148, 163, 184, 0.3);
     --edunexus-btn-icon-fg: #e2e8f0;
+    --edunexus-header-surface: rgba(8, 13, 30, 0.78);
+    --edunexus-header-surface-strong: rgba(11, 18, 40, 0.88);
+    --edunexus-header-surface-border: rgba(125, 211, 252, 0.26);
+    --edunexus-header-ink: #f8fafc;
+    --edunexus-header-ink-muted: #cbd5e1;
+    --edunexus-header-title-grad: linear-gradient(
+      105deg var(--in-oklab),
+      #38bdf8 0%,
+      #a78bfa 54%,
+      #f472b6 100%
+    );
+    --edunexus-header-pill-bg: rgba(12, 20, 44, 0.86);
+    --edunexus-header-card-shadow: 0 18px 38px -18px rgba(2, 6, 23, 0.68);
   }
 
   /* Explicit light inherits Aurora Mist defaults directly from :root without repeating tokens */
@@ -257,6 +298,19 @@
   --edunexus-btn-icon-hover: rgba(45, 212, 191, 0.18);
   --edunexus-btn-icon-border: rgba(45, 212, 191, 0.34);
   --edunexus-btn-icon-fg: #cffafe;
+  --edunexus-header-surface: rgba(4, 28, 42, 0.8);
+  --edunexus-header-surface-strong: rgba(6, 38, 56, 0.88);
+  --edunexus-header-surface-border: rgba(45, 212, 191, 0.28);
+  --edunexus-header-ink: #ecfeff;
+  --edunexus-header-ink-muted: #bae6fd;
+  --edunexus-header-title-grad: linear-gradient(
+    105deg var(--in-oklab),
+    #2dd4bf 0%,
+    #38bdf8 54%,
+    #34d399 100%
+  );
+  --edunexus-header-pill-bg: rgba(5, 34, 50, 0.88);
+  --edunexus-header-card-shadow: 0 18px 38px -18px rgba(2, 16, 26, 0.72);
 }
 
 /* Theme 4: Botanical Mint (Forest) */
@@ -309,6 +363,19 @@
   --edunexus-btn-icon-hover: rgba(4, 120, 87, 0.12);
   --edunexus-btn-icon-border: rgba(4, 120, 87, 0.28);
   --edunexus-btn-icon-fg: #0b281d;
+  --edunexus-header-surface: rgba(247, 253, 249, 0.86);
+  --edunexus-header-surface-strong: rgba(255, 255, 255, 0.92);
+  --edunexus-header-surface-border: rgba(4, 120, 87, 0.24);
+  --edunexus-header-ink: #072318;
+  --edunexus-header-ink-muted: #244a3c;
+  --edunexus-header-title-grad: linear-gradient(
+    105deg var(--in-oklab),
+    #047857 0%,
+    #0d9488 54%,
+    #16a34a 100%
+  );
+  --edunexus-header-pill-bg: rgba(242, 252, 246, 0.92);
+  --edunexus-header-card-shadow: 0 14px 32px -18px rgba(7, 35, 24, 0.26);
 }
 
 /* Theme 5: Velvet Ember (Sunset) */
@@ -361,6 +428,19 @@
   --edunexus-btn-icon-hover: rgba(251, 146, 60, 0.18);
   --edunexus-btn-icon-border: rgba(244, 114, 182, 0.34);
   --edunexus-btn-icon-fg: #fce7f3;
+  --edunexus-header-surface: rgba(24, 10, 38, 0.8);
+  --edunexus-header-surface-strong: rgba(34, 14, 52, 0.88);
+  --edunexus-header-surface-border: rgba(251, 146, 60, 0.28);
+  --edunexus-header-ink: #fdf4ff;
+  --edunexus-header-ink-muted: #e9d5ff;
+  --edunexus-header-title-grad: linear-gradient(
+    105deg var(--in-oklab),
+    #fb923c 0%,
+    #f472b6 54%,
+    #c084fc 100%
+  );
+  --edunexus-header-pill-bg: rgba(32, 13, 48, 0.88);
+  --edunexus-header-card-shadow: 0 18px 38px -18px rgba(14, 4, 24, 0.72);
 }
 
 @supports (background: linear-gradient(in oklab, white, black)) {
@@ -402,7 +482,8 @@
   box-shadow: 0 10px 26px -6px rgba(2, 6, 23, 0.75);
 }
 
-.edunexus-skip-link:not(:focus-visible):not(:active) {
+.edunexus-skip-link:not(:focus-visible):not(:active),
+.edunexus-sr-only {
   position: absolute;
   clip-path: inset(50%);
   overflow: hidden;

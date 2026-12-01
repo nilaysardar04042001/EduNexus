@@ -1,3 +1,8 @@
 export { Header, Header as HomeHeader, default } from './Header'
+export type { HeaderProps } from './Header'
+export { HeaderBrandIdentity } from './HeaderBrandIdentity'
+export { HeaderDescription } from './HeaderDescription'
+export type { HeaderDescriptionProps } from './HeaderDescription'
 export { HeaderHeroBanner } from './HeaderHeroBanner'
 export { HeaderHexParticles } from './HeaderHexParticles'
+export { HeaderHighlights } from './HeaderHighlights'
