@@ -246,8 +246,8 @@ export const HeaderHexParticles = memo(function HeaderHexParticles() {
       renderScale = area > MAX_CANVAS_PIXELS ? Math.sqrt(MAX_CANVAS_PIXELS / area) : 1
       width = nextWidth
       height = nextHeight
-      canvas.width = Math.max(1, Math.round(nextWidth * renderScale))
-      canvas.height = Math.max(1, Math.round(nextHeight * renderScale))
+      canvas.width = Math.max(1, Math.floor(nextWidth * renderScale))
+      canvas.height = Math.max(1, Math.floor(nextHeight * renderScale))
       ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0)
     }
 

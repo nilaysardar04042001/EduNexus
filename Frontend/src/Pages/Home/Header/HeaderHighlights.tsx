@@ -1,5 +1,9 @@
 import AutoStoriesRounded from '@mui/icons-material/AutoStoriesRounded'
 import CodeRounded from '@mui/icons-material/CodeRounded'
+import IntegrationInstructionsRounded from '@mui/icons-material/IntegrationInstructionsRounded'
+import MenuBookRounded from '@mui/icons-material/MenuBookRounded'
+import QuizRounded from '@mui/icons-material/QuizRounded'
+import SchoolRounded from '@mui/icons-material/SchoolRounded'
 import TerminalRounded from '@mui/icons-material/TerminalRounded'
 import TrendingUpRounded from '@mui/icons-material/TrendingUpRounded'
 import { memo } from 'react'
@@ -15,50 +19,87 @@ interface HighlightCardItem {
   readonly icon: ReactElement
 }
 
-const LEARN_ICON = <AutoStoriesRounded fontSize="small" aria-hidden="true" />
-const PRACTICE_ICON = <CodeRounded fontSize="small" aria-hidden="true" />
-const CREATE_ICON = <TerminalRounded fontSize="small" aria-hidden="true" />
-const TRACK_ICON = <TrendingUpRounded fontSize="small" aria-hidden="true" />
+const LEARNING_HUB_ICON = <MenuBookRounded fontSize="small" aria-hidden="true" />
+const PRACTICE_ZONE_ICON = <QuizRounded fontSize="small" aria-hidden="true" />
+const CODING_PLAYGROUND_ICON = <CodeRounded fontSize="small" aria-hidden="true" />
+const PROJECT_WORKSPACE_ICON = <TerminalRounded fontSize="small" aria-hidden="true" />
+const DIGITAL_LIBRARY_ICON = <AutoStoriesRounded fontSize="small" aria-hidden="true" />
+const PERFORMANCE_ANALYTICS_ICON = <TrendingUpRounded fontSize="small" aria-hidden="true" />
+const EXAM_PREPARATION_ICON = <SchoolRounded fontSize="small" aria-hidden="true" />
+const DEVELOPER_CORNER_ICON = (
+  <IntegrationInstructionsRounded fontSize="small" aria-hidden="true" />
+)
 
 const PLATFORM_HIGHLIGHTS: readonly HighlightCardItem[] = [
   {
-    id: 'learn-discover',
-    title: 'Learn & Discover',
-    description: 'Explore courses, tutorials and concepts.',
+    id: 'learning-hub',
+    title: 'Learning Hub',
+    description: 'Structured courses, tutorials and subject-wise learning.',
     accent: 'sky',
-    icon: LEARN_ICON,
+    icon: LEARNING_HUB_ICON,
   },
   {
-    id: 'practice-improve',
-    title: 'Practice & Improve',
-    description: 'Test knowledge with quizzes and exercises.',
+    id: 'practice-zone',
+    title: 'Practice Zone',
+    description: 'MCQs, quizzes, mock tests and interactive exercises.',
     accent: 'green',
-    icon: PRACTICE_ICON,
+    icon: PRACTICE_ZONE_ICON,
   },
   {
-    id: 'create-develop',
-    title: 'Create & Develop',
-    description: 'Experiment with code and build projects.',
+    id: 'coding-playground',
+    title: 'Coding Playground',
+    description: 'Write, execute, test and experiment with code.',
     accent: 'red',
-    icon: CREATE_ICON,
+    icon: CODING_PLAYGROUND_ICON,
   },
   {
-    id: 'track-grow',
-    title: 'Track & Grow',
-    description: 'Monitor learning and improve your skills.',
+    id: 'project-workspace',
+    title: 'Project Workspace',
+    description: 'Build, organize and manage practical projects.',
     accent: 'orange',
-    icon: TRACK_ICON,
+    icon: PROJECT_WORKSPACE_ICON,
+  },
+  {
+    id: 'digital-library',
+    title: 'Digital Library',
+    description: 'Educational notes, documents and reference materials.',
+    accent: 'sky',
+    icon: DIGITAL_LIBRARY_ICON,
+  },
+  {
+    id: 'performance-analytics',
+    title: 'Performance Analytics',
+    description: 'Monitor learning progress and assessment results.',
+    accent: 'green',
+    icon: PERFORMANCE_ANALYTICS_ICON,
+  },
+  {
+    id: 'exam-preparation',
+    title: 'Exam Preparation',
+    description: 'Exam-oriented resources, previous questions and tests.',
+    accent: 'red',
+    icon: EXAM_PREPARATION_ICON,
+  },
+  {
+    id: 'developer-corner',
+    title: 'Developer Corner',
+    description: 'Programming insights, technical guides and development tips.',
+    accent: 'orange',
+    icon: DEVELOPER_CORNER_ICON,
   },
 ] as const
 
 /**
- * Bottom-Right Home Header quadrant: 4 compact Platform Highlights feature cards.
- * Uses sequential heading levels (h2 -> h3) and semantic list structure.
+ * Part 4 (Bottom-Right): 8 compact Platform Features & Highlights cards
+ * arranged in a responsive 2x4 (or 4x2 on wide containers) bento grid.
  */
 export const HeaderHighlights = memo(function HeaderHighlights() {
   return (
     <div className="edunexus-header-highlights">
-      <h2 className="edunexus-highlights-heading">Platform Highlights</h2>
+      <div className="edunexus-highlights-head">
+        <span className="edunexus-section-kicker">Platform Overview</span>
+        <h2 className="edunexus-section-heading">Platform Features &amp; Highlights</h2>
+      </div>
 
       <ul className="edunexus-highlights-grid">
         {PLATFORM_HIGHLIGHTS.map((item) => (

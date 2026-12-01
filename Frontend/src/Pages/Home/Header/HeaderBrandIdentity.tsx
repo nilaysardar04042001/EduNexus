@@ -9,20 +9,34 @@ import {
   subscribeReducedMotion,
 } from '../../../utils/common'
 
-const TYPEWRITER_PHRASES = [
-  'Learn Computer Science',
-  'Master Programming Skills',
-  'Practice. Improve. Excel.',
-  'Build Real-World Projects',
-  'Explore the Future of Technology',
+const BRAND_TAGLINES = [
+  'Learn Smarter. Practice Better. Create More.',
+  'Knowledge to Skills. Ideas to Innovation.',
+  'Discover Knowledge. Develop Skills. Build the Future.',
 ] as const
 
-const TYPEWRITER_SR_SUMMARY = `${TYPEWRITER_PHRASES.join('. ')}.`
+const TYPEWRITER_PHRASES = [
+  'Explore Computer Science & Technology',
+  'Master Programming & Development',
+  'Practice with Interactive Challenges',
+  'Build Real-World Projects',
+  'Prepare for Competitive Examinations',
+  'Transform Ideas into Innovation',
+] as const
 
-const TYPE_STEP_MS = 62
-const DELETE_STEP_MS = 34
+const BRAND_METADATA = [
+  { label: 'Platform category', value: 'Education & Technology' },
+  { label: 'Learning approach', value: 'Learn • Practice • Create' },
+  { label: 'Audience', value: 'Students, Learners, Programmers & Developers' },
+  { label: 'Platform focus', value: 'Knowledge, Skills & Innovation' },
+] as const
+
+const TYPEWRITER_SR_SUMMARY = `Learn. Explore. Innovate. ${TYPEWRITER_PHRASES.join('. ')}.`
+
+const TYPE_STEP_MS = 56
+const DELETE_STEP_MS = 30
 const HOLD_FULL_MS = 1850
-const HOLD_EMPTY_MS = 260
+const HOLD_EMPTY_MS = 240
 
 type TypewriterPhase = 'holding' | 'deleting' | 'typing'
 
@@ -39,10 +53,11 @@ const INITIAL_TYPEWRITER_STATE: TypewriterState = {
 }
 
 /**
- * Top-Left Home Header quadrant: EduNexus Brand Identity & accessible Typewriter showcase.
- * - Renders the document's single semantic <h1> ("EduNexus") for clean landmark outline.
- * - Provides a keyboard-accessible Pause/Play button (WCAG 2.2.2) alongside prefers-reduced-motion
- *   defaults, visibility/viewport auto-pausing, and static screen-reader text.
+ * Part 1 (Top-Left): Expanded EduNexus Brand Identity & accessible Dynamic Typewriter.
+ * - Renders platform badge, version, status, welcome text, document <h1> ("EduNexus"),
+ *   primary heading, short description, 3 taglines, 6-phrase typewriter, and brand metadata.
+ * - Includes WCAG 2.2.2 keyboard-accessible Pause/Play toggle, prefers-reduced-motion default,
+ *   visibility/viewport auto-pausing, and static screen-reader text.
  */
 export const HeaderBrandIdentity = memo(function HeaderBrandIdentity() {
   const containerRef = useRef<HTMLDivElement | null>(null)
@@ -149,7 +164,6 @@ export const HeaderBrandIdentity = memo(function HeaderBrandIdentity() {
     setIsUserPaused((prevPaused) => {
       const nextPaused = !prevPaused
       if (nextPaused) {
-        // Snap cleanly to the complete phrase whenever the user pauses so text is never truncated
         setState((prev) => ({
           phraseIndex: prev.phraseIndex,
           charCount: TYPEWRITER_PHRASES[prev.phraseIndex].length,
@@ -165,41 +179,77 @@ export const HeaderBrandIdentity = memo(function HeaderBrandIdentity() {
 
   return (
     <div ref={containerRef} className="edunexus-brand-identity">
-      <p className="edunexus-brand-eyebrow">
-        <span className="edunexus-brand-eyebrow-dot" aria-hidden="true" />
-        <span>Your Learning &amp; Practice Platform</span>
-      </p>
+      <div className="edunexus-brand-status-row">
+        <span className="edunexus-brand-eyebrow">
+          <span className="edunexus-brand-eyebrow-dot" aria-hidden="true" />
+          <span>Learning &amp; Technology Platform</span>
+        </span>
+        <span className="edunexus-brand-version-pill">EduNexus v1.0.0</span>
+        <span className="edunexus-brand-status-pill">Learning Beyond Boundaries</span>
+      </div>
+
+      <p className="edunexus-brand-welcome">Welcome to the World of EduNexus</p>
 
       <h1 className="edunexus-brand-title">
         <span className="edunexus-brand-title-edu">Edu</span>
         <span className="edunexus-brand-title-nexus">Nexus</span>
       </h1>
 
-      <p className="edunexus-brand-motto">Learn Smarter. Practice Better. Create More.</p>
+      <p className="edunexus-brand-primary-heading">
+        Your Gateway to Learning, Technology &amp; Innovation.
+      </p>
 
-      <div className={cn('edunexus-typewriter-bar', isRunning ? null : 'is-paused')}>
-        <span className="edunexus-sr-only">{TYPEWRITER_SR_SUMMARY}</span>
-        <span className="edunexus-typewriter-prompt" aria-hidden="true">
-          &gt;_
-        </span>
-        <span className="edunexus-typewriter-track" aria-hidden="true">
-          <span className="edunexus-typewriter-text">{visibleText}</span>
-          <span className="edunexus-typewriter-caret" />
-        </span>
-        <button
-          type="button"
-          onClick={handleTogglePause}
-          aria-label={isUserPaused ? 'Play typewriter text' : 'Pause typewriter text'}
-          title={isUserPaused ? 'Play typewriter text' : 'Pause typewriter text'}
-          className="edunexus-typewriter-toggle"
-        >
-          {isUserPaused ? (
-            <PlayArrowRounded fontSize="inherit" aria-hidden="true" />
-          ) : (
-            <PauseRounded fontSize="inherit" aria-hidden="true" />
-          )}
-        </button>
+      <p className="edunexus-brand-short-desc">
+        A unified learning and development platform where knowledge meets creativity, practical
+        skills, and innovation.
+      </p>
+
+      <ul className="edunexus-brand-taglines">
+        {BRAND_TAGLINES.map((tagline) => (
+          <li key={tagline} className="edunexus-brand-tagline-item">
+            {tagline}
+          </li>
+        ))}
+      </ul>
+
+      <div className={cn('edunexus-typewriter-box', isRunning ? null : 'is-paused')}>
+        <div className="edunexus-typewriter-header">
+          <span className="edunexus-typewriter-kicker">Learn. Explore. Innovate.</span>
+          <button
+            type="button"
+            onClick={handleTogglePause}
+            aria-label={isUserPaused ? 'Play typewriter text' : 'Pause typewriter text'}
+            title={isUserPaused ? 'Play typewriter text' : 'Pause typewriter text'}
+            className="edunexus-typewriter-toggle"
+          >
+            {isUserPaused ? (
+              <PlayArrowRounded fontSize="inherit" aria-hidden="true" />
+            ) : (
+              <PauseRounded fontSize="inherit" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+
+        <div className="edunexus-typewriter-bar">
+          <span className="edunexus-sr-only">{TYPEWRITER_SR_SUMMARY}</span>
+          <span className="edunexus-typewriter-prompt" aria-hidden="true">
+            &gt;_
+          </span>
+          <span className="edunexus-typewriter-track" aria-hidden="true">
+            <span className="edunexus-typewriter-text">{visibleText}</span>
+            <span className="edunexus-typewriter-caret" />
+          </span>
+        </div>
       </div>
+
+      <dl className="edunexus-brand-meta">
+        {BRAND_METADATA.map((item) => (
+          <div key={item.label} className="edunexus-brand-meta-item">
+            <dt className="edunexus-brand-meta-label">{item.label}</dt>
+            <dd className="edunexus-brand-meta-value">{item.value}</dd>
+          </div>
+        ))}
+      </dl>
     </div>
   )
 })
