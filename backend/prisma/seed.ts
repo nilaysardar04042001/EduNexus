@@ -1017,6 +1017,304 @@ const SEED_HEADER_SLIDES: SeedHeaderSlideInput[] = [
   },
 ]
 
+interface SeedHomeHeaderItem {
+  groupKey:
+    | 'tagline'
+    | 'typewriter'
+    | 'brand_meta'
+    | 'about_paragraph'
+    | 'hero_badge'
+    | 'power_strip'
+  itemKey?: string
+  label?: string
+  title?: string
+  description?: string
+  iconKey?: string
+  accentKey?: string
+  sortOrder: number
+}
+
+const SEED_HOME_HEADER = {
+  slug: 'default',
+  platformBadge: 'Learning & Technology Platform',
+  versionLabel: 'EduNexus v1.0.0',
+  statusLabel: 'Learning Beyond Boundaries',
+  welcomeText: 'Welcome to the World of EduNexus',
+  brandName: 'EduNexus',
+  primaryHeading: 'Your Gateway to Learning, Technology & Innovation.',
+  shortDescription:
+    'A unified learning and development platform where knowledge meets creativity, practical skills, and innovation.',
+  typewriterKicker: 'Learn. Explore. Innovate.',
+  heroMediaPublicId: 'EduNexus_-_HeroBanner_zetlae',
+  heroMediaVersion: 'v1795341871',
+  heroMediaExtension: 'png',
+  heroMediaAlt: 'EduNexus Hero Banner',
+  bgMediaPublicId: 'home-page-header-background_lxt2ub',
+  bgMediaVersion: 'v1796042243',
+  bgMediaExtension: 'jpg',
+  slogan: 'One Platform. Endless Possibilities.',
+  aboutKicker: 'Platform Introduction',
+  aboutHeading: 'About EduNexus',
+  valueHeading: 'What makes EduNexus valuable?',
+  highlightsKicker: 'Platform Overview',
+  highlightsHeading: 'Platform Features & Highlights',
+  items: [
+    // 3 Brand Taglines
+    { groupKey: 'tagline', title: 'Learn Smarter. Practice Better. Create More.', sortOrder: 1 },
+    { groupKey: 'tagline', title: 'Knowledge to Skills. Ideas to Innovation.', sortOrder: 2 },
+    {
+      groupKey: 'tagline',
+      title: 'Discover Knowledge. Develop Skills. Build the Future.',
+      sortOrder: 3,
+    },
+    // 6 Dynamic Typewriter Phrases
+    { groupKey: 'typewriter', title: 'Explore Computer Science & Technology', sortOrder: 1 },
+    { groupKey: 'typewriter', title: 'Master Programming & Development', sortOrder: 2 },
+    { groupKey: 'typewriter', title: 'Practice with Interactive Challenges', sortOrder: 3 },
+    { groupKey: 'typewriter', title: 'Build Real-World Projects', sortOrder: 4 },
+    { groupKey: 'typewriter', title: 'Prepare for Competitive Examinations', sortOrder: 5 },
+    { groupKey: 'typewriter', title: 'Transform Ideas into Innovation', sortOrder: 6 },
+    // 4 Brand Metadata Items
+    {
+      groupKey: 'brand_meta',
+      label: 'Platform category',
+      title: 'Education & Technology',
+      sortOrder: 1,
+    },
+    {
+      groupKey: 'brand_meta',
+      label: 'Learning approach',
+      title: 'Learn • Practice • Create',
+      sortOrder: 2,
+    },
+    {
+      groupKey: 'brand_meta',
+      label: 'Audience',
+      title: 'Students, Learners, Programmers & Developers',
+      sortOrder: 3,
+    },
+    {
+      groupKey: 'brand_meta',
+      label: 'Platform focus',
+      title: 'Knowledge, Skills & Innovation',
+      sortOrder: 4,
+    },
+    // 4 Orbiting Hero Visual Badges
+    {
+      groupKey: 'hero_badge',
+      itemKey: 'brand',
+      title: 'EduNexus',
+      iconKey: 'logo',
+      accentKey: 'brand',
+      sortOrder: 1,
+    },
+    {
+      groupKey: 'hero_badge',
+      itemKey: 'code',
+      title: 'Code & Dev',
+      iconKey: 'code',
+      accentKey: 'sky',
+      sortOrder: 2,
+    },
+    {
+      groupKey: 'hero_badge',
+      itemKey: 'learning',
+      title: 'Digital Learning',
+      iconKey: 'learning',
+      accentKey: 'green',
+      sortOrder: 3,
+    },
+    {
+      groupKey: 'hero_badge',
+      itemKey: 'graph',
+      title: 'Knowledge Graph',
+      iconKey: 'graph',
+      accentKey: 'orange',
+      sortOrder: 4,
+    },
+    // 4 About EduNexus Paragraphs
+    {
+      groupKey: 'about_paragraph',
+      description:
+        'EduNexus is a comprehensive educational and technology platform designed to bridge the gap between theoretical knowledge and practical learning.',
+      sortOrder: 1,
+    },
+    {
+      groupKey: 'about_paragraph',
+      description:
+        'It brings together Computer Science, Programming, Web Development, Digital Learning Resources, Interactive Assessments, and Project-Based Development in one connected learning environment.',
+      sortOrder: 2,
+    },
+    {
+      groupKey: 'about_paragraph',
+      description:
+        'From understanding fundamental concepts to mastering advanced technologies, learners can explore structured educational content, strengthen their knowledge through practice, experiment with programming, and develop practical projects.',
+      sortOrder: 3,
+    },
+    {
+      groupKey: 'about_paragraph',
+      description:
+        'Our goal is to create an engaging digital learning ecosystem that encourages curiosity, critical thinking, creativity, problem-solving, and continuous improvement.',
+      sortOrder: 4,
+    },
+    // 5 Power Strip Statements
+    {
+      groupKey: 'power_strip',
+      label: 'Mission',
+      title: 'Empowering learners through knowledge and technology',
+      sortOrder: 1,
+    },
+    {
+      groupKey: 'power_strip',
+      label: 'Vision',
+      title: 'Making learning practical, accessible and innovative',
+      sortOrder: 2,
+    },
+    {
+      groupKey: 'power_strip',
+      label: 'Core Values',
+      title: 'Knowledge • Creativity • Innovation • Excellence',
+      sortOrder: 3,
+    },
+    {
+      groupKey: 'power_strip',
+      label: 'Audience',
+      title: 'Students • Educators • Developers',
+      sortOrder: 4,
+    },
+    {
+      groupKey: 'power_strip',
+      label: 'Technology Focus',
+      title: 'Computer Science • Programming • Digital Skills',
+      sortOrder: 5,
+    },
+  ] satisfies SeedHomeHeaderItem[],
+  valuePillars: [
+    {
+      number: '01',
+      title: 'Structured Learning',
+      description: 'Learn concepts through organized subjects and topics.',
+    },
+    {
+      number: '02',
+      title: 'Interactive Practice',
+      description: 'Strengthen knowledge through quizzes, MCQs, and challenges.',
+    },
+    {
+      number: '03',
+      title: 'Practical Development',
+      description: 'Apply concepts through coding and project development.',
+    },
+    {
+      number: '04',
+      title: 'Learning Resources',
+      description: 'Access notes, references, tutorials, and educational materials.',
+    },
+    {
+      number: '05',
+      title: 'Skill Development',
+      description: 'Improve technical knowledge and problem-solving abilities.',
+    },
+    {
+      number: '06',
+      title: 'Continuous Growth',
+      description: 'Track learning activities and identify improvement areas.',
+    },
+  ],
+  actions: [
+    {
+      itemKey: 'explore-courses',
+      sectionId: 'courses',
+      href: '#courses',
+      label: 'Explore Courses',
+      variant: 'primary',
+      iconKey: 'courses',
+    },
+    {
+      itemKey: 'start-practicing',
+      sectionId: 'practices',
+      href: '#practices',
+      label: 'Start Practicing',
+      variant: 'secondary',
+      iconKey: 'practices',
+    },
+    {
+      itemKey: 'explore-projects',
+      sectionId: 'development',
+      href: '#development',
+      label: 'Explore Projects',
+      variant: 'outline',
+      iconKey: 'projects',
+    },
+    {
+      itemKey: 'about-edunexus',
+      sectionId: 'resources',
+      href: '#resources',
+      label: 'About EduNexus',
+      variant: 'subtle',
+      iconKey: 'about',
+    },
+  ],
+  highlights: [
+    {
+      itemKey: 'learning-hub',
+      title: 'Learning Hub',
+      description: 'Structured courses, tutorials and subject-wise learning.',
+      iconKey: 'learning-hub',
+      accentKey: 'sky',
+    },
+    {
+      itemKey: 'practice-zone',
+      title: 'Practice Zone',
+      description: 'MCQs, quizzes, mock tests and interactive exercises.',
+      iconKey: 'practice-zone',
+      accentKey: 'green',
+    },
+    {
+      itemKey: 'coding-playground',
+      title: 'Coding Playground',
+      description: 'Write, execute, test and experiment with code.',
+      iconKey: 'coding-playground',
+      accentKey: 'red',
+    },
+    {
+      itemKey: 'project-workspace',
+      title: 'Project Workspace',
+      description: 'Build, organize and manage practical projects.',
+      iconKey: 'project-workspace',
+      accentKey: 'orange',
+    },
+    {
+      itemKey: 'digital-library',
+      title: 'Digital Library',
+      description: 'Educational notes, documents and reference materials.',
+      iconKey: 'digital-library',
+      accentKey: 'sky',
+    },
+    {
+      itemKey: 'performance-analytics',
+      title: 'Performance Analytics',
+      description: 'Monitor learning progress and assessment results.',
+      iconKey: 'performance-analytics',
+      accentKey: 'green',
+    },
+    {
+      itemKey: 'exam-preparation',
+      title: 'Exam Preparation',
+      description: 'Exam-oriented resources, previous questions and tests.',
+      iconKey: 'exam-preparation',
+      accentKey: 'red',
+    },
+    {
+      itemKey: 'developer-corner',
+      title: 'Developer Corner',
+      description: 'Programming insights, technical guides and development tips.',
+      iconKey: 'developer-corner',
+      accentKey: 'orange',
+    },
+  ],
+} as const
+
 async function main() {
   for (const course of SEED_COURSES) {
     // Idempotent upsert: re-running seed refreshes nested curriculum cleanly without duplicates
@@ -1243,19 +1541,175 @@ async function main() {
     })
   }
 
-  const [courseCount, moduleCount, lessonCount, questionCount, slideCount, slideCardCount, slidePointCount] =
-    await Promise.all([
-      prisma.course.count(),
-      prisma.courseModule.count(),
-      prisma.lesson.count(),
-      prisma.practiceQuestion.count(),
-      prisma.headerSlide.count(),
-      prisma.headerSlideCard.count(),
-      prisma.headerSlidePoint.count(),
-    ])
+  await prisma.homeHeaderConfig.upsert({
+    where: { slug: SEED_HOME_HEADER.slug },
+    update: {
+      platformBadge: SEED_HOME_HEADER.platformBadge,
+      versionLabel: SEED_HOME_HEADER.versionLabel,
+      statusLabel: SEED_HOME_HEADER.statusLabel,
+      welcomeText: SEED_HOME_HEADER.welcomeText,
+      brandName: SEED_HOME_HEADER.brandName,
+      primaryHeading: SEED_HOME_HEADER.primaryHeading,
+      shortDescription: SEED_HOME_HEADER.shortDescription,
+      typewriterKicker: SEED_HOME_HEADER.typewriterKicker,
+      heroMediaPublicId: SEED_HOME_HEADER.heroMediaPublicId,
+      heroMediaVersion: SEED_HOME_HEADER.heroMediaVersion,
+      heroMediaExtension: SEED_HOME_HEADER.heroMediaExtension,
+      heroMediaAlt: SEED_HOME_HEADER.heroMediaAlt,
+      bgMediaPublicId: SEED_HOME_HEADER.bgMediaPublicId,
+      bgMediaVersion: SEED_HOME_HEADER.bgMediaVersion,
+      bgMediaExtension: SEED_HOME_HEADER.bgMediaExtension,
+      slogan: SEED_HOME_HEADER.slogan,
+      aboutKicker: SEED_HOME_HEADER.aboutKicker,
+      aboutHeading: SEED_HOME_HEADER.aboutHeading,
+      valueHeading: SEED_HOME_HEADER.valueHeading,
+      highlightsKicker: SEED_HOME_HEADER.highlightsKicker,
+      highlightsHeading: SEED_HOME_HEADER.highlightsHeading,
+      isPublished: true,
+      items: {
+        deleteMany: {},
+        create: SEED_HOME_HEADER.items.map((item) => ({
+          groupKey: item.groupKey,
+          itemKey: item.itemKey ?? null,
+          label: item.label ?? null,
+          title: item.title ?? null,
+          description: item.description ?? null,
+          iconKey: item.iconKey ?? null,
+          accentKey: item.accentKey ?? null,
+          sortOrder: item.sortOrder,
+        })),
+      },
+      valuePillars: {
+        deleteMany: {},
+        create: SEED_HOME_HEADER.valuePillars.map((pillar, idx) => ({
+          number: pillar.number,
+          title: pillar.title,
+          description: pillar.description,
+          sortOrder: idx + 1,
+        })),
+      },
+      actions: {
+        deleteMany: {},
+        create: SEED_HOME_HEADER.actions.map((action, idx) => ({
+          itemKey: action.itemKey,
+          sectionId: action.sectionId,
+          href: action.href,
+          label: action.label,
+          variant: action.variant,
+          iconKey: action.iconKey,
+          sortOrder: idx + 1,
+        })),
+      },
+      highlights: {
+        deleteMany: {},
+        create: SEED_HOME_HEADER.highlights.map((highlight, idx) => ({
+          itemKey: highlight.itemKey,
+          title: highlight.title,
+          description: highlight.description,
+          iconKey: highlight.iconKey,
+          accentKey: highlight.accentKey,
+          sortOrder: idx + 1,
+        })),
+      },
+    },
+    create: {
+      slug: SEED_HOME_HEADER.slug,
+      platformBadge: SEED_HOME_HEADER.platformBadge,
+      versionLabel: SEED_HOME_HEADER.versionLabel,
+      statusLabel: SEED_HOME_HEADER.statusLabel,
+      welcomeText: SEED_HOME_HEADER.welcomeText,
+      brandName: SEED_HOME_HEADER.brandName,
+      primaryHeading: SEED_HOME_HEADER.primaryHeading,
+      shortDescription: SEED_HOME_HEADER.shortDescription,
+      typewriterKicker: SEED_HOME_HEADER.typewriterKicker,
+      heroMediaPublicId: SEED_HOME_HEADER.heroMediaPublicId,
+      heroMediaVersion: SEED_HOME_HEADER.heroMediaVersion,
+      heroMediaExtension: SEED_HOME_HEADER.heroMediaExtension,
+      heroMediaAlt: SEED_HOME_HEADER.heroMediaAlt,
+      bgMediaPublicId: SEED_HOME_HEADER.bgMediaPublicId,
+      bgMediaVersion: SEED_HOME_HEADER.bgMediaVersion,
+      bgMediaExtension: SEED_HOME_HEADER.bgMediaExtension,
+      slogan: SEED_HOME_HEADER.slogan,
+      aboutKicker: SEED_HOME_HEADER.aboutKicker,
+      aboutHeading: SEED_HOME_HEADER.aboutHeading,
+      valueHeading: SEED_HOME_HEADER.valueHeading,
+      highlightsKicker: SEED_HOME_HEADER.highlightsKicker,
+      highlightsHeading: SEED_HOME_HEADER.highlightsHeading,
+      isPublished: true,
+      items: {
+        create: SEED_HOME_HEADER.items.map((item) => ({
+          groupKey: item.groupKey,
+          itemKey: item.itemKey ?? null,
+          label: item.label ?? null,
+          title: item.title ?? null,
+          description: item.description ?? null,
+          iconKey: item.iconKey ?? null,
+          accentKey: item.accentKey ?? null,
+          sortOrder: item.sortOrder,
+        })),
+      },
+      valuePillars: {
+        create: SEED_HOME_HEADER.valuePillars.map((pillar, idx) => ({
+          number: pillar.number,
+          title: pillar.title,
+          description: pillar.description,
+          sortOrder: idx + 1,
+        })),
+      },
+      actions: {
+        create: SEED_HOME_HEADER.actions.map((action, idx) => ({
+          itemKey: action.itemKey,
+          sectionId: action.sectionId,
+          href: action.href,
+          label: action.label,
+          variant: action.variant,
+          iconKey: action.iconKey,
+          sortOrder: idx + 1,
+        })),
+      },
+      highlights: {
+        create: SEED_HOME_HEADER.highlights.map((highlight, idx) => ({
+          itemKey: highlight.itemKey,
+          title: highlight.title,
+          description: highlight.description,
+          iconKey: highlight.iconKey,
+          accentKey: highlight.accentKey,
+          sortOrder: idx + 1,
+        })),
+      },
+    },
+  })
+
+  const [
+    courseCount,
+    moduleCount,
+    lessonCount,
+    questionCount,
+    slideCount,
+    slideCardCount,
+    slidePointCount,
+    homeHeaderCount,
+    homeHeaderItemCount,
+    homeHeaderPillarCount,
+    homeHeaderActionCount,
+    homeHeaderHighlightCount,
+  ] = await Promise.all([
+    prisma.course.count(),
+    prisma.courseModule.count(),
+    prisma.lesson.count(),
+    prisma.practiceQuestion.count(),
+    prisma.headerSlide.count(),
+    prisma.headerSlideCard.count(),
+    prisma.headerSlidePoint.count(),
+    prisma.homeHeaderConfig.count(),
+    prisma.homeHeaderItem.count(),
+    prisma.homeHeaderValuePillar.count(),
+    prisma.homeHeaderAction.count(),
+    prisma.homeHeaderHighlight.count(),
+  ])
 
   console.log(
-    `EduNexus DB (${useTurso ? 'Turso libSQL' : 'Local SQLite'}) seeded: ${courseCount} courses, ${moduleCount} modules, ${lessonCount} lessons, ${questionCount} questions, ${slideCount} header slides (${slideCardCount} cards, ${slidePointCount} points).`,
+    `EduNexus DB (${useTurso ? 'Turso libSQL' : 'Local SQLite'}) seeded: ${courseCount} courses, ${moduleCount} modules, ${lessonCount} lessons, ${questionCount} questions, ${slideCount} header slides (${slideCardCount} cards, ${slidePointCount} points), ${homeHeaderCount} home header (${homeHeaderItemCount} items, ${homeHeaderPillarCount} pillars, ${homeHeaderActionCount} actions, ${homeHeaderHighlightCount} highlights).`,
   )
 }
 

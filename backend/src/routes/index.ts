@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { authRouter } from './auth.routes.js'
 import { coursesRouter } from './courses.routes.js'
+import { headerRouter } from './header.routes.js'
 import { healthRouter } from './health.routes.js'
 import { platformRouter } from './platform.routes.js'
 import { progressRouter } from './progress.routes.js'
@@ -20,6 +21,8 @@ apiRouter.get('/', (_req, res) => {
         platformStats: '/api/platform/stats',
       },
       content: {
+        header: '/api/header',
+        headerBySlug: '/api/header/:slug',
         slides: '/api/slides',
         slideBySlug: '/api/slides/:slug',
       },
@@ -45,7 +48,8 @@ apiRouter.get('/', (_req, res) => {
 apiRouter.use('/health', healthRouter)
 apiRouter.use('/platform', platformRouter)
 
-// 2. Home Hero Banner Content (DB-backed Slides)
+// 2. Home Header Content & Slides (DB-backed)
+apiRouter.use('/header', headerRouter)
 apiRouter.use('/slides', slidesRouter)
 
 // 3. Learning Catalog (Courses, Modules, Lessons & Practice Questions)

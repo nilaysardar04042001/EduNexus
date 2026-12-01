@@ -251,3 +251,100 @@ model HeaderSlidePoint {
 
   @@index([slideId, sortOrder])
 }
+
+model HomeHeaderConfig {
+  id                 String                  @id @default(cuid())
+  slug               String                  @unique
+  platformBadge      String
+  versionLabel       String
+  statusLabel        String
+  welcomeText        String
+  brandName          String                  @default("EduNexus")
+  primaryHeading     String
+  shortDescription   String
+  typewriterKicker   String
+  heroMediaPublicId  String
+  heroMediaVersion   String
+  heroMediaExtension String                  @default("png")
+  heroMediaAlt       String
+  bgMediaPublicId    String
+  bgMediaVersion     String
+  bgMediaExtension   String                  @default("jpg")
+  slogan             String
+  aboutKicker        String
+  aboutHeading       String
+  valueHeading       String
+  highlightsKicker   String
+  highlightsHeading  String
+  isPublished        Boolean                 @default(true)
+  createdAt          DateTime                @default(now())
+  updatedAt          DateTime                @updatedAt
+
+  items              HomeHeaderItem[]
+  valuePillars       HomeHeaderValuePillar[]
+  actions            HomeHeaderAction[]
+  highlights         HomeHeaderHighlight[]
+
+  @@index([isPublished, slug])
+}
+
+model HomeHeaderItem {
+  id          String           @id @default(cuid())
+  headerId    String
+  groupKey    String           // tagline | typewriter | brand_meta | about_paragraph | hero_badge | power_strip
+  itemKey     String?
+  label       String?
+  title       String?
+  description String?
+  iconKey     String?
+  accentKey   String?
+  sortOrder   Int              @default(0)
+
+  header      HomeHeaderConfig @relation(fields: [headerId], references: [id], onDelete: Cascade)
+
+  @@index([headerId, groupKey, sortOrder])
+}
+
+model HomeHeaderValuePillar {
+  id          String           @id @default(cuid())
+  headerId    String
+  number      String
+  title       String
+  description String
+  sortOrder   Int              @default(0)
+
+  header      HomeHeaderConfig @relation(fields: [headerId], references: [id], onDelete: Cascade)
+
+  @@index([headerId, sortOrder])
+}
+
+model HomeHeaderAction {
+  id        String           @id @default(cuid())
+  headerId  String
+  itemKey   String
+  sectionId String           // home | courses | practices | development | resources
+  href      String
+  label     String
+  variant   String           // primary | secondary | outline | subtle
+  iconKey   String
+  sortOrder Int              @default(0)
+
+  header    HomeHeaderConfig @relation(fields: [headerId], references: [id], onDelete: Cascade)
+
+  @@index([headerId, sortOrder])
+}
+
+model HomeHeaderHighlight {
+  id          String           @id @default(cuid())
+  headerId    String
+  itemKey     String
+  title       String
+  description String
+  iconKey     String
+  accentKey   String           // sky | green | red | orange
+  sortOrder   Int              @default(0)
+
+  header      HomeHeaderConfig @relation(fields: [headerId], references: [id], onDelete: Cascade)
+
+  @@index([headerId, sortOrder])
+}

@@ -6,11 +6,12 @@ export const healthRouter = Router()
 
 healthRouter.get('/', async (_req, res) => {
   const startedAt = performance.now()
-  const [courses, modules, lessons, slides] = await Promise.all([
+  const [courses, modules, lessons, slides, homeHeaders] = await Promise.all([
     prisma.course.count({ where: { isPublished: true } }),
     prisma.courseModule.count(),
     prisma.lesson.count(),
     prisma.headerSlide.count({ where: { isPublished: true } }),
+    prisma.homeHeaderConfig.count({ where: { isPublished: true } }),
   ])
   const latencyMs = Math.round(performance.now() - startedAt)
 
@@ -27,6 +28,7 @@ healthRouter.get('/', async (_req, res) => {
       modules,
       lessons,
       slides,
+      homeHeaders,
     },
   })
 })

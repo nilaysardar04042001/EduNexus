@@ -9,113 +9,46 @@ import type { MouseEvent, ReactElement } from 'react'
 import { isNavSectionId } from '../../../components/Navbar/types'
 import type { NavSectionId } from '../../../components/Navbar/types'
 import { navigateToNavSection } from '../../../utils/navigation'
+import { DEFAULT_HOME_HEADER_CONTENT } from './headerContent'
+import type { HeaderActionVariant, HomeHeaderAboutContent } from './headerContent'
 
 export interface HeaderDescriptionProps {
+  about?: HomeHeaderAboutContent
   onNavigate?: (section: NavSectionId) => void
 }
 
-interface ValuePillarItem {
-  readonly number: string
-  readonly title: string
-  readonly description: string
+const ACTION_ICONS: Readonly<Record<string, ReactElement>> = {
+  courses: <MenuBookRounded fontSize="small" aria-hidden="true" />,
+  practices: <CodeRounded fontSize="small" aria-hidden="true" />,
+  projects: <TerminalRounded fontSize="small" aria-hidden="true" />,
+  about: <InfoRounded fontSize="small" aria-hidden="true" />,
 }
 
-interface HeaderActionItem {
-  readonly id: string
-  readonly section: NavSectionId
-  readonly href: string
-  readonly label: string
-  readonly className: string
-  readonly icon: ReactElement
+const ACTION_VARIANT_CLASSES: Readonly<Record<HeaderActionVariant, string>> = {
+  primary: 'edunexus-header-cta edunexus-header-cta-primary',
+  secondary: 'edunexus-header-cta edunexus-header-cta-secondary',
+  outline: 'edunexus-header-cta edunexus-header-cta-outline',
+  subtle: 'edunexus-header-cta edunexus-header-cta-subtle',
 }
-
-const VALUE_PILLARS: readonly ValuePillarItem[] = [
-  {
-    number: '01',
-    title: 'Structured Learning',
-    description: 'Learn concepts through organized subjects and topics.',
-  },
-  {
-    number: '02',
-    title: 'Interactive Practice',
-    description: 'Strengthen knowledge through quizzes, MCQs, and challenges.',
-  },
-  {
-    number: '03',
-    title: 'Practical Development',
-    description: 'Apply concepts through coding and project development.',
-  },
-  {
-    number: '04',
-    title: 'Learning Resources',
-    description: 'Access notes, references, tutorials, and educational materials.',
-  },
-  {
-    number: '05',
-    title: 'Skill Development',
-    description: 'Improve technical knowledge and problem-solving abilities.',
-  },
-  {
-    number: '06',
-    title: 'Continuous Growth',
-    description: 'Track learning activities and identify improvement areas.',
-  },
-] as const
-
-const EXPLORE_COURSES_ICON = <MenuBookRounded fontSize="small" aria-hidden="true" />
-const START_PRACTICING_ICON = <CodeRounded fontSize="small" aria-hidden="true" />
-const EXPLORE_PROJECTS_ICON = <TerminalRounded fontSize="small" aria-hidden="true" />
-const ABOUT_EDUNEXUS_ICON = <InfoRounded fontSize="small" aria-hidden="true" />
-
-const HEADER_ACTIONS: readonly HeaderActionItem[] = [
-  {
-    id: 'explore-courses',
-    section: 'courses',
-    href: '#courses',
-    label: 'Explore Courses',
-    className: 'edunexus-header-cta edunexus-header-cta-primary',
-    icon: EXPLORE_COURSES_ICON,
-  },
-  {
-    id: 'start-practicing',
-    section: 'practices',
-    href: '#practices',
-    label: 'Start Practicing',
-    className: 'edunexus-header-cta edunexus-header-cta-secondary',
-    icon: START_PRACTICING_ICON,
-  },
-  {
-    id: 'explore-projects',
-    section: 'development',
-    href: '#development',
-    label: 'Explore Projects',
-    className: 'edunexus-header-cta edunexus-header-cta-outline',
-    icon: EXPLORE_PROJECTS_ICON,
-  },
-  {
-    id: 'about-edunexus',
-    section: 'resources',
-    href: '#resources',
-    label: 'About EduNexus',
-    className: 'edunexus-header-cta edunexus-header-cta-subtle',
-    icon: ABOUT_EDUNEXUS_ICON,
-  },
-] as const
 
 const HEADER_CTA_SX: SxProps<Theme> = {
-  px: 1.35,
-  py: 0.62,
+  px: 1.1,
+  py: 0.6,
   minHeight: 38,
-  fontSize: '0.8rem',
+  fontSize: '0.78rem',
   fontWeight: 600,
   whiteSpace: 'nowrap',
+  '& .MuiButton-startIcon': {
+    mr: 0.6,
+  },
 }
 
 /**
- * Part 3 (Bottom-Left): About EduNexus platform introduction, 6 numbered value pillars,
- * and 4 primary Call-to-Action buttons synced with primary navigation.
+ * Part 3 (Bottom-Left): Database-backed About EduNexus platform introduction,
+ * 6 numbered value pillars, and 4 Call-to-Action buttons synced with navigation.
  */
 export const HeaderDescription = memo(function HeaderDescription({
+  about = DEFAULT_HOME_HEADER_CONTENT.about,
   onNavigate,
 }: HeaderDescriptionProps) {
   const handleActionClick = useCallback(
@@ -139,35 +72,29 @@ export const HeaderDescription = memo(function HeaderDescription({
   return (
     <div className="edunexus-header-description">
       <div className="edunexus-header-description-head">
-        <span className="edunexus-section-kicker">Platform Introduction</span>
-        <h2 className="edunexus-section-heading">About EduNexus</h2>
+        <span className="edunexus-section-kicker">{about.kicker}</span>
+        <h2 className="edunexus-section-heading">{about.heading}</h2>
       </div>
 
       <div className="edunexus-header-description-copy">
-        <p className="edunexus-header-description-lead">
-          EduNexus is a comprehensive educational and technology platform designed to bridge the gap
-          between theoretical knowledge and practical learning.
-        </p>
-        <p className="edunexus-header-description-body">
-          It brings together Computer Science, Programming, Web Development, Digital Learning
-          Resources, Interactive Assessments, and Project-Based Development in one connected
-          learning environment.
-        </p>
-        <p className="edunexus-header-description-body">
-          From understanding fundamental concepts to mastering advanced technologies, learners can
-          explore structured educational content, strengthen their knowledge through practice,
-          experiment with programming, and develop practical projects.
-        </p>
-        <p className="edunexus-header-description-body">
-          Our goal is to create an engaging digital learning ecosystem that encourages curiosity,
-          critical thinking, creativity, problem-solving, and continuous improvement.
-        </p>
+        {about.paragraphs.map((paragraph, index) => (
+          <p
+            key={paragraph.slice(0, 32)}
+            className={
+              index === 0
+                ? 'edunexus-header-description-lead'
+                : 'edunexus-header-description-body'
+            }
+          >
+            {paragraph}
+          </p>
+        ))}
       </div>
 
       <div className="edunexus-value-section">
-        <h3 className="edunexus-value-heading">What makes EduNexus valuable?</h3>
+        <h3 className="edunexus-value-heading">{about.valueHeading}</h3>
         <ol className="edunexus-value-list">
-          {VALUE_PILLARS.map((item) => (
+          {about.valuePillars.map((item) => (
             <li key={item.number} className="edunexus-value-item">
               <span className="edunexus-value-num" aria-hidden="true">
                 {item.number}
@@ -182,16 +109,16 @@ export const HeaderDescription = memo(function HeaderDescription({
       </div>
 
       <div className="edunexus-header-actions">
-        {HEADER_ACTIONS.map((action) => (
+        {about.actions.map((action) => (
           <Button
             key={action.id}
             component="a"
             href={action.href}
             data-section={action.section}
             onClick={handleActionClick}
-            startIcon={action.icon}
+            startIcon={ACTION_ICONS[action.iconKey] ?? ACTION_ICONS.courses}
             size="small"
-            className={action.className}
+            className={ACTION_VARIANT_CLASSES[action.variant]}
             sx={HEADER_CTA_SX}
           >
             {action.label}

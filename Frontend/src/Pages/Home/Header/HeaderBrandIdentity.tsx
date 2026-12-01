@@ -1,6 +1,6 @@
 import PauseRounded from '@mui/icons-material/PauseRounded'
 import PlayArrowRounded from '@mui/icons-material/PlayArrowRounded'
-import { memo, useCallback, useEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   cn,
   isDocumentHidden,
@@ -8,30 +8,12 @@ import {
   subscribeDocumentVisibility,
   subscribeReducedMotion,
 } from '../../../utils/common'
+import { DEFAULT_HOME_HEADER_CONTENT } from './headerContent'
+import type { HomeHeaderBrandContent } from './headerContent'
 
-const BRAND_TAGLINES = [
-  'Learn Smarter. Practice Better. Create More.',
-  'Knowledge to Skills. Ideas to Innovation.',
-  'Discover Knowledge. Develop Skills. Build the Future.',
-] as const
-
-const TYPEWRITER_PHRASES = [
-  'Explore Computer Science & Technology',
-  'Master Programming & Development',
-  'Practice with Interactive Challenges',
-  'Build Real-World Projects',
-  'Prepare for Competitive Examinations',
-  'Transform Ideas into Innovation',
-] as const
-
-const BRAND_METADATA = [
-  { label: 'Platform category', value: 'Education & Technology' },
-  { label: 'Learning approach', value: 'Learn • Practice • Create' },
-  { label: 'Audience', value: 'Students, Learners, Programmers & Developers' },
-  { label: 'Platform focus', value: 'Knowledge, Skills & Innovation' },
-] as const
-
-const TYPEWRITER_SR_SUMMARY = `Learn. Explore. Innovate. ${TYPEWRITER_PHRASES.join('. ')}.`
+export interface HeaderBrandIdentityProps {
+  brand?: HomeHeaderBrandContent
+}
 
 const TYPE_STEP_MS = 56
 const DELETE_STEP_MS = 30
@@ -46,23 +28,27 @@ interface TypewriterState {
   phase: TypewriterPhase
 }
 
-const INITIAL_TYPEWRITER_STATE: TypewriterState = {
-  phraseIndex: 0,
-  charCount: TYPEWRITER_PHRASES[0].length,
-  phase: 'holding',
-}
-
 /**
- * Part 1 (Top-Left): Expanded EduNexus Brand Identity & accessible Dynamic Typewriter.
- * - Renders platform badge, version, status, welcome text, document <h1> ("EduNexus"),
- *   primary heading, short description, 3 taglines, 6-phrase typewriter, and brand metadata.
- * - Includes WCAG 2.2.2 keyboard-accessible Pause/Play toggle, prefers-reduced-motion default,
- *   visibility/viewport auto-pausing, and static screen-reader text.
+ * Part 1 (Top-Left): Database-backed EduNexus Brand Identity & accessible Dynamic Typewriter.
+ * - Renders platform badge, version, status, welcome text, document <h1>, primary heading,
+ *   short description, taglines, dynamic typewriter phrases, and brand metadata.
+ * - Includes WCAG 2.2.2 Pause/Play toggle, prefers-reduced-motion default, visibility/viewport
+ *   auto-pausing, and static screen-reader text.
  */
-export const HeaderBrandIdentity = memo(function HeaderBrandIdentity() {
+export const HeaderBrandIdentity = memo(function HeaderBrandIdentity({
+  brand = DEFAULT_HOME_HEADER_CONTENT.brand,
+}: HeaderBrandIdentityProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
+  const phrases =
+    brand.typewriterPhrases.length > 0
+      ? brand.typewriterPhrases
+      : DEFAULT_HOME_HEADER_CONTENT.brand.typewriterPhrases
 
-  const [state, setState] = useState<TypewriterState>(INITIAL_TYPEWRITER_STATE)
+  const [state, setState] = useState<TypewriterState>(() => ({
+    phraseIndex: 0,
+    charCount: phrases[0].length,
+    phase: 'holding',
+  }))
   const [isUserPaused, setIsUserPaused] = useState<boolean>(prefersReducedMotion)
   const [isTabHidden, setIsTabHidden] = useState<boolean>(isDocumentHidden)
   const [isInViewport, setIsInViewport] = useState<boolean>(true)
@@ -74,14 +60,17 @@ export const HeaderBrandIdentity = memo(function HeaderBrandIdentity() {
       subscribeReducedMotion((reduced) => {
         if (reduced) {
           setIsUserPaused(true)
-          setState((prev) => ({
-            phraseIndex: prev.phraseIndex,
-            charCount: TYPEWRITER_PHRASES[prev.phraseIndex].length,
-            phase: 'holding',
-          }))
+          setState((prev) => {
+            const idx = prev.phraseIndex % phrases.length
+            return {
+              phraseIndex: idx,
+              charCount: phrases[idx].length,
+              phase: 'holding',
+            }
+          })
         }
       }),
-    [],
+    [phrases],
   )
 
   useEffect(() => {
@@ -117,10 +106,11 @@ export const HeaderBrandIdentity = memo(function HeaderBrandIdentity() {
 
     const timerId = window.setTimeout(() => {
       setState((prev) => {
-        const phrase = TYPEWRITER_PHRASES[prev.phraseIndex]
+        const currentIdx = prev.phraseIndex % phrases.length
+        const phrase = phrases[currentIdx]
         if (prev.phase === 'holding') {
           return {
-            phraseIndex: prev.phraseIndex,
+            phraseIndex: currentIdx,
             charCount: Math.max(0, phrase.length - 1),
             phase: 'deleting',
           }
@@ -128,13 +118,13 @@ export const HeaderBrandIdentity = memo(function HeaderBrandIdentity() {
         if (prev.phase === 'deleting') {
           if (prev.charCount > 0) {
             return {
-              phraseIndex: prev.phraseIndex,
+              phraseIndex: currentIdx,
               charCount: prev.charCount - 1,
               phase: 'deleting',
             }
           }
           return {
-            phraseIndex: (prev.phraseIndex + 1) % TYPEWRITER_PHRASES.length,
+            phraseIndex: (currentIdx + 1) % phrases.length,
             charCount: 1,
             phase: 'typing',
           }
@@ -142,13 +132,13 @@ export const HeaderBrandIdentity = memo(function HeaderBrandIdentity() {
         if (prev.charCount < phrase.length) {
           const nextCount = prev.charCount + 1
           return {
-            phraseIndex: prev.phraseIndex,
+            phraseIndex: currentIdx,
             charCount: nextCount,
             phase: nextCount >= phrase.length ? 'holding' : 'typing',
           }
         }
         return {
-          phraseIndex: prev.phraseIndex,
+          phraseIndex: currentIdx,
           charCount: phrase.length,
           phase: 'holding',
         }
@@ -158,54 +148,66 @@ export const HeaderBrandIdentity = memo(function HeaderBrandIdentity() {
     return () => {
       window.clearTimeout(timerId)
     }
-  }, [isRunning, state.charCount, state.phase, state.phraseIndex])
+  }, [isRunning, phrases, state.charCount, state.phase, state.phraseIndex])
 
   const handleTogglePause = useCallback(() => {
     setIsUserPaused((prevPaused) => {
       const nextPaused = !prevPaused
       if (nextPaused) {
-        setState((prev) => ({
-          phraseIndex: prev.phraseIndex,
-          charCount: TYPEWRITER_PHRASES[prev.phraseIndex].length,
-          phase: 'holding',
-        }))
+        setState((prev) => {
+          const idx = prev.phraseIndex % phrases.length
+          return {
+            phraseIndex: idx,
+            charCount: phrases[idx].length,
+            phase: 'holding',
+          }
+        })
       }
       return nextPaused
     })
-  }, [])
+  }, [phrases])
 
-  const activePhrase = TYPEWRITER_PHRASES[state.phraseIndex]
+  const safeIndex = state.phraseIndex % phrases.length
+  const activePhrase = phrases[safeIndex]
   const visibleText = activePhrase.slice(0, state.charCount)
+
+  const srSummary = useMemo(
+    () => `${brand.typewriterKicker} ${phrases.join('. ')}.`,
+    [brand.typewriterKicker, phrases],
+  )
+
+  const isDefaultBrandSplit = brand.brandName === 'EduNexus'
 
   return (
     <div ref={containerRef} className="edunexus-brand-identity">
       <div className="edunexus-brand-status-row">
         <span className="edunexus-brand-eyebrow">
           <span className="edunexus-brand-eyebrow-dot" aria-hidden="true" />
-          <span>Learning &amp; Technology Platform</span>
+          <span>{brand.platformBadge}</span>
         </span>
-        <span className="edunexus-brand-version-pill">EduNexus v1.0.0</span>
-        <span className="edunexus-brand-status-pill">Learning Beyond Boundaries</span>
+        <span className="edunexus-brand-version-pill">{brand.versionLabel}</span>
+        <span className="edunexus-brand-status-pill">{brand.statusLabel}</span>
       </div>
 
-      <p className="edunexus-brand-welcome">Welcome to the World of EduNexus</p>
+      <p className="edunexus-brand-welcome">{brand.welcomeText}</p>
 
       <h1 className="edunexus-brand-title">
-        <span className="edunexus-brand-title-edu">Edu</span>
-        <span className="edunexus-brand-title-nexus">Nexus</span>
+        {isDefaultBrandSplit ? (
+          <>
+            <span className="edunexus-brand-title-edu">Edu</span>
+            <span className="edunexus-brand-title-nexus">Nexus</span>
+          </>
+        ) : (
+          <span className="edunexus-brand-title-nexus">{brand.brandName}</span>
+        )}
       </h1>
 
-      <p className="edunexus-brand-primary-heading">
-        Your Gateway to Learning, Technology &amp; Innovation.
-      </p>
+      <p className="edunexus-brand-primary-heading">{brand.primaryHeading}</p>
 
-      <p className="edunexus-brand-short-desc">
-        A unified learning and development platform where knowledge meets creativity, practical
-        skills, and innovation.
-      </p>
+      <p className="edunexus-brand-short-desc">{brand.shortDescription}</p>
 
       <ul className="edunexus-brand-taglines">
-        {BRAND_TAGLINES.map((tagline) => (
+        {brand.taglines.map((tagline) => (
           <li key={tagline} className="edunexus-brand-tagline-item">
             {tagline}
           </li>
@@ -214,7 +216,7 @@ export const HeaderBrandIdentity = memo(function HeaderBrandIdentity() {
 
       <div className={cn('edunexus-typewriter-box', isRunning ? null : 'is-paused')}>
         <div className="edunexus-typewriter-header">
-          <span className="edunexus-typewriter-kicker">Learn. Explore. Innovate.</span>
+          <span className="edunexus-typewriter-kicker">{brand.typewriterKicker}</span>
           <button
             type="button"
             onClick={handleTogglePause}
@@ -231,7 +233,7 @@ export const HeaderBrandIdentity = memo(function HeaderBrandIdentity() {
         </div>
 
         <div className="edunexus-typewriter-bar">
-          <span className="edunexus-sr-only">{TYPEWRITER_SR_SUMMARY}</span>
+          <span className="edunexus-sr-only">{srSummary}</span>
           <span className="edunexus-typewriter-prompt" aria-hidden="true">
             &gt;_
           </span>
@@ -243,7 +245,7 @@ export const HeaderBrandIdentity = memo(function HeaderBrandIdentity() {
       </div>
 
       <dl className="edunexus-brand-meta">
-        {BRAND_METADATA.map((item) => (
+        {brand.metadata.map((item) => (
           <div key={item.label} className="edunexus-brand-meta-item">
             <dt className="edunexus-brand-meta-label">{item.label}</dt>
             <dd className="edunexus-brand-meta-value">{item.value}</dd>

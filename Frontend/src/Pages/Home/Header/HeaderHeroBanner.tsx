@@ -4,23 +4,81 @@ import HubRounded from '@mui/icons-material/HubRounded'
 import MemoryRounded from '@mui/icons-material/MemoryRounded'
 import SchoolRounded from '@mui/icons-material/SchoolRounded'
 import TerminalRounded from '@mui/icons-material/TerminalRounded'
-import { memo } from 'react'
+import { memo, useMemo } from 'react'
+import type { ReactElement } from 'react'
 import {
+  buildCloudinaryImageUrl,
   EDUNEXUS_HERO_BANNER_DEFAULT_URL,
+  EDUNEXUS_HERO_BANNER_PUBLIC_ID,
   EDUNEXUS_HERO_BANNER_SIZES,
   EDUNEXUS_HERO_BANNER_SRCSET,
+  EDUNEXUS_HERO_BANNER_VERSION,
   EDUNEXUS_LOGO_128_URL,
   EDUNEXUS_LOGO_64_URL,
 } from '../../../utils/cloudinary'
+import { DEFAULT_HOME_HEADER_CONTENT } from './headerContent'
+import type { HomeHeaderVisualContent } from './headerContent'
+
+export interface HeaderHeroBannerProps {
+  visual?: HomeHeaderVisualContent
+}
+
+const HERO_BANNER_WIDTHS = [320, 480, 640, 960] as const
+const BADGE_POSITION_CLASSES = [
+  'edunexus-hero-badge edunexus-hero-badge-tl',
+  'edunexus-hero-badge edunexus-hero-badge-tr',
+  'edunexus-hero-badge edunexus-hero-badge-bl',
+  'edunexus-hero-badge edunexus-hero-badge-br',
+] as const
+
+const HERO_BADGE_ICONS: Readonly<Record<string, ReactElement>> = {
+  logo: (
+    <img
+      src={EDUNEXUS_LOGO_64_URL}
+      srcSet={`${EDUNEXUS_LOGO_64_URL} 64w, ${EDUNEXUS_LOGO_128_URL} 128w`}
+      sizes="22px"
+      alt=""
+      width={22}
+      height={22}
+      decoding="async"
+      crossOrigin="anonymous"
+      className="edunexus-hero-badge-logo"
+    />
+  ),
+  code: <CodeRounded fontSize="inherit" className="edunexus-hero-badge-icon-sky" />,
+  learning: <AutoStoriesRounded fontSize="inherit" className="edunexus-hero-badge-icon-green" />,
+  graph: <HubRounded fontSize="inherit" className="edunexus-hero-badge-icon-orange" />,
+}
 
 /**
- * Part 2 (Top-Right): Modern EduNexus Hero Banner stage surrounded by:
- * - EduNexus logo medallion
- * - Knowledge network constellation SVG graphic
- * - Digital learning symbols, programming/coding badges & floating technology icons
- * - Light effects, oklab gradient aura, and platform slogan ribbon
+ * Part 2 (Top-Right): Database-backed EduNexus Hero Banner stage surrounded by:
+ * - EduNexus logo medallion, coding/learning/knowledge badges & floating technology orbs
+ * - Knowledge network constellation SVG graphic & oklab gradient aura
+ * - Platform slogan ribbon
  */
-export const HeaderHeroBanner = memo(function HeaderHeroBanner() {
+export const HeaderHeroBanner = memo(function HeaderHeroBanner({
+  visual = DEFAULT_HOME_HEADER_CONTENT.visual,
+}: HeaderHeroBannerProps) {
+  const { heroSrc, heroSrcSet } = useMemo(() => {
+    const { publicId, version, extension } = visual.heroMedia
+    if (
+      publicId === EDUNEXUS_HERO_BANNER_PUBLIC_ID &&
+      version === EDUNEXUS_HERO_BANNER_VERSION &&
+      extension === 'png'
+    ) {
+      return {
+        heroSrc: EDUNEXUS_HERO_BANNER_DEFAULT_URL,
+        heroSrcSet: EDUNEXUS_HERO_BANNER_SRCSET,
+      }
+    }
+    return {
+      heroSrc: buildCloudinaryImageUrl(publicId, { width: 640, version, extension }),
+      heroSrcSet: HERO_BANNER_WIDTHS.map(
+        (width) => `${buildCloudinaryImageUrl(publicId, { width, version, extension })} ${width}w`,
+      ).join(', '),
+    }
+  }, [visual.heroMedia])
+
   return (
     <div className="edunexus-hero-visual-panel">
       <div className="edunexus-hero-stage-wrap">
@@ -50,35 +108,14 @@ export const HeaderHeroBanner = memo(function HeaderHeroBanner() {
         </svg>
 
         {/* Orbiting Brand, Learning, Coding & Knowledge Network Symbols */}
-        <div className="edunexus-hero-badge edunexus-hero-badge-tl" aria-hidden="true">
-          <img
-            src={EDUNEXUS_LOGO_64_URL}
-            srcSet={`${EDUNEXUS_LOGO_64_URL} 64w, ${EDUNEXUS_LOGO_128_URL} 128w`}
-            sizes="22px"
-            alt=""
-            width={22}
-            height={22}
-            decoding="async"
-            crossOrigin="anonymous"
-            className="edunexus-hero-badge-logo"
-          />
-          <span>EduNexus</span>
-        </div>
-
-        <div className="edunexus-hero-badge edunexus-hero-badge-tr" aria-hidden="true">
-          <CodeRounded fontSize="inherit" className="edunexus-hero-badge-icon-sky" />
-          <span className="edunexus-hero-code-chip">Code &amp; Dev</span>
-        </div>
-
-        <div className="edunexus-hero-badge edunexus-hero-badge-bl" aria-hidden="true">
-          <AutoStoriesRounded fontSize="inherit" className="edunexus-hero-badge-icon-green" />
-          <span>Digital Learning</span>
-        </div>
-
-        <div className="edunexus-hero-badge edunexus-hero-badge-br" aria-hidden="true">
-          <HubRounded fontSize="inherit" className="edunexus-hero-badge-icon-orange" />
-          <span>Knowledge Graph</span>
-        </div>
+        {visual.badges.slice(0, 4).map((badge, index) => (
+          <div key={badge.id} className={BADGE_POSITION_CLASSES[index]} aria-hidden="true">
+            {HERO_BADGE_ICONS[badge.iconKey] ?? HERO_BADGE_ICONS.logo}
+            <span className={badge.iconKey === 'code' ? 'edunexus-hero-code-chip' : undefined}>
+              {badge.label}
+            </span>
+          </div>
+        ))}
 
         {/* Floating Minimal Technology Accent Icons */}
         <span className="edunexus-hero-tech-orb edunexus-hero-tech-orb-left" aria-hidden="true">
@@ -96,10 +133,10 @@ export const HeaderHeroBanner = memo(function HeaderHeroBanner() {
           <div className="edunexus-hero-banner-aura" aria-hidden="true" />
           <div className="edunexus-hero-banner-frame">
             <img
-              src={EDUNEXUS_HERO_BANNER_DEFAULT_URL}
-              srcSet={EDUNEXUS_HERO_BANNER_SRCSET}
+              src={heroSrc}
+              srcSet={heroSrcSet}
               sizes={EDUNEXUS_HERO_BANNER_SIZES}
-              alt="EduNexus Hero Banner"
+              alt={visual.heroMedia.alt}
               width={640}
               height={640}
               decoding="async"
@@ -110,7 +147,7 @@ export const HeaderHeroBanner = memo(function HeaderHeroBanner() {
         </figure>
       </div>
 
-      <p className="edunexus-hero-slogan">One Platform. Endless Possibilities.</p>
+      <p className="edunexus-hero-slogan">{visual.slogan}</p>
     </div>
   )
 })

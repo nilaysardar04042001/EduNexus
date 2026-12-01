@@ -1,37 +1,22 @@
 import { memo } from 'react'
+import { DEFAULT_HOME_HEADER_CONTENT } from './headerContent'
+import type { HomeHeaderLabelValue } from './headerContent'
 
-const POWER_ITEMS = [
-  {
-    label: 'Mission',
-    value: 'Empowering learners through knowledge and technology',
-  },
-  {
-    label: 'Vision',
-    value: 'Making learning practical, accessible and innovative',
-  },
-  {
-    label: 'Core Values',
-    value: 'Knowledge • Creativity • Innovation • Excellence',
-  },
-  {
-    label: 'Audience',
-    value: 'Students • Educators • Developers',
-  },
-  {
-    label: 'Technology Focus',
-    value: 'Computer Science • Programming • Digital Skills',
-  },
-] as const
+export interface HeaderPowerStripProps {
+  items?: readonly HomeHeaderLabelValue[]
+}
 
 /**
- * Compact full-width Mission, Vision, Core Values, Audience, and Technology Focus strip
- * anchored cleanly at the base of the 4-part Home Header without overcrowding any quadrant.
+ * Database-backed compact full-width Mission, Vision, Core Values, Audience, and
+ * Technology Focus strip anchored cleanly at the base of the 4-part Home Header.
  */
-export const HeaderPowerStrip = memo(function HeaderPowerStrip() {
+export const HeaderPowerStrip = memo(function HeaderPowerStrip({
+  items = DEFAULT_HOME_HEADER_CONTENT.powerStrip,
+}: HeaderPowerStripProps) {
   return (
     <div className="edunexus-power-strip-wrap">
       <dl className="edunexus-power-strip">
-        {POWER_ITEMS.map((item) => (
+        {items.map((item) => (
           <div key={item.label} className="edunexus-power-item">
             <dt className="edunexus-power-label">{item.label}</dt>
             <dd className="edunexus-power-value">{item.value}</dd>
