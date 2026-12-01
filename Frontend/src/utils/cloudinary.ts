@@ -95,3 +95,28 @@ export const EDUNEXUS_HOME_HEADER_BG_SRCSET = HOME_HEADER_BG_WIDTHS.map(
       extension: 'jpg',
     })} ${width}w`,
 ).join(', ')
+
+export const EDUNEXUS_HERO_BANNER_PUBLIC_ID = 'EduNexus_-_HeroBanner_zetlae'
+export const EDUNEXUS_HERO_BANNER_VERSION = 'v1795341871'
+const HERO_BANNER_WIDTHS = [320, 480, 640, 960] as const
+
+export const EDUNEXUS_HERO_BANNER_DEFAULT_URL = buildCloudinaryImageUrl(
+  EDUNEXUS_HERO_BANNER_PUBLIC_ID,
+  {
+    width: 640,
+    version: EDUNEXUS_HERO_BANNER_VERSION,
+    extension: 'png',
+  },
+)
+
+export const EDUNEXUS_HERO_BANNER_SRCSET = HERO_BANNER_WIDTHS.map(
+  (width) =>
+    `${buildCloudinaryImageUrl(EDUNEXUS_HERO_BANNER_PUBLIC_ID, {
+      width,
+      version: EDUNEXUS_HERO_BANNER_VERSION,
+      extension: 'png',
+    })} ${width}w`,
+).join(', ')
+
+export const EDUNEXUS_HERO_BANNER_SIZES =
+  '(min-width: 1024px) 21rem, (min-width: 768px) 17rem, 15rem'

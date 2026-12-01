@@ -40,6 +40,7 @@
 .edunexus-home-header {
   position: relative;
   isolation: isolate;
+  overflow: clip;
 }
 
 .edunexus-home-header-media {

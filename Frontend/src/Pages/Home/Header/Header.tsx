@@ -3,7 +3,16 @@ import {
   EDUNEXUS_HOME_HEADER_BG_DEFAULT_URL,
   EDUNEXUS_HOME_HEADER_BG_SRCSET,
 } from '../../../utils/cloudinary'
+import { HeaderHeroBanner } from './HeaderHeroBanner'
+import './Header.css'
 
+/**
+ * Full-viewport Home Page Header divided into 4 responsive CSS Grid quadrants:
+ * - Part 1 (`top-left`): Intro / headline slot
+ * - Part 2 (`top-right`): Modern Hero Banner (`EduNexus_-_HeroBanner_zetlae.png`)
+ * - Part 3 (`bottom-left`): Primary actions / quick metrics slot
+ * - Part 4 (`bottom-right`): Highlights / interactive preview slot
+ */
 export const Header = memo(function HomeHeader() {
   return (
     <header id="home-header" className="edunexus-home-header">
@@ -20,7 +29,23 @@ export const Header = memo(function HomeHeader() {
         />
         <div className="edunexus-home-header-mix" />
       </div>
-      <div className="edunexus-home-header-content" />
+
+      <div className="edunexus-home-header-content">
+        <div className="edunexus-home-header-grid">
+          <div className="edunexus-header-part edunexus-header-part-tl" data-header-part="top-left" />
+          <div className="edunexus-header-part edunexus-header-part-tr" data-header-part="top-right">
+            <HeaderHeroBanner />
+          </div>
+          <div
+            className="edunexus-header-part edunexus-header-part-bl"
+            data-header-part="bottom-left"
+          />
+          <div
+            className="edunexus-header-part edunexus-header-part-br"
+            data-header-part="bottom-right"
+          />
+        </div>
+      </div>
     </header>
   )
 })

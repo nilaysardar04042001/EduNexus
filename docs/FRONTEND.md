@@ -22,7 +22,7 @@ App.tsx
     │   └── NavbarThemeToggle                (Single themed MUI IconButton cycling Aurora/Obsidian/Lagoon/Botanical/Ember)
     └── Pages/Home                           (Equal full visible-viewport height per section)
         ├── <main id="main-content">
-        │   ├── Header                       (<header id="home-header"> — calc(100dvh - navbar))
+        │   ├── Header                       (<header id="home-header"> — 4-part CSS Grid, Top Right Hero Banner)
         │   └── Main                         (<section id="home-main"> — calc(100dvh - navbar))
         └── Footer                           (<footer id="home-footer"> — calc(100dvh - navbar), contentinfo)
 ```
