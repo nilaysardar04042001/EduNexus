@@ -49,7 +49,8 @@ EduNexus/
 ├── docs/                               # Organized project documentation (Architecture, Frontend, API, DB)
 ├── Frontend/                           # React 19 + Vite 8 + TypeScript + Tailwind CSS v4
 │   ├── index.html                      # Preloads, 7-role Google Fonts CSS2, CSP-hashed theme bootstrap
-│   ├── public/                         # _headers (strict CSP/HSTS/cache) & brand PNGs
+│   ├── public/                         # _headers (strict CSP/HSTS/cache), wasm/hex_particles.wasm & brand PNGs
+│   ├── wasm/hex-particles/             # Rust (#![no_std]) WebAssembly 20-hexagon particle engine crate
 │   ├── vite.config.ts                  # Rolldown vendor splitting + /api -> :4000 dev proxy
 │   └── src/
 │       ├── App.tsx                     # Splash lifecycle, MUI ThemeProvider, Navbar & Home page

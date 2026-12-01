@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-7jvXMquYqeUR0JOaU8GYaVkSHoYscd6X8alKLFsDhio=' 'report-sample'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https://res.cloudinary.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-7jvXMquYqeUR0JOaU8GYaVkSHoYscd6X8alKLFsDhio=' 'wasm-unsafe-eval' 'report-sample'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https://res.cloudinary.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
@@ -17,5 +17,9 @@
   Cache-Control: public, max-age=604800
 
 /EduNexus-64.png
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+
+/wasm/*
   ! Cache-Control
   Cache-Control: public, max-age=604800

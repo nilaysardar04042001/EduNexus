@@ -57,12 +57,35 @@
   block-size: 100%;
   object-fit: cover;
   object-position: center;
+  opacity: 0.72;
+  transition: opacity 220ms ease;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:where(:not(:has(> head > meta[name="color-scheme"][content="light"])))
+    .edunexus-home-header-bg-img {
+    opacity: 0.62;
+  }
+}
+
+:root:where(:has(> head > meta[name="color-scheme"][content="dark"])) .edunexus-home-header-bg-img {
+  opacity: 0.62;
+}
+
+.edunexus-home-header-particles {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
 }
 
 /* Transparent Sky -> Green -> Red -> Orange color-mix wash over the header artwork */
 .edunexus-home-header-mix {
   position: absolute;
   inset: 0;
+  opacity: 0.86;
   background:
     radial-gradient(
       ellipse 56% 52% at 12% 18% var(--in-oklab),

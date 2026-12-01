@@ -4,6 +4,7 @@ import {
   EDUNEXUS_HOME_HEADER_BG_SRCSET,
 } from '../../../utils/cloudinary'
 import { HeaderHeroBanner } from './HeaderHeroBanner'
+import { HeaderHexParticles } from './HeaderHexParticles'
 import './Header.css'
 
 /**
@@ -28,6 +29,7 @@ export const Header = memo(function HomeHeader() {
           className="edunexus-home-header-bg-img"
         />
         <div className="edunexus-home-header-mix" />
+        <HeaderHexParticles />
       </div>
 
       <div className="edunexus-home-header-content">
