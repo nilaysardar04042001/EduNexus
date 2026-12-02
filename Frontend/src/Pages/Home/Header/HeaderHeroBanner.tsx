@@ -11,6 +11,7 @@ import type { HomeHeaderVisualContent } from './headerContent'
 
 export interface HeaderHeroBannerProps {
   visual?: HomeHeaderVisualContent
+  tagline?: string
 }
 
 type StudioTabId = 'learn' | 'practice' | 'build'
@@ -94,6 +95,7 @@ const HERO_BADGE_ICONS: Readonly<Record<string, ReactElement>> = {
  */
 export const HeaderHeroBanner = memo(function HeaderHeroBanner({
   visual = DEFAULT_HOME_HEADER_CONTENT.visual,
+  tagline = DEFAULT_HOME_HEADER_CONTENT.brand.taglines[0],
 }: HeaderHeroBannerProps) {
   const baseId = useId()
   const [activeTab, setActiveTab] = useState<StudioTabId>('learn')
@@ -120,6 +122,14 @@ export const HeaderHeroBanner = memo(function HeaderHeroBanner({
 
   return (
     <div className="edunexus-hero-studio">
+      {/* Dual-Coded Signature Mantra directly anchoring the Learn / Practice / Build Studio */}
+      {tagline ? (
+        <div className="edunexus-studio-mantra">
+          <span className="edunexus-brand-eyebrow-dot" aria-hidden="true" />
+          <p className="edunexus-studio-mantra-text">{tagline}</p>
+        </div>
+      ) : null}
+
       {/* Interactive Mini-IDE Proof Window */}
       <div className="edunexus-studio-window">
         <div className="edunexus-studio-chrome">

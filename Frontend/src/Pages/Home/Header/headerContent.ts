@@ -171,7 +171,7 @@ export const DEFAULT_HOME_HEADER_CONTENT: HomeHeaderContent = {
     kicker: 'Introduction',
     heading: 'About EduNexus',
     paragraphs: [
-      'Bridge classroom theory and hands-on engineering—uniting Computer Science, programming, interactive practice, and real-world projects in one connected workspace.',
+      'Whether you are building foundational skills, preparing for competitive exams, or shipping full-stack applications, follow structured study roadmaps, verify accuracy with timed drills, and experiment directly in the browser while tracking measurable growth at every step.',
     ],
     valueHeading: 'Why EduNexus?',
     valuePillars: [

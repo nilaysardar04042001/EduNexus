@@ -1117,11 +1117,11 @@ const SEED_HOME_HEADER = {
       accentKey: 'orange',
       sortOrder: 4,
     },
-    // Unified Platform Summary
+    // Supporting Hero Description
     {
       groupKey: 'about_paragraph',
       description:
-        'Bridge classroom theory and hands-on engineering—uniting Computer Science, programming, interactive practice, and real-world projects in one connected workspace.',
+        'Whether you are building foundational skills, preparing for competitive exams, or shipping full-stack applications, follow structured study roadmaps, verify accuracy with timed drills, and experiment directly in the browser while tracking measurable growth at every step.',
       sortOrder: 1,
     },
   ] satisfies SeedHomeHeaderItem[],

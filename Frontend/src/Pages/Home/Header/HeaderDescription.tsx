@@ -1,5 +1,8 @@
+import BoltRounded from '@mui/icons-material/BoltRounded'
 import CodeRounded from '@mui/icons-material/CodeRounded'
+import GroupsRounded from '@mui/icons-material/GroupsRounded'
 import MenuBookRounded from '@mui/icons-material/MenuBookRounded'
+import SignalCellularAltRounded from '@mui/icons-material/SignalCellularAltRounded'
 import TerminalRounded from '@mui/icons-material/TerminalRounded'
 import Button from '@mui/material/Button'
 import type { SxProps, Theme } from '@mui/material/styles'
@@ -9,12 +12,23 @@ import { isNavSectionId } from '../../../components/Navbar/types'
 import type { NavSectionId } from '../../../components/Navbar/types'
 import { navigateToNavSection } from '../../../utils/navigation'
 import { DEFAULT_HOME_HEADER_CONTENT } from './headerContent'
-import type { HeaderActionVariant, HomeHeaderAboutContent } from './headerContent'
+import type {
+  HeaderActionVariant,
+  HomeHeaderAboutContent,
+  HomeHeaderLabelValue,
+} from './headerContent'
 
 export interface HeaderDescriptionProps {
   about?: HomeHeaderAboutContent
+  metadata?: readonly HomeHeaderLabelValue[]
   onNavigate?: (section: NavSectionId) => void
 }
+
+const TRUST_ICONS: readonly ReactElement[] = [
+  <GroupsRounded key="audience" fontSize="inherit" aria-hidden="true" />,
+  <SignalCellularAltRounded key="level" fontSize="inherit" aria-hidden="true" />,
+  <BoltRounded key="mode" fontSize="inherit" aria-hidden="true" />,
+]
 
 const ACTION_ICONS: Readonly<Record<string, ReactElement>> = {
   courses: <MenuBookRounded fontSize="small" aria-hidden="true" />,
@@ -41,12 +55,14 @@ const HEADER_CTA_SX: SxProps<Theme> = {
 }
 
 /**
- * Above-the-fold Hero Actions & Inline Value Checkpoints:
+ * Above-the-fold Hero Actions, Post-CTA Friction Reducers & Value Checkpoints:
  * - Renders the 3 primary navigation CTAs directly beneath the hero typewriter (no About button)
+ * - Places audience, skill level & access mode directly under the CTAs (eye-tracking trust anchor)
  * - Displays 3 borderless, hairline-accented value checkpoints for instant scannability
  */
 export const HeaderDescription = memo(function HeaderDescription({
   about = DEFAULT_HOME_HEADER_CONTENT.about,
+  metadata = DEFAULT_HOME_HEADER_CONTENT.brand.metadata,
   onNavigate,
 }: HeaderDescriptionProps) {
   const handleActionClick = useCallback(
@@ -69,22 +85,37 @@ export const HeaderDescription = memo(function HeaderDescription({
 
   return (
     <div className="edunexus-header-description">
-      <div className="edunexus-header-actions">
-        {about.actions.map((action) => (
-          <Button
-            key={action.id}
-            component="a"
-            href={action.href}
-            data-section={action.section}
-            onClick={handleActionClick}
-            startIcon={ACTION_ICONS[action.iconKey] ?? ACTION_ICONS.courses}
-            size="small"
-            className={ACTION_VARIANT_CLASSES[action.variant]}
-            sx={HEADER_CTA_SX}
-          >
-            {action.label}
-          </Button>
-        ))}
+      <div className="edunexus-header-cta-block">
+        <div className="edunexus-header-actions">
+          {about.actions.map((action) => (
+            <Button
+              key={action.id}
+              component="a"
+              href={action.href}
+              data-section={action.section}
+              onClick={handleActionClick}
+              startIcon={ACTION_ICONS[action.iconKey] ?? ACTION_ICONS.courses}
+              size="small"
+              className={ACTION_VARIANT_CLASSES[action.variant]}
+              sx={HEADER_CTA_SX}
+            >
+              {action.label}
+            </Button>
+          ))}
+        </div>
+
+        {metadata.length > 0 ? (
+          <ul className="edunexus-cta-trust-strip" aria-label="Who EduNexus is built for">
+            {metadata.map((item, index) => (
+              <li key={item.label} className="edunexus-cta-trust-item">
+                <span className="edunexus-cta-trust-icon">
+                  {TRUST_ICONS[index % TRUST_ICONS.length]}
+                </span>
+                <span>{item.value}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </div>
 
       {about.valuePillars.length > 0 ? (

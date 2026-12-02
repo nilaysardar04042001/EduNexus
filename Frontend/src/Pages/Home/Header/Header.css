@@ -1,11 +1,11 @@
 /* ============================================================================
    Full-Viewport (`calc(100dvh - navbar)`) Compact Production Home Header
-   - Synthesizes Linear, Raycast, Vercel, Supabase, Brilliant & Codecademy patterns
-   - Zone 1 (`utility-ribbon`): Ultra-slim top badge, tagline & audience bar
-   - Zone 2 (`hero-stage`): Combined Top-Left + Top-Right flagship canvas pairing
-     the Frosted-Glass Emblem + Brand Lockup, slim Typewriter, 3 Primary CTAs &
-     3 hairline value checkpoints with the Interactive Learn/Practice/Build Studio
-   - Zone 3 (`capabilities-dock`): Full-width 4×2 interactive quick-launch dock
+   - Grounded in F/Z-pattern eye-tracking & UX conversion psychology:
+     1. Pre-attentive category kicker directly above <h1>EduNexus</h1>
+     2. Combined Frosted-Glass Emblem + Brand Lockup, supporting copy & Typewriter
+     3. 3 Primary CTAs (Von Restorff focus) + post-CTA trust micro-strip directly below
+     4. Dual-coded signature mantra paired directly with Learn/Practice/Build Studio
+     5. Full-width 4×2 interactive quick-launch module dock at exact screen height
    - Desktop/Laptop (`>= 60rem` & `>= 38rem` height): Header === exact screen height
    - Preserves low GPU memory footprint (single backdrop-filter on Hero Emblem)
    ============================================================================ */
@@ -15,45 +15,10 @@
   flex-direction: column;
   flex: 1 1 auto;
   justify-content: space-between;
-  gap: clamp(0.45rem, 1.1dvh, 0.95rem);
+  gap: clamp(0.5rem, 1.2dvh, 1rem);
   inline-size: 100%;
   min-block-size: 0;
-  padding: clamp(0.5rem, 1.3dvh, 1.1rem) clamp(0.75rem, 1.4vw, 1.4rem);
-}
-
-/* ============================================================================
-   Zone 1: Ultra-Slim Top Utility Ribbon
-   ============================================================================ */
-
-.edunexus-header-ribbon {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.35rem 0.75rem;
-  flex-shrink: 0;
-}
-
-.edunexus-header-ribbon-left {
-  display: inline-flex;
-  flex-wrap: wrap;
-  flex-wrap: balance;
-  align-items: center;
-  gap: 0.35rem 0.65rem;
-}
-
-.edunexus-brand-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.38rem;
-  padding: 0.16rem 0.58rem;
-  border-radius: 9999px;
-  border: 1px solid var(--edunexus-header-surface-border);
-  background: var(--edunexus-header-surface-strong);
-  font-family: var(--edunexus-font-ui);
-  font-size: 0.69rem;
-  font-weight: 650;
-  color: var(--edunexus-accent);
+  padding: clamp(0.55rem, 1.4dvh, 1.15rem) clamp(0.75rem, 1.4vw, 1.4rem);
 }
 
 .edunexus-brand-eyebrow-dot {
@@ -65,47 +30,8 @@
   flex-shrink: 0;
 }
 
-.edunexus-brand-tagline-inline {
-  padding: 0.14rem 0.56rem;
-  border-radius: 9999px;
-  border: 1px solid var(--edunexus-header-surface-border);
-  background: var(--edunexus-header-surface-strong);
-  font-family: var(--edunexus-font-heading);
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--edunexus-header-ink);
-}
-
-.edunexus-highlights-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.2rem 0.48rem;
-  margin: 0;
-  padding: 0.16rem 0.62rem;
-  border-radius: 9999px;
-  border: 1px solid var(--edunexus-header-surface-border);
-  background: var(--edunexus-header-surface-strong);
-  list-style: none;
-}
-
-.edunexus-highlights-meta-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.48rem;
-  font-family: var(--edunexus-font-ui);
-  font-size: 0.68rem;
-  font-weight: 600;
-  color: var(--edunexus-header-ink-muted);
-}
-
-.edunexus-highlights-meta-item + .edunexus-highlights-meta-item::before {
-  content: "•";
-  color: var(--edunexus-accent);
-}
-
 /* ============================================================================
-   Zone 2: Combined Top-Left + Top-Right Flagship Hero Canvas
+   Zone 1: Unified Flagship Hero Stage (No Pre-Headline Top Ribbon Clutter)
    ============================================================================ */
 
 .edunexus-hero-stage-card {
@@ -360,9 +286,29 @@
 .edunexus-hero-lockup-copy {
   display: flex;
   flex-direction: column;
-  gap: clamp(0.25rem, 0.6dvh, 0.45rem);
+  align-items: center;
+  gap: clamp(0.22rem, 0.55dvh, 0.42rem);
   min-inline-size: 0;
   flex: 1 1 auto;
+}
+
+@container (min-width: 30rem) {
+  .edunexus-hero-lockup-copy {
+    align-items: flex-start;
+  }
+}
+
+.edunexus-brand-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-family: var(--edunexus-font-ui);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--edunexus-accent);
 }
 
 .edunexus-brand-title {
@@ -401,6 +347,18 @@
   font-family: var(--edunexus-font-body);
   font-size: clamp(0.78rem, 0.72rem + 0.22vw, 0.9rem);
   line-height: 1.42;
+  text-wrap: pretty;
+  color: var(--edunexus-header-ink-muted);
+}
+
+.edunexus-brand-extended-desc {
+  margin: 0;
+  max-inline-size: 70ch;
+  padding-inline-start: 0.72rem;
+  border-inline-start: 2px solid var(--edunexus-accent);
+  font-family: var(--edunexus-font-body);
+  font-size: clamp(0.75rem, 0.7rem + 0.18vw, 0.85rem);
+  line-height: 1.46;
   text-wrap: pretty;
   color: var(--edunexus-header-ink-muted);
 }
@@ -522,8 +480,14 @@
 .edunexus-header-description {
   display: flex;
   flex-direction: column;
-  gap: clamp(0.52rem, 1.3dvh, 1rem);
+  gap: clamp(0.5rem, 1.2dvh, 0.95rem);
   inline-size: 100%;
+}
+
+.edunexus-header-cta-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
 }
 
 .edunexus-header-actions {
@@ -532,6 +496,34 @@
   flex-wrap: balance;
   align-items: center;
   gap: 0.5rem;
+}
+
+.edunexus-cta-trust-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.edunexus-cta-trust-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  font-family: var(--edunexus-font-ui);
+  font-size: 0.71rem;
+  font-weight: 600;
+  color: var(--edunexus-header-ink-muted);
+}
+
+.edunexus-cta-trust-icon {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.86rem;
+  color: var(--edunexus-accent);
+  flex-shrink: 0;
 }
 
 .edunexus-header-cta {
@@ -656,6 +648,23 @@
   flex-direction: column;
   gap: clamp(0.45rem, 1.1dvh, 0.8rem);
   inline-size: 100%;
+}
+
+.edunexus-studio-mantra {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding-inline: 0.15rem;
+}
+
+.edunexus-studio-mantra-text {
+  margin: 0;
+  font-family: var(--edunexus-font-heading);
+  font-size: clamp(0.76rem, 0.72rem + 0.16vw, 0.86rem);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+  color: var(--edunexus-header-ink);
 }
 
 .edunexus-studio-window {
@@ -1235,9 +1244,6 @@
   }
 
   .edunexus-hero-stage-card,
-  .edunexus-brand-eyebrow,
-  .edunexus-brand-tagline-inline,
-  .edunexus-highlights-meta,
   .edunexus-typewriter-box,
   .edunexus-hero-banner-frame,
   .edunexus-studio-window,

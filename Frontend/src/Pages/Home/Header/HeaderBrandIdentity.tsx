@@ -22,6 +22,7 @@ import type { HomeHeaderBrandContent, HomeHeaderVisualContent } from './headerCo
 export interface HeaderBrandIdentityProps {
   brand?: HomeHeaderBrandContent
   visual?: HomeHeaderVisualContent
+  supportingDescription?: string
 }
 
 const HERO_BANNER_WIDTHS = [320, 480, 640, 960] as const
@@ -48,6 +49,7 @@ interface TypewriterState {
 export const HeaderBrandIdentity = memo(function HeaderBrandIdentity({
   brand = DEFAULT_HOME_HEADER_CONTENT.brand,
   visual = DEFAULT_HOME_HEADER_CONTENT.visual,
+  supportingDescription = DEFAULT_HOME_HEADER_CONTENT.about.paragraphs[0],
 }: HeaderBrandIdentityProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const phrases =
@@ -251,6 +253,11 @@ export const HeaderBrandIdentity = memo(function HeaderBrandIdentity({
         </figure>
 
         <div className="edunexus-hero-lockup-copy">
+          <p className="edunexus-brand-kicker">
+            <span className="edunexus-brand-eyebrow-dot" aria-hidden="true" />
+            <span>{brand.platformBadge}</span>
+          </p>
+
           <h1 className="edunexus-brand-title">
             {isDefaultBrandSplit ? (
               <>
@@ -267,6 +274,10 @@ export const HeaderBrandIdentity = memo(function HeaderBrandIdentity({
           <p className="edunexus-brand-short-desc">{brand.shortDescription}</p>
         </div>
       </div>
+
+      {supportingDescription && supportingDescription !== brand.shortDescription ? (
+        <p className="edunexus-brand-extended-desc">{supportingDescription}</p>
+      ) : null}
 
       {/* Slim Single-Line Live Terminal Typewriter */}
       <div className={cn('edunexus-typewriter-box', isRunning ? null : 'is-paused')}>
