@@ -1,10 +1,9 @@
 /* ============================================================================
-   Expanded Home Header — 4-Part Modern CSS Grid + Power Ribbon
+   Expanded Home Header — Full-Width 4-Part Modern CSS Grid
    - Part 1 (`top-left`): Brand Identity, taglines, 6-phrase typewriter & metadata
    - Part 2 (`top-right`): Frosted Hero Banner + logo, knowledge network & tech badges
    - Part 3 (`bottom-left`): About EduNexus, 6 value pillars & 4 CTA buttons
-   - Part 4 (`bottom-right`): 8 Platform Features & Highlights cards (2x4 / 4x2 grid)
-   - Base (`power-strip`): Mission, Vision, Core Values, Audience & Tech Focus
+   - Part 4 (`bottom-right`): 8 Platform Features & Highlights cards (2x4 grid)
    - Preserves low GPU memory footprint (single backdrop-filter on Hero Banner frame)
    ============================================================================ */
 
@@ -12,18 +11,15 @@
   display: grid;
   flex: 1 0 auto;
   inline-size: 100%;
-  max-inline-size: 92rem;
-  margin-inline: auto;
   min-block-size: 100%;
-  padding: clamp(0.95rem, 1.8vw, 1.65rem) clamp(0.95rem, 2.3vw, 2.15rem);
-  gap: clamp(0.9rem, 1.5vw, 1.35rem);
+  padding: clamp(0.85rem, 1.4vw, 1.35rem) clamp(0.75rem, 1.15vw, 1.25rem);
+  gap: clamp(0.85rem, 1.25vw, 1.25rem);
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
     "top-left"
     "top-right"
     "bottom-left"
-    "bottom-right"
-    "power-strip";
+    "bottom-right";
 }
 
 .edunexus-header-part {
@@ -50,20 +46,14 @@
   grid-area: bottom-right;
 }
 
-.edunexus-header-power-row {
-  grid-area: power-strip;
-  min-inline-size: 0;
-}
-
 @media (min-width: 58rem) {
   .edunexus-home-header-grid {
     grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-    grid-template-rows: auto auto auto;
+    grid-template-rows: auto auto;
     align-items: stretch;
     grid-template-areas:
       "top-left top-right"
-      "bottom-left bottom-right"
-      "power-strip power-strip";
+      "bottom-left bottom-right";
   }
 }
 
@@ -363,6 +353,12 @@
   }
 }
 
+@container (min-width: 46rem) {
+  .edunexus-brand-meta {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 .edunexus-brand-meta-item {
   display: flex;
   flex-direction: column;
@@ -415,7 +411,7 @@
   display: grid;
   place-items: center;
   inline-size: 100%;
-  max-inline-size: 27.5rem;
+  max-inline-size: min(100%, 38rem);
   padding: 2.35rem 0.75rem;
   isolation: isolate;
 }
@@ -423,6 +419,12 @@
 @container (min-width: 24rem) {
   .edunexus-hero-stage-wrap {
     padding: 2.6rem 2.75rem;
+  }
+}
+
+@container (min-width: 34rem) {
+  .edunexus-hero-stage-wrap {
+    padding: 2.75rem 3.75rem;
   }
 }
 
@@ -582,7 +584,7 @@
   position: relative;
   z-index: 1;
   margin: 0;
-  inline-size: clamp(11.5rem, min(58cqi, 32dvh), 17rem);
+  inline-size: clamp(11.5rem, min(56cqi, 34dvh), 18.5rem);
   max-inline-size: 100%;
   aspect-ratio: 1 / 1;
   display: grid;
@@ -810,6 +812,12 @@
 @container (min-width: 28rem) {
   .edunexus-value-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 52rem) {
+  .edunexus-value-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -1083,51 +1091,6 @@
 }
 
 /* ============================================================================
-   Section 5: Mission, Vision, Core Values, Audience & Technology Focus Strip
-   ============================================================================ */
-
-.edunexus-power-strip-wrap {
-  padding: 0.75rem clamp(0.9rem, 1.6vw, 1.3rem);
-  border-radius: 1.2rem;
-  border: 1px solid var(--edunexus-header-surface-border);
-  background: var(--edunexus-header-surface);
-  box-shadow: var(--edunexus-header-card-shadow);
-}
-
-.edunexus-power-strip {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
-  gap: 0.65rem 0.9rem;
-  margin: 0;
-}
-
-.edunexus-power-item {
-  display: flex;
-  flex-direction: column;
-  gap: 0.14rem;
-  padding-inline-start: 0.65rem;
-  border-inline-start: 2px solid var(--edunexus-header-surface-border);
-}
-
-.edunexus-power-label {
-  font-family: var(--edunexus-font-ui);
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--edunexus-accent);
-}
-
-.edunexus-power-value {
-  margin: 0;
-  font-family: var(--edunexus-font-body);
-  font-size: 0.77rem;
-  font-weight: 600;
-  line-height: 1.36;
-  color: var(--edunexus-header-ink);
-}
-
-/* ============================================================================
    High Contrast / Forced Colors Mode
    ============================================================================ */
 
@@ -1155,8 +1118,7 @@
   .edunexus-value-item,
   .edunexus-header-highlights,
   .edunexus-section-kicker,
-  .edunexus-highlight-card,
-  .edunexus-power-strip-wrap {
+  .edunexus-highlight-card {
     background: Canvas;
     color: CanvasText;
     backdrop-filter: none;

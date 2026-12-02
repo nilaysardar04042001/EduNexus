@@ -12,7 +12,6 @@ import { HeaderDescription } from './HeaderDescription'
 import { HeaderHeroBanner } from './HeaderHeroBanner'
 import { HeaderHexParticles } from './HeaderHexParticles'
 import { HeaderHighlights } from './HeaderHighlights'
-import { HeaderPowerStrip } from './HeaderPowerStrip'
 import { useHomeHeaderContent } from './useHomeHeaderContent'
 import './Header.css'
 
@@ -23,13 +22,12 @@ export interface HeaderProps {
 const HEADER_BG_WIDTHS = [640, 960, 1440, 1920] as const
 
 /**
- * Database-backed 4-part Home Page Header + Power Ribbon:
+ * Database-backed 4-part Home Page Header:
  * - Renders immediately with zero-CLS fallback snapshot and hydrates live from GET /api/header.
  * - Part 1 (`top-left`): Brand Identity, taglines, 6-phrase typewriter & metadata
  * - Part 2 (`top-right`): Hero Banner surrounded by logo, knowledge network & tech symbols
  * - Part 3 (`bottom-left`): About EduNexus, 6 numbered value pillars & 4 CTA buttons
  * - Part 4 (`bottom-right`): 8 Platform Features & Highlights cards (2x4 grid)
- * - Base ribbon: Mission, Vision, Core Values, Audience & Technology Focus
  */
 export const Header = memo(function HomeHeader({ onNavigate }: HeaderProps) {
   const { content, source } = useHomeHeaderContent()
@@ -90,9 +88,6 @@ export const Header = memo(function HomeHeader({ onNavigate }: HeaderProps) {
             data-header-part="bottom-right"
           >
             <HeaderHighlights highlights={content.highlights} />
-          </div>
-          <div className="edunexus-header-power-row" data-header-part="power-strip">
-            <HeaderPowerStrip items={content.powerStrip} />
           </div>
         </div>
       </div>

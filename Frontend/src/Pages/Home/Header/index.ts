@@ -9,8 +9,6 @@ export type { HeaderHeroBannerProps } from './HeaderHeroBanner'
 export { HeaderHexParticles } from './HeaderHexParticles'
 export { HeaderHighlights } from './HeaderHighlights'
 export type { HeaderHighlightsProps } from './HeaderHighlights'
-export { HeaderPowerStrip } from './HeaderPowerStrip'
-export type { HeaderPowerStripProps } from './HeaderPowerStrip'
 export { DEFAULT_HOME_HEADER_CONTENT, loadHomeHeaderContent } from './headerContent'
 export type {
   HeaderActionVariant,

@@ -96,7 +96,6 @@ export interface HomeHeaderContent {
   readonly visual: HomeHeaderVisualContent
   readonly about: HomeHeaderAboutContent
   readonly highlights: HomeHeaderHighlightsContent
-  readonly powerStrip: readonly HomeHeaderLabelValue[]
 }
 
 /**
@@ -294,13 +293,6 @@ export const DEFAULT_HOME_HEADER_CONTENT: HomeHeaderContent = {
       },
     ],
   },
-  powerStrip: [
-    { label: 'Mission', value: 'Empowering learners through knowledge and technology' },
-    { label: 'Vision', value: 'Making learning practical, accessible and innovative' },
-    { label: 'Core Values', value: 'Knowledge • Creativity • Innovation • Excellence' },
-    { label: 'Audience', value: 'Students • Educators • Developers' },
-    { label: 'Technology Focus', value: 'Computer Science • Programming • Digital Skills' },
-  ],
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -321,7 +313,7 @@ function isHighlightAccent(value: unknown): value is HeaderHighlightAccent {
 
 function isValidHomeHeaderContent(value: unknown): value is HomeHeaderContent {
   if (!isRecord(value)) return false
-  const { brand, visual, about, highlights, powerStrip } = value
+  const { brand, visual, about, highlights } = value
   if (!isRecord(brand) || !isRecord(visual) || !isRecord(about) || !isRecord(highlights)) {
     return false
   }
@@ -331,8 +323,7 @@ function isValidHomeHeaderContent(value: unknown): value is HomeHeaderContent {
     brand.typewriterPhrases.length === 0 ||
     !Array.isArray(about.paragraphs) ||
     !Array.isArray(about.actions) ||
-    !Array.isArray(highlights.cards) ||
-    !Array.isArray(powerStrip)
+    !Array.isArray(highlights.cards)
   ) {
     return false
   }
