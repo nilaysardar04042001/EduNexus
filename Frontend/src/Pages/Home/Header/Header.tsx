@@ -22,12 +22,11 @@ export interface HeaderProps {
 const HEADER_BG_WIDTHS = [640, 960, 1440, 1920] as const
 
 /**
- * Database-backed 4-part Home Page Header:
+ * Production-ready, compact database-backed Home Page Header:
  * - Renders immediately with zero-CLS fallback snapshot and hydrates live from GET /api/header.
- * - Part 1 (`top-left`): Brand Identity, signature tagline, 5-phrase typewriter & quick facts
- * - Part 2 (`top-right`): Studio Showcase with Hero Banner, orbital constellation & 4 ecosystem layers
- * - Part 3 (`bottom-left`): About EduNexus, 3 non-repeating value pillars & 3 CTA buttons
- * - Part 4 (`bottom-right`): 8 Features & Highlights cards (2x4 grid)
+ * - Tier 1 (`hero-stage`): Unified 2-column hero pairing Brand Identity, live Typewriter,
+ *   3 above-the-fold Primary CTAs & 3 inline value checkpoints with the floating Hero Emblem.
+ * - Tier 2 (`capabilities-dock`): Full-width compact 4×2 interactive quick-launch module cards.
  */
 export const Header = memo(function HomeHeader({ onNavigate }: HeaderProps) {
   const { content, source } = useHomeHeaderContent()
@@ -70,24 +69,23 @@ export const Header = memo(function HomeHeader({ onNavigate }: HeaderProps) {
       </div>
 
       <div className="edunexus-home-header-content">
-        <div className="edunexus-home-header-grid">
-          <div className="edunexus-header-part edunexus-header-part-tl" data-header-part="top-left">
-            <HeaderBrandIdentity brand={content.brand} />
+        <div className="edunexus-home-header-shell">
+          <div className="edunexus-hero-stage-card" data-header-part="hero-stage">
+            <div className="edunexus-hero-lead-col" data-header-part="top-left">
+              <HeaderBrandIdentity brand={content.brand} />
+              <HeaderDescription about={content.about} onNavigate={onNavigate} />
+            </div>
+            <div className="edunexus-hero-visual-col" data-header-part="top-right">
+              <HeaderHeroBanner visual={content.visual} />
+            </div>
           </div>
-          <div className="edunexus-header-part edunexus-header-part-tr" data-header-part="top-right">
-            <HeaderHeroBanner visual={content.visual} />
-          </div>
-          <div
-            className="edunexus-header-part edunexus-header-part-bl"
-            data-header-part="bottom-left"
-          >
-            <HeaderDescription about={content.about} onNavigate={onNavigate} />
-          </div>
-          <div
-            className="edunexus-header-part edunexus-header-part-br"
-            data-header-part="bottom-right"
-          >
-            <HeaderHighlights highlights={content.highlights} />
+
+          <div className="edunexus-hero-dock" data-header-part="capabilities-dock">
+            <HeaderHighlights
+              highlights={content.highlights}
+              metadata={content.brand.metadata}
+              onNavigate={onNavigate}
+            />
           </div>
         </div>
       </div>

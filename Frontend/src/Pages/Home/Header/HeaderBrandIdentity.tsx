@@ -187,6 +187,9 @@ export const HeaderBrandIdentity = memo(function HeaderBrandIdentity({
           <span className="edunexus-brand-eyebrow-dot" aria-hidden="true" />
           <span>{brand.platformBadge}</span>
         </span>
+        {signatureTagline ? (
+          <span className="edunexus-brand-tagline-inline">{signatureTagline}</span>
+        ) : null}
       </div>
 
       <h1 className="edunexus-brand-title">
@@ -204,11 +207,16 @@ export const HeaderBrandIdentity = memo(function HeaderBrandIdentity({
 
       <p className="edunexus-brand-short-desc">{brand.shortDescription}</p>
 
-      {signatureTagline ? <p className="edunexus-brand-tagline">{signatureTagline}</p> : null}
-
       <div className={cn('edunexus-typewriter-box', isRunning ? null : 'is-paused')}>
-        <div className="edunexus-typewriter-header">
-          <span className="edunexus-typewriter-kicker">{brand.typewriterKicker}</span>
+        <div className="edunexus-typewriter-bar">
+          <span className="edunexus-sr-only">{srSummary}</span>
+          <span className="edunexus-typewriter-prompt" aria-hidden="true">
+            &gt;_
+          </span>
+          <span className="edunexus-typewriter-track" aria-hidden="true">
+            <span className="edunexus-typewriter-text">{visibleText}</span>
+            <span className="edunexus-typewriter-caret" />
+          </span>
           <button
             type="button"
             onClick={handleTogglePause}
@@ -223,27 +231,7 @@ export const HeaderBrandIdentity = memo(function HeaderBrandIdentity({
             )}
           </button>
         </div>
-
-        <div className="edunexus-typewriter-bar">
-          <span className="edunexus-sr-only">{srSummary}</span>
-          <span className="edunexus-typewriter-prompt" aria-hidden="true">
-            &gt;_
-          </span>
-          <span className="edunexus-typewriter-track" aria-hidden="true">
-            <span className="edunexus-typewriter-text">{visibleText}</span>
-            <span className="edunexus-typewriter-caret" />
-          </span>
-        </div>
       </div>
-
-      <dl className="edunexus-brand-meta">
-        {brand.metadata.map((item) => (
-          <div key={item.label} className="edunexus-brand-meta-item">
-            <dt className="edunexus-brand-meta-label">{item.label}</dt>
-            <dd className="edunexus-brand-meta-value">{item.value}</dd>
-          </div>
-        ))}
-      </dl>
     </div>
   )
 })

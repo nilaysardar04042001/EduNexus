@@ -76,115 +76,74 @@ export const HeaderHeroBanner = memo(function HeaderHeroBanner({
 
   return (
     <div className="edunexus-hero-visual-panel">
-      {/* Compact Studio Panel Top Bar */}
-      <div className="edunexus-hero-panel-bar" aria-hidden="true">
-        <span className="edunexus-hero-panel-brand">
-          <img
-            src={EDUNEXUS_LOGO_64_URL}
-            srcSet={`${EDUNEXUS_LOGO_64_URL} 64w, ${EDUNEXUS_LOGO_128_URL} 128w`}
-            sizes="20px"
-            alt=""
-            width={20}
-            height={20}
-            decoding="async"
-            crossOrigin="anonymous"
-            className="edunexus-hero-panel-logo"
-          />
-          <span>Platform Architecture</span>
+      <div className="edunexus-hero-stage-wrap">
+        {/* Precision Knowledge Network & Orbit Constellation SVG */}
+        <svg
+          className="edunexus-hero-network-svg"
+          viewBox="0 0 320 320"
+          fill="none"
+          aria-hidden="true"
+        >
+          <g stroke="currentColor" strokeWidth="1.1" strokeOpacity="0.34">
+            <circle cx="160" cy="160" r="126" strokeDasharray="5 7" strokeOpacity="0.3" />
+            <circle cx="160" cy="160" r="149" strokeDasharray="2 8" strokeOpacity="0.2" />
+            <line x1="34" y1="42" x2="160" y2="160" strokeDasharray="3 5" />
+            <line x1="286" y1="42" x2="160" y2="160" strokeDasharray="3 5" />
+            <line x1="34" y1="278" x2="160" y2="160" strokeDasharray="3 5" />
+            <line x1="286" y1="278" x2="160" y2="160" strokeDasharray="3 5" />
+          </g>
+          <circle cx="34" cy="42" r="4" fill="#38bdf8" />
+          <circle cx="286" cy="42" r="4" fill="#34d399" />
+          <circle cx="34" cy="278" r="4" fill="#fb7185" />
+          <circle cx="286" cy="278" r="4" fill="#fb923c" />
+        </svg>
+
+        {/* Compact Perimeter Floating Tech Orbs */}
+        <span className="edunexus-hero-tech-orb edunexus-hero-tech-orb-tl" aria-hidden="true">
+          <TerminalRounded fontSize="inherit" />
         </span>
-        <span className="edunexus-hero-panel-pill">
-          <span className="edunexus-brand-eyebrow-dot" />
-          <span>All-in-One Workspace</span>
+        <span className="edunexus-hero-tech-orb edunexus-hero-tech-orb-tr" aria-hidden="true">
+          <MemoryRounded fontSize="inherit" />
         </span>
+        <span className="edunexus-hero-tech-orb edunexus-hero-tech-orb-bl" aria-hidden="true">
+          <SchoolRounded fontSize="inherit" />
+        </span>
+        <span className="edunexus-hero-tech-orb edunexus-hero-tech-orb-br" aria-hidden="true">
+          <CodeRounded fontSize="inherit" />
+        </span>
+
+        {/* Central Frosted Glass Hero Emblem (single hero backdrop-filter surface) */}
+        <figure className="edunexus-hero-banner-stage">
+          <div className="edunexus-hero-banner-aura" aria-hidden="true" />
+          <div className="edunexus-hero-banner-frame">
+            <img
+              src={heroSrc}
+              srcSet={heroSrcSet}
+              sizes={EDUNEXUS_HERO_BANNER_SIZES}
+              alt={visual.heroMedia.alt}
+              width={640}
+              height={640}
+              decoding="async"
+              crossOrigin="anonymous"
+              className="edunexus-hero-banner-img"
+            />
+          </div>
+        </figure>
       </div>
 
-      {/* Main 2-Zone Editorial + Orbital Showcase */}
-      <div className="edunexus-hero-showcase-body">
-        <div className="edunexus-hero-stage-wrap">
-          {/* Precision Knowledge Network & Orbit Constellation SVG */}
-          <svg
-            className="edunexus-hero-network-svg"
-            viewBox="0 0 320 320"
-            fill="none"
-            aria-hidden="true"
-          >
-            <g stroke="currentColor" strokeWidth="1.1" strokeOpacity="0.32">
-              <circle cx="160" cy="160" r="126" strokeDasharray="5 7" strokeOpacity="0.28" />
-              <circle cx="160" cy="160" r="149" strokeDasharray="2 8" strokeOpacity="0.18" />
-              <line x1="34" y1="42" x2="160" y2="160" strokeDasharray="3 5" />
-              <line x1="286" y1="42" x2="160" y2="160" strokeDasharray="3 5" />
-              <line x1="34" y1="278" x2="160" y2="160" strokeDasharray="3 5" />
-              <line x1="286" y1="278" x2="160" y2="160" strokeDasharray="3 5" />
-              {/* Architectural corner framing ticks */}
-              <path d="M18 36V18H36" strokeOpacity="0.45" />
-              <path d="M284 18H302V36" strokeOpacity="0.45" />
-              <path d="M18 284V302H36" strokeOpacity="0.45" />
-              <path d="M284 302H302V284" strokeOpacity="0.45" />
-            </g>
-            <circle cx="34" cy="42" r="4" fill="#38bdf8" />
-            <circle cx="286" cy="42" r="4" fill="#34d399" />
-            <circle cx="34" cy="278" r="4" fill="#fb7185" />
-            <circle cx="286" cy="278" r="4" fill="#fb923c" />
-            <circle cx="160" cy="34" r="3" fill="#a78bfa" />
-            <circle cx="160" cy="286" r="3" fill="#22d3ee" />
-          </svg>
+      {/* Compact 2×2 Ecosystem Architecture Micro-Pills */}
+      <ul className="edunexus-hero-node-list" aria-hidden="true">
+        {visual.badges.slice(0, 4).map((badge) => (
+          <li key={badge.id} className="edunexus-hero-node-pill" data-accent={badge.accentKey}>
+            <span className="edunexus-hero-node-icon">
+              {HERO_BADGE_ICONS[badge.iconKey] ?? HERO_BADGE_ICONS.logo}
+            </span>
+            <span className="edunexus-hero-node-title">{badge.label}</span>
+          </li>
+        ))}
+      </ul>
 
-          {/* Compact Perimeter Floating Tech Orbs */}
-          <span className="edunexus-hero-tech-orb edunexus-hero-tech-orb-tl" aria-hidden="true">
-            <TerminalRounded fontSize="inherit" />
-          </span>
-          <span className="edunexus-hero-tech-orb edunexus-hero-tech-orb-tr" aria-hidden="true">
-            <MemoryRounded fontSize="inherit" />
-          </span>
-          <span className="edunexus-hero-tech-orb edunexus-hero-tech-orb-bl" aria-hidden="true">
-            <SchoolRounded fontSize="inherit" />
-          </span>
-          <span className="edunexus-hero-tech-orb edunexus-hero-tech-orb-br" aria-hidden="true">
-            <CodeRounded fontSize="inherit" />
-          </span>
-
-          {/* Central Frosted Glass Hero Emblem */}
-          <figure className="edunexus-hero-banner-stage">
-            <div className="edunexus-hero-banner-aura" aria-hidden="true" />
-            <div className="edunexus-hero-banner-frame">
-              <img
-                src={heroSrc}
-                srcSet={heroSrcSet}
-                sizes={EDUNEXUS_HERO_BANNER_SIZES}
-                alt={visual.heroMedia.alt}
-                width={640}
-                height={640}
-                decoding="async"
-                crossOrigin="anonymous"
-                className="edunexus-hero-banner-img"
-              />
-            </div>
-          </figure>
-        </div>
-
-        {/* Structured Ecosystem Architecture Rail */}
-        <div className="edunexus-hero-rail" aria-hidden="true">
-          <ul className="edunexus-hero-node-list">
-            {visual.badges.slice(0, 4).map((badge) => (
-              <li
-                key={badge.id}
-                className="edunexus-hero-node-card"
-                data-accent={badge.accentKey}
-              >
-                <span className="edunexus-hero-node-icon">
-                  {HERO_BADGE_ICONS[badge.iconKey] ?? HERO_BADGE_ICONS.logo}
-                </span>
-                <span className="edunexus-hero-node-copy">
-                  <span className="edunexus-hero-node-title">{badge.label}</span>
-                  <span className="edunexus-hero-node-sub">{badge.subtitle}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-      {/* Flanked Platform Slogan Footer Ribbon */}
+      {/* Subtle Flanked Slogan */}
       <div className="edunexus-hero-slogan-bar">
         <span className="edunexus-hero-slogan-line" aria-hidden="true" />
         <p className="edunexus-hero-slogan">{visual.slogan}</p>

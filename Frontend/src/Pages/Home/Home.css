@@ -33,14 +33,19 @@
   display: flex;
   flex-direction: column;
   inline-size: 100%;
-  min-block-size: var(--edunexus-home-section-height);
   scroll-margin-block-start: var(--edunexus-navbar-height, 4rem);
+}
+
+.edunexus-home-main,
+.edunexus-home-footer {
+  min-block-size: var(--edunexus-home-section-height);
 }
 
 .edunexus-home-header {
   position: relative;
   isolation: isolate;
   overflow: clip;
+  min-block-size: auto;
 }
 
 .edunexus-home-header-media {

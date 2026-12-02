@@ -43,7 +43,7 @@ erDiagram
 | Model | Key Fields & Indexes | Seeded Records |
 | :--- | :--- | :--- |
 | `HomeHeaderConfig` | `slug` (unique), Brand Identity fields, Cloudinary Hero/BG media metadata, section headings, `slogan`, `isPublished` · Index: `(isPublished, slug)` | `1` default config (`default`) |
-| `HomeHeaderItem` | `headerId` (FK cascade), `groupKey` (`tagline`\|`typewriter`\|`brand_meta`\|`about_paragraph`\|`hero_badge`), `itemKey`, `label`, `title`, `description`, `iconKey`, `accentKey`, `sortOrder` · Index: `(headerId, groupKey, sortOrder)` | `15` ordered items |
+| `HomeHeaderItem` | `headerId` (FK cascade), `groupKey` (`tagline`\|`typewriter`\|`brand_meta`\|`about_paragraph`\|`hero_badge`), `itemKey`, `label`, `title`, `description`, `iconKey`, `accentKey`, `sortOrder` · Index: `(headerId, groupKey, sortOrder)` | `14` ordered items |
 | `HomeHeaderValuePillar` | `headerId` (FK cascade), `number` (`01`–`03`), `title`, `description`, `sortOrder` · Index: `(headerId, sortOrder)` | `3` value pillars |
 | `HomeHeaderAction` | `headerId` (FK cascade), `itemKey`, `sectionId`, `href`, `label`, `variant`, `iconKey`, `sortOrder` · Index: `(headerId, sortOrder)` | `3` CTA buttons |
 | `HomeHeaderHighlight` | `headerId` (FK cascade), `itemKey`, `title`, `description`, `iconKey`, `accentKey`, `sortOrder` · Index: `(headerId, sortOrder)` | `8` feature highlight cards |

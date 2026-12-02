@@ -1037,7 +1037,7 @@ const SEED_HOME_HEADER = {
   brandName: 'EduNexus',
   primaryHeading: 'Your Gateway to Learning, Technology & Innovation.',
   shortDescription:
-    'Understand concepts deeply, practice interactively, and build real-world technical skills in one connected workspace.',
+    'Bridge classroom theory and hands-on engineering—uniting Computer Science, programming, interactive practice, and real-world projects in one connected workspace.',
   typewriterKicker: "What You'll Master",
   heroMediaPublicId: 'EduNexus_-_HeroBanner_zetlae',
   heroMediaVersion: 'v1795341871',
@@ -1051,7 +1051,7 @@ const SEED_HOME_HEADER = {
   aboutHeading: 'About EduNexus',
   valueHeading: 'Why EduNexus?',
   highlightsKicker: 'Core Capabilities',
-  highlightsHeading: 'Features & Highlights',
+  highlightsHeading: 'Explore the Platform',
   items: [
     // Signature Brand Tagline
     { groupKey: 'tagline', title: 'Learn Smarter. Practice Better. Create More.', sortOrder: 1 },
@@ -1080,7 +1080,7 @@ const SEED_HOME_HEADER = {
       title: 'Self-Paced • Interactive',
       sortOrder: 3,
     },
-    // 4 Ecosystem Architecture Rail Nodes
+    // 4 Ecosystem Architecture Micro-Pills
     {
       groupKey: 'hero_badge',
       itemKey: 'core',
@@ -1117,35 +1117,29 @@ const SEED_HOME_HEADER = {
       accentKey: 'orange',
       sortOrder: 4,
     },
-    // 2 Concise About EduNexus Paragraphs
+    // Unified Platform Summary
     {
       groupKey: 'about_paragraph',
       description:
-        'EduNexus bridges classroom theory and hands-on engineering—uniting Computer Science, Programming, Web Development, and interactive assessments in one connected environment.',
+        'Bridge classroom theory and hands-on engineering—uniting Computer Science, programming, interactive practice, and real-world projects in one connected workspace.',
       sortOrder: 1,
-    },
-    {
-      groupKey: 'about_paragraph',
-      description:
-        'Whether you are building fundamentals, preparing for competitive exams, or shipping practical software, every resource flows directly into active practice and measurable growth.',
-      sortOrder: 2,
     },
   ] satisfies SeedHomeHeaderItem[],
   valuePillars: [
     {
       number: '01',
       title: 'Theory to Practice',
-      description: 'Turn every concept directly into runnable code and real output.',
+      description: 'Concepts straight into runnable code.',
     },
     {
       number: '02',
       title: 'All-in-One Workflow',
-      description: 'Study, test, build, and review without switching scattered tools.',
+      description: 'Study, test, and ship in one hub.',
     },
     {
       number: '03',
       title: 'Built for Mastery',
-      description: 'Spot weak areas early and improve through deliberate practice.',
+      description: 'Track gaps and grow deliberately.',
     },
   ],
   actions: [
@@ -1178,56 +1172,56 @@ const SEED_HOME_HEADER = {
     {
       itemKey: 'learning-hub',
       title: 'Learning Hub',
-      description: 'Structured courses, tutorials, and subject-wise roadmaps.',
+      description: 'Structured courses, tutorials & roadmaps.',
       iconKey: 'learning-hub',
       accentKey: 'sky',
     },
     {
       itemKey: 'practice-zone',
       title: 'Practice Zone',
-      description: 'Topic-wise MCQs, timed quizzes, and interactive drills.',
+      description: 'Topic-wise MCQs, quizzes & live drills.',
       iconKey: 'practice-zone',
       accentKey: 'green',
     },
     {
       itemKey: 'coding-playground',
       title: 'Coding Playground',
-      description: 'Write, execute, and debug code right in the browser.',
+      description: 'Write, execute & debug code in-browser.',
       iconKey: 'coding-playground',
       accentKey: 'red',
     },
     {
       itemKey: 'project-workspace',
       title: 'Project Workspace',
-      description: 'Plan, organize, and ship practical software builds.',
+      description: 'Plan, organize & ship practical builds.',
       iconKey: 'project-workspace',
       accentKey: 'orange',
     },
     {
       itemKey: 'digital-library',
       title: 'Digital Library',
-      description: 'Curated study notes, cheat sheets, and references.',
+      description: 'Curated notes, cheat sheets & guides.',
       iconKey: 'digital-library',
       accentKey: 'sky',
     },
     {
       itemKey: 'performance-analytics',
       title: 'Performance Analytics',
-      description: 'Visual progress tracking, accuracy trends, and insights.',
+      description: 'Progress tracking, accuracy & insights.',
       iconKey: 'performance-analytics',
       accentKey: 'green',
     },
     {
       itemKey: 'exam-preparation',
       title: 'Exam Preparation',
-      description: 'Previous-year papers, revision guides, and mock tests.',
+      description: 'Previous papers, revision & mock tests.',
       iconKey: 'exam-preparation',
       accentKey: 'red',
     },
     {
       itemKey: 'developer-corner',
       title: 'Developer Corner',
-      description: 'Architecture guides, coding patterns, and engineering tips.',
+      description: 'Architecture patterns & coding tips.',
       iconKey: 'developer-corner',
       accentKey: 'orange',
     },

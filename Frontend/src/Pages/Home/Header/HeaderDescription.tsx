@@ -29,20 +29,21 @@ const ACTION_VARIANT_CLASSES: Readonly<Record<HeaderActionVariant, string>> = {
 }
 
 const HEADER_CTA_SX: SxProps<Theme> = {
-  px: 1.2,
-  py: 0.5,
-  minHeight: 36,
-  fontSize: '0.78rem',
-  fontWeight: 600,
+  px: 1.5,
+  py: 0.6,
+  minHeight: 38,
+  fontSize: '0.82rem',
+  fontWeight: 650,
   whiteSpace: 'nowrap',
   '& .MuiButton-startIcon': {
-    mr: 0.6,
+    mr: 0.65,
   },
 }
 
 /**
- * Part 3 (Bottom-Left): Database-backed About EduNexus introduction,
- * 3 non-repeating value pillars, and 3 Call-to-Action buttons synced with navigation.
+ * Above-the-fold Hero Actions & Inline Value Checkpoints:
+ * - Renders the 3 primary navigation CTAs directly beneath the hero typewriter (no About button)
+ * - Displays 3 borderless, hairline-accented value checkpoints for instant scannability
  */
 export const HeaderDescription = memo(function HeaderDescription({
   about = DEFAULT_HOME_HEADER_CONTENT.about,
@@ -68,43 +69,6 @@ export const HeaderDescription = memo(function HeaderDescription({
 
   return (
     <div className="edunexus-header-description">
-      <div className="edunexus-header-description-head">
-        <span className="edunexus-section-kicker">{about.kicker}</span>
-        <h2 className="edunexus-section-heading">{about.heading}</h2>
-      </div>
-
-      <div className="edunexus-header-description-copy">
-        {about.paragraphs.map((paragraph, index) => (
-          <p
-            key={paragraph.slice(0, 32)}
-            className={
-              index === 0
-                ? 'edunexus-header-description-lead'
-                : 'edunexus-header-description-body'
-            }
-          >
-            {paragraph}
-          </p>
-        ))}
-      </div>
-
-      <div className="edunexus-value-section">
-        <h3 className="edunexus-value-heading">{about.valueHeading}</h3>
-        <ol className="edunexus-value-list">
-          {about.valuePillars.map((item) => (
-            <li key={item.number} className="edunexus-value-item">
-              <span className="edunexus-value-num" aria-hidden="true">
-                {item.number}
-              </span>
-              <div className="edunexus-value-text">
-                <strong className="edunexus-value-title">{item.title}:</strong>{' '}
-                <span>{item.description}</span>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </div>
-
       <div className="edunexus-header-actions">
         {about.actions.map((action) => (
           <Button
@@ -122,6 +86,22 @@ export const HeaderDescription = memo(function HeaderDescription({
           </Button>
         ))}
       </div>
+
+      {about.valuePillars.length > 0 ? (
+        <ol className="edunexus-value-list" aria-label={about.valueHeading}>
+          {about.valuePillars.map((item) => (
+            <li key={item.number} className="edunexus-value-item">
+              <span className="edunexus-value-num" aria-hidden="true">
+                {item.number}
+              </span>
+              <div className="edunexus-value-text">
+                <strong className="edunexus-value-title">{item.title}</strong>
+                <span className="edunexus-value-desc">{item.description}</span>
+              </div>
+            </li>
+          ))}
+        </ol>
+      ) : null}
     </div>
   )
 })
