@@ -32,14 +32,14 @@ const ACTION_VARIANT_CLASSES: Readonly<Record<HeaderActionVariant, string>> = {
 }
 
 const HEADER_CTA_SX: SxProps<Theme> = {
-  px: 1.1,
-  py: 0.6,
-  minHeight: 38,
-  fontSize: '0.78rem',
+  px: 1.05,
+  py: 0.45,
+  minHeight: 34,
+  fontSize: '0.76rem',
   fontWeight: 600,
   whiteSpace: 'nowrap',
   '& .MuiButton-startIcon': {
-    mr: 0.6,
+    mr: 0.55,
   },
 }
 

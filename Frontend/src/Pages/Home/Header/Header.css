@@ -1,7 +1,8 @@
 /* ============================================================================
-   Expanded Home Header — Full-Width 4-Part Modern CSS Grid
+   Compact Full-Width Home Header — 4-Part Modern Bento Grid
    - Part 1 (`top-left`): Brand Identity, taglines, 6-phrase typewriter & metadata
-   - Part 2 (`top-right`): Frosted Hero Banner + logo, knowledge network & tech badges
+   - Part 2 (`top-right`): Enhanced Studio Showcase (Hero Banner + SVG orbit +
+     structured ecosystem telemetry rail + flanked slogan bar)
    - Part 3 (`bottom-left`): About EduNexus, 6 value pillars & 4 CTA buttons
    - Part 4 (`bottom-right`): 8 Platform Features & Highlights cards (2x4 grid)
    - Preserves low GPU memory footprint (single backdrop-filter on Hero Banner frame)
@@ -12,8 +13,8 @@
   flex: 1 0 auto;
   inline-size: 100%;
   min-block-size: 100%;
-  padding: clamp(0.85rem, 1.4vw, 1.35rem) clamp(0.75rem, 1.15vw, 1.25rem);
-  gap: clamp(0.85rem, 1.25vw, 1.25rem);
+  padding: clamp(0.65rem, 1vw, 0.95rem) clamp(0.7rem, 1.1vw, 1.2rem);
+  gap: clamp(0.65rem, 0.95vw, 0.9rem);
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
     "top-left"
@@ -48,7 +49,7 @@
 
 @media (min-width: 58rem) {
   .edunexus-home-header-grid {
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
     grid-template-rows: auto auto;
     align-items: stretch;
     grid-template-areas:
@@ -61,12 +62,12 @@
 .edunexus-section-kicker {
   display: inline-flex;
   align-self: flex-start;
-  padding: 0.2rem 0.65rem;
+  padding: 0.16rem 0.56rem;
   border-radius: 9999px;
   border: 1px solid var(--edunexus-header-surface-border);
   background: var(--edunexus-header-pill-bg);
   font-family: var(--edunexus-font-ui);
-  font-size: 0.7rem;
+  font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -76,14 +77,14 @@
 .edunexus-section-heading {
   margin: 0;
   font-family: var(--edunexus-font-heading);
-  font-size: clamp(1.05rem, 1.35vw, 1.25rem);
+  font-size: clamp(0.96rem, 1.2vw, 1.14rem);
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.22;
   color: var(--edunexus-header-ink);
 }
 
 /* ============================================================================
-   Part 1: Top-Left — Expanded Brand Identity & Dynamic Typewriter
+   Part 1: Top-Left — Compact Brand Identity & Dynamic Typewriter
    ============================================================================ */
 
 .edunexus-brand-identity {
@@ -91,9 +92,9 @@
   flex-direction: column;
   align-items: flex-start;
   flex: 1 1 auto;
-  gap: 0.6rem;
-  padding: clamp(0.95rem, 1.6vw, 1.35rem) clamp(1rem, 1.85vw, 1.5rem);
-  border-radius: 1.35rem;
+  gap: 0.42rem;
+  padding: clamp(0.75rem, 1.15vw, 1.05rem) clamp(0.85rem, 1.4vw, 1.2rem);
+  border-radius: 1.2rem;
   border: 1px solid var(--edunexus-header-surface-border);
   background: var(--edunexus-header-surface);
   box-shadow: var(--edunexus-header-card-shadow);
@@ -105,26 +106,26 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
 }
 
 .edunexus-brand-eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 0.42rem;
-  padding: 0.22rem 0.68rem;
+  gap: 0.38rem;
+  padding: 0.18rem 0.58rem;
   border-radius: 9999px;
   border: 1px solid var(--edunexus-header-surface-border);
   background: var(--edunexus-header-pill-bg);
   font-family: var(--edunexus-font-ui);
-  font-size: 0.73rem;
+  font-size: 0.7rem;
   font-weight: 600;
   color: var(--edunexus-accent);
 }
 
 .edunexus-brand-eyebrow-dot {
-  inline-size: 0.46rem;
-  block-size: 0.46rem;
+  inline-size: 0.42rem;
+  block-size: 0.42rem;
   border-radius: 9999px;
   background: var(--edunexus-accent);
   box-shadow: 0 0 8px var(--edunexus-accent);
@@ -135,12 +136,12 @@
 .edunexus-brand-status-pill {
   display: inline-flex;
   align-items: center;
-  padding: 0.2rem 0.6rem;
+  padding: 0.16rem 0.52rem;
   border-radius: 9999px;
   border: 1px solid var(--edunexus-header-surface-border);
   background: var(--edunexus-header-surface-strong);
   font-family: var(--edunexus-font-mono);
-  font-size: 0.69rem;
+  font-size: 0.66rem;
   font-weight: 600;
   color: var(--edunexus-header-ink-muted);
 }
@@ -153,7 +154,7 @@
 .edunexus-brand-welcome {
   margin: 0;
   font-family: var(--edunexus-font-editorial);
-  font-size: clamp(0.84rem, 1vw, 0.95rem);
+  font-size: clamp(0.8rem, 0.92vw, 0.88rem);
   font-weight: 600;
   color: var(--edunexus-header-ink-muted);
 }
@@ -161,7 +162,7 @@
 .edunexus-brand-title {
   margin: 0;
   font-family: var(--edunexus-font-brand);
-  font-size: clamp(2.15rem, 4vw, 3.25rem);
+  font-size: clamp(1.9rem, 3.35vw, 2.75rem);
   font-weight: 800;
   line-height: 1.02;
   letter-spacing: -0.03em;
@@ -181,48 +182,48 @@
 .edunexus-brand-primary-heading {
   margin: 0;
   font-family: var(--edunexus-font-display);
-  font-size: clamp(1rem, 1.4vw, 1.24rem);
+  font-size: clamp(0.94rem, 1.25vw, 1.12rem);
   font-weight: 700;
-  line-height: 1.28;
+  line-height: 1.24;
   color: var(--edunexus-header-ink);
 }
 
 .edunexus-brand-short-desc {
   margin: 0;
   font-family: var(--edunexus-font-body);
-  font-size: clamp(0.82rem, 0.96vw, 0.92rem);
-  line-height: 1.48;
+  font-size: clamp(0.78rem, 0.9vw, 0.86rem);
+  line-height: 1.42;
   color: var(--edunexus-header-ink-muted);
 }
 
 .edunexus-brand-taglines {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.34rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .edunexus-brand-tagline-item {
-  padding: 0.24rem 0.62rem;
-  border-radius: 0.65rem;
+  padding: 0.18rem 0.54rem;
+  border-radius: 0.58rem;
   border: 1px solid var(--edunexus-header-surface-border);
   background: var(--edunexus-header-pill-bg);
   font-family: var(--edunexus-font-heading);
-  font-size: 0.74rem;
+  font-size: 0.71rem;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.28;
   color: var(--edunexus-header-ink);
 }
 
 .edunexus-typewriter-box {
   display: flex;
   flex-direction: column;
-  gap: 0.32rem;
+  gap: 0.22rem;
   inline-size: 100%;
-  padding: 0.55rem 0.72rem;
-  border-radius: 0.95rem;
+  padding: 0.42rem 0.62rem;
+  border-radius: 0.85rem;
   border: 1px solid var(--edunexus-header-surface-border);
   background: var(--edunexus-header-pill-bg);
 }
@@ -231,12 +232,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 
 .edunexus-typewriter-kicker {
   font-family: var(--edunexus-font-ui);
-  font-size: 0.7rem;
+  font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -246,13 +247,13 @@
 .edunexus-typewriter-bar {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  min-block-size: 1.55rem;
+  gap: 0.45rem;
+  min-block-size: 1.38rem;
 }
 
 .edunexus-typewriter-prompt {
   font-family: var(--edunexus-font-mono);
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   font-weight: 700;
   color: var(--edunexus-secondary);
   user-select: none;
@@ -264,11 +265,11 @@
   align-items: center;
   flex: 1 1 auto;
   min-inline-size: 0;
-  min-block-size: 1.35em;
+  min-block-size: 1.3em;
   font-family: var(--edunexus-font-mono);
-  font-size: clamp(0.77rem, 0.94vw, 0.88rem);
+  font-size: clamp(0.74rem, 0.88vw, 0.84rem);
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 1.3;
   color: var(--edunexus-accent);
   white-space: nowrap;
   overflow: hidden;
@@ -278,8 +279,8 @@
 .edunexus-typewriter-caret {
   display: inline-block;
   inline-size: 2px;
-  block-size: 1.1em;
-  margin-inline-start: 0.18rem;
+  block-size: 1.08em;
+  margin-inline-start: 0.16rem;
   border-radius: 9999px;
   background: var(--edunexus-accent);
   flex-shrink: 0;
@@ -306,13 +307,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-inline-size: 1.65rem;
-  min-block-size: 1.65rem;
-  border-radius: 0.5rem;
+  min-inline-size: 1.55rem;
+  min-block-size: 1.55rem;
+  border-radius: 0.45rem;
   border: 1px solid var(--edunexus-header-surface-border);
   background: var(--edunexus-btn-icon-bg);
   color: var(--edunexus-header-ink);
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   cursor: pointer;
   flex-shrink: 0;
   transition:
@@ -342,8 +343,9 @@
 .edunexus-brand-meta {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.45rem;
+  gap: 0.36rem;
   margin: 0;
+  margin-block-start: auto;
   inline-size: 100%;
 }
 
@@ -362,16 +364,16 @@
 .edunexus-brand-meta-item {
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
-  padding: 0.42rem 0.62rem;
-  border-radius: 0.72rem;
+  gap: 0.08rem;
+  padding: 0.34rem 0.54rem;
+  border-radius: 0.65rem;
   border: 1px solid var(--edunexus-header-surface-border);
   background: var(--edunexus-header-surface-strong);
 }
 
 .edunexus-brand-meta-label {
   font-family: var(--edunexus-font-ui);
-  font-size: 0.66rem;
+  font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -381,29 +383,101 @@
 .edunexus-brand-meta-value {
   margin: 0;
   font-family: var(--edunexus-font-body);
-  font-size: 0.76rem;
+  font-size: 0.73rem;
   font-weight: 600;
-  line-height: 1.32;
+  line-height: 1.28;
   color: var(--edunexus-header-ink);
 }
 
 /* ============================================================================
-   Part 2: Top-Right — Brand Image, Knowledge Network & Orbiting Symbols
+   Part 2: Top-Right — Enhanced Studio Showcase (Orbital Stage + Telemetry Rail)
    ============================================================================ */
 
 .edunexus-hero-visual-panel {
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   flex: 1 1 auto;
-  gap: 0.85rem;
-  padding: clamp(0.85rem, 1.5vw, 1.25rem);
-  border-radius: 1.35rem;
+  gap: 0.6rem;
+  padding: clamp(0.75rem, 1.15vw, 1.05rem) clamp(0.85rem, 1.4vw, 1.2rem);
+  border-radius: 1.2rem;
   border: 1px solid var(--edunexus-header-surface-border);
-  background: var(--edunexus-header-surface);
+  background:
+    radial-gradient(
+      ellipse 78% 68% at 24% 48% var(--in-oklab),
+      rgba(56, 189, 248, 0.14) 0%,
+      transparent 68%
+    ),
+    radial-gradient(
+      ellipse 64% 60% at 86% 24% var(--in-oklab),
+      rgba(167, 139, 250, 0.12) 0%,
+      transparent 66%
+    ),
+    var(--edunexus-header-surface);
   box-shadow: var(--edunexus-header-card-shadow);
   inline-size: 100%;
+  overflow: clip;
+}
+
+/* Top Studio Header Chrome */
+.edunexus-hero-panel-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding-block-end: 0.45rem;
+  border-block-end: 1px solid var(--edunexus-header-surface-border);
+}
+
+.edunexus-hero-panel-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-family: var(--edunexus-font-heading);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--edunexus-header-ink);
+}
+
+.edunexus-hero-panel-logo {
+  display: block;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border-radius: 0.35rem;
+  object-fit: contain;
+}
+
+.edunexus-hero-panel-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  padding: 0.16rem 0.56rem;
+  border-radius: 9999px;
+  border: 1px solid var(--edunexus-header-surface-border);
+  background: var(--edunexus-header-pill-bg);
+  font-family: var(--edunexus-font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--edunexus-accent);
+}
+
+/* Main 2-Zone Editorial + Orbital Showcase Body */
+.edunexus-hero-showcase-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1 1 auto;
+}
+
+@container (min-width: 30rem) {
+  .edunexus-hero-showcase-body {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: 0.9rem;
+  }
 }
 
 .edunexus-hero-stage-wrap {
@@ -411,20 +485,17 @@
   display: grid;
   place-items: center;
   inline-size: 100%;
-  max-inline-size: min(100%, 38rem);
-  padding: 2.35rem 0.75rem;
+  max-inline-size: 18.5rem;
+  margin-inline: auto;
+  aspect-ratio: 1 / 1;
+  padding: 1.55rem;
   isolation: isolate;
 }
 
-@container (min-width: 24rem) {
+@container (min-width: 36rem) {
   .edunexus-hero-stage-wrap {
-    padding: 2.6rem 2.75rem;
-  }
-}
-
-@container (min-width: 34rem) {
-  .edunexus-hero-stage-wrap {
-    padding: 2.75rem 3.75rem;
+    max-inline-size: 20.5rem;
+    padding: 1.75rem;
   }
 }
 
@@ -438,154 +509,53 @@
   pointer-events: none;
 }
 
-.edunexus-hero-badge {
-  position: absolute;
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.3rem 0.62rem;
-  border-radius: 9999px;
-  border: 1px solid var(--edunexus-header-surface-border);
-  background: var(--edunexus-header-surface-strong);
-  box-shadow: var(--edunexus-header-card-shadow);
-  font-family: var(--edunexus-font-ui);
-  font-size: 0.72rem;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--edunexus-header-ink);
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-.edunexus-hero-badge-tl {
-  inset-block-start: 0.35rem;
-  inset-inline-start: 0.35rem;
-}
-
-.edunexus-hero-badge-tr {
-  inset-block-start: 0.35rem;
-  inset-inline-end: 0.35rem;
-}
-
-.edunexus-hero-badge-bl {
-  inset-block-end: 0.35rem;
-  inset-inline-start: 0.35rem;
-}
-
-.edunexus-hero-badge-br {
-  inset-block-end: 0.35rem;
-  inset-inline-end: 0.35rem;
-}
-
-.edunexus-hero-badge-logo {
-  display: block;
-  inline-size: 1.25rem;
-  block-size: 1.25rem;
-  border-radius: 0.35rem;
-  object-fit: contain;
-}
-
-.edunexus-hero-code-chip {
-  font-family: var(--edunexus-font-mono);
-  font-size: 0.7rem;
-}
-
-.edunexus-hero-badge-icon-sky {
-  color: #0284c7;
-  font-size: 0.95rem;
-}
-
-.edunexus-hero-badge-icon-green {
-  color: #16a34a;
-  font-size: 0.95rem;
-}
-
-.edunexus-hero-badge-icon-orange {
-  color: #ea580c;
-  font-size: 0.95rem;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:where(:not(:has(> head > meta[name="color-scheme"][content="light"])))
-    .edunexus-hero-badge-icon-sky {
-    color: #38bdf8;
-  }
-
-  :root:where(:not(:has(> head > meta[name="color-scheme"][content="light"])))
-    .edunexus-hero-badge-icon-green {
-    color: #4ade80;
-  }
-
-  :root:where(:not(:has(> head > meta[name="color-scheme"][content="light"])))
-    .edunexus-hero-badge-icon-orange {
-    color: #fb923c;
-  }
-}
-
-:root:where(:has(> head > meta[name="color-scheme"][content="dark"]))
-  .edunexus-hero-badge-icon-sky {
-  color: #38bdf8;
-}
-
-:root:where(:has(> head > meta[name="color-scheme"][content="dark"]))
-  .edunexus-hero-badge-icon-green {
-  color: #4ade80;
-}
-
-:root:where(:has(> head > meta[name="color-scheme"][content="dark"]))
-  .edunexus-hero-badge-icon-orange {
-  color: #fb923c;
-}
-
+/* Compact Perimeter Tech Accent Orbs */
 .edunexus-hero-tech-orb {
   position: absolute;
   z-index: 2;
-  display: none;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: 2rem;
-  block-size: 2rem;
-  border-radius: 9999px;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: 0.58rem;
   border: 1px solid var(--edunexus-header-surface-border);
-  background: var(--edunexus-header-pill-bg);
-  color: var(--edunexus-accent);
-  font-size: 1rem;
+  background: var(--edunexus-header-surface-strong);
   box-shadow: var(--edunexus-header-card-shadow);
+  font-size: 0.92rem;
   pointer-events: none;
 }
 
-@container (min-width: 22rem) {
-  .edunexus-hero-tech-orb {
-    display: inline-flex;
-  }
+.edunexus-hero-tech-orb-tl {
+  inset-block-start: 0.25rem;
+  inset-inline-start: 0.25rem;
+  color: #0284c7;
 }
 
-.edunexus-hero-tech-orb-left {
-  inset-inline-start: 0.45rem;
-  inset-block-start: 50%;
-  transform: translateY(-50%);
+.edunexus-hero-tech-orb-tr {
+  inset-block-start: 0.25rem;
+  inset-inline-end: 0.25rem;
+  color: #16a34a;
 }
 
-.edunexus-hero-tech-orb-right {
-  inset-inline-end: 0.45rem;
-  inset-block-start: 50%;
-  transform: translateY(-50%);
-  color: var(--edunexus-secondary);
+.edunexus-hero-tech-orb-bl {
+  inset-block-end: 0.25rem;
+  inset-inline-start: 0.25rem;
+  color: #e11d48;
 }
 
-.edunexus-hero-tech-orb-top {
-  inset-block-start: 0.35rem;
-  inset-inline-start: 50%;
-  transform: translateX(-50%);
+.edunexus-hero-tech-orb-br {
+  inset-block-end: 0.25rem;
+  inset-inline-end: 0.25rem;
+  color: #ea580c;
 }
 
 .edunexus-hero-banner-stage {
   position: relative;
   z-index: 1;
   margin: 0;
-  inline-size: clamp(11.5rem, min(56cqi, 34dvh), 18.5rem);
-  max-inline-size: 100%;
+  inline-size: 100%;
+  block-size: 100%;
   aspect-ratio: 1 / 1;
   display: grid;
   place-items: center;
@@ -594,7 +564,7 @@
 
 .edunexus-hero-banner-aura {
   position: absolute;
-  inset: -14%;
+  inset: -12%;
   z-index: 0;
   border-radius: 9999px;
   background:
@@ -631,8 +601,8 @@
   z-index: 1;
   inline-size: 100%;
   block-size: 100%;
-  padding: clamp(0.55rem, 3cqi, 0.95rem);
-  border-radius: 1.6rem;
+  padding: clamp(0.5rem, 2.8cqi, 0.8rem);
+  border-radius: 1.45rem;
   display: grid;
   place-items: center;
   overflow: clip;
@@ -644,7 +614,7 @@
   );
   backdrop-filter: blur(12px);
   box-shadow:
-    0 24px 48px -20px rgba(2, 6, 23, 0.52),
+    0 20px 42px -18px rgba(2, 6, 23, 0.5),
     inset 0 1px 0 rgba(255, 255, 255, 0.42);
   transition: box-shadow 240ms ease;
 }
@@ -697,21 +667,187 @@
   block-size: 100%;
   aspect-ratio: 1 / 1;
   object-fit: contain;
-  border-radius: 1.05rem;
+  border-radius: 1rem;
+}
+
+/* Right Side Ecosystem Telemetry Rail */
+.edunexus-hero-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.48rem;
+  min-inline-size: 0;
+}
+
+.edunexus-hero-node-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.42rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@container (min-width: 30rem) {
+  .edunexus-hero-node-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.edunexus-hero-node-card {
+  --node-accent: var(--edunexus-accent);
+  --node-accent-bg: rgba(56, 189, 248, 0.14);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.38rem 0.46rem;
+  border-radius: 0.78rem;
+  border: 1px solid var(--edunexus-header-surface-border);
+  border-inline-start: 3px solid var(--node-accent);
+  background: var(--edunexus-header-surface-strong);
+  transition:
+    border-color 180ms ease,
+    transform 180ms ease;
+}
+
+@container (min-width: 26rem) {
+  .edunexus-hero-node-card {
+    gap: 0.5rem;
+    padding: 0.42rem 0.56rem;
+  }
+}
+
+.edunexus-hero-node-card[data-accent="brand"] {
+  --node-accent: var(--edunexus-accent);
+  --node-accent-bg: rgba(56, 189, 248, 0.15);
+}
+
+.edunexus-hero-node-card[data-accent="sky"] {
+  --node-accent: #0284c7;
+  --node-accent-bg: rgba(56, 189, 248, 0.16);
+}
+
+.edunexus-hero-node-card[data-accent="green"] {
+  --node-accent: #16a34a;
+  --node-accent-bg: rgba(34, 197, 94, 0.16);
+}
+
+.edunexus-hero-node-card[data-accent="orange"] {
+  --node-accent: #ea580c;
+  --node-accent-bg: rgba(249, 115, 22, 0.16);
+}
+
+.edunexus-hero-node-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.7rem;
+  block-size: 1.7rem;
+  border-radius: 0.52rem;
+  background: var(--node-accent-bg);
+  color: var(--node-accent);
+  font-size: 0.96rem;
+  flex-shrink: 0;
+}
+
+.edunexus-hero-badge-logo {
+  display: block;
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+  border-radius: 0.3rem;
+  object-fit: contain;
+}
+
+.edunexus-hero-node-copy {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.edunexus-hero-node-title {
+  font-family: var(--edunexus-font-heading);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--edunexus-header-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@container (min-width: 26rem) {
+  .edunexus-hero-node-title {
+    font-size: 0.76rem;
+  }
+}
+
+.edunexus-hero-node-sub {
+  font-family: var(--edunexus-font-mono);
+  font-size: 0.63rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--edunexus-header-ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.edunexus-hero-tech-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.edunexus-hero-tech-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.28rem 0.35rem;
+  border-radius: 0.58rem;
+  border: 1px solid var(--edunexus-header-surface-border);
+  background: var(--edunexus-header-pill-bg);
+  font-family: var(--edunexus-font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: var(--edunexus-header-ink-muted);
+  white-space: nowrap;
+}
+
+.edunexus-hero-tech-chip svg {
+  color: var(--edunexus-accent);
+  font-size: 0.82rem;
+  flex-shrink: 0;
+}
+
+/* Flanked Slogan Footer Ribbon */
+.edunexus-hero-slogan-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.36rem 0.75rem;
+  border-radius: 0.78rem;
+  border: 1px solid var(--edunexus-header-surface-border);
+  background: var(--edunexus-header-pill-bg);
+}
+
+.edunexus-hero-slogan-line {
+  flex: 1 1 auto;
+  block-size: 1px;
+  max-inline-size: 4.5rem;
+  background: linear-gradient(90deg, transparent, var(--edunexus-accent), transparent);
+  opacity: 0.65;
 }
 
 .edunexus-hero-slogan {
   margin: 0;
-  padding: 0.34rem 0.9rem;
-  border-radius: 9999px;
-  border: 1px solid var(--edunexus-header-surface-border);
-  background: var(--edunexus-header-pill-bg);
   font-family: var(--edunexus-font-heading);
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.025em;
   color: var(--edunexus-header-ink);
   text-align: center;
+  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -728,7 +864,7 @@
   .edunexus-hero-banner-stage:hover .edunexus-hero-banner-frame {
     transform: translate3d(0, -4px, 0);
     box-shadow:
-      0 28px 56px -18px rgba(2, 6, 23, 0.62),
+      0 26px 50px -18px rgba(2, 6, 23, 0.6),
       inset 0 1px 0 rgba(255, 255, 255, 0.56);
   }
 
@@ -738,16 +874,16 @@
 }
 
 /* ============================================================================
-   Part 3: Bottom-Left — About EduNexus, 6 Value Pillars & 4 CTA Buttons
+   Part 3: Bottom-Left — Compact About EduNexus, 6 Value Pillars & 4 CTAs
    ============================================================================ */
 
 .edunexus-header-description {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
-  gap: 0.8rem;
-  padding: clamp(0.95rem, 1.6vw, 1.35rem) clamp(1rem, 1.85vw, 1.5rem);
-  border-radius: 1.35rem;
+  gap: 0.55rem;
+  padding: clamp(0.75rem, 1.15vw, 1.05rem) clamp(0.85rem, 1.4vw, 1.2rem);
+  border-radius: 1.2rem;
   border: 1px solid var(--edunexus-header-surface-border);
   background: var(--edunexus-header-surface);
   box-shadow: var(--edunexus-header-card-shadow);
@@ -757,45 +893,45 @@
 .edunexus-header-description-head {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.24rem;
 }
 
 .edunexus-header-description-copy {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.3rem;
 }
 
 .edunexus-header-description-lead {
   margin: 0;
   font-family: var(--edunexus-font-body);
-  font-size: clamp(0.84rem, 0.98vw, 0.94rem);
+  font-size: clamp(0.8rem, 0.92vw, 0.88rem);
   font-weight: 600;
-  line-height: 1.48;
+  line-height: 1.42;
   color: var(--edunexus-header-ink);
 }
 
 .edunexus-header-description-body {
   margin: 0;
   font-family: var(--edunexus-font-body);
-  font-size: clamp(0.78rem, 0.88vw, 0.86rem);
+  font-size: clamp(0.74rem, 0.84vw, 0.81rem);
   font-weight: 400;
-  line-height: 1.48;
+  line-height: 1.42;
   color: var(--edunexus-header-ink-muted);
 }
 
 .edunexus-value-section {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  padding-block-start: 0.35rem;
+  gap: 0.36rem;
+  padding-block-start: 0.32rem;
   border-block-start: 1px solid var(--edunexus-header-surface-border);
 }
 
 .edunexus-value-heading {
   margin: 0;
   font-family: var(--edunexus-font-heading);
-  font-size: 0.86rem;
+  font-size: 0.8rem;
   font-weight: 700;
   color: var(--edunexus-header-ink);
 }
@@ -803,7 +939,7 @@
 .edunexus-value-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.45rem;
+  gap: 0.36rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -824,9 +960,9 @@
 .edunexus-value-item {
   display: flex;
   align-items: flex-start;
-  gap: 0.48rem;
-  padding: 0.45rem 0.6rem;
-  border-radius: 0.78rem;
+  gap: 0.42rem;
+  padding: 0.36rem 0.5rem;
+  border-radius: 0.68rem;
   border: 1px solid var(--edunexus-header-surface-border);
   background: var(--edunexus-header-surface-strong);
 }
@@ -835,13 +971,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-inline-size: 1.45rem;
-  block-size: 1.45rem;
-  border-radius: 0.45rem;
+  min-inline-size: 1.32rem;
+  block-size: 1.32rem;
+  border-radius: 0.4rem;
   background: var(--edunexus-btn-theme-bg);
   border: 1px solid var(--edunexus-btn-theme-border);
   font-family: var(--edunexus-font-mono);
-  font-size: 0.66rem;
+  font-size: 0.62rem;
   font-weight: 700;
   color: var(--edunexus-accent);
   flex-shrink: 0;
@@ -849,8 +985,8 @@
 
 .edunexus-value-text {
   font-family: var(--edunexus-font-body);
-  font-size: 0.76rem;
-  line-height: 1.38;
+  font-size: 0.72rem;
+  line-height: 1.34;
   color: var(--edunexus-header-ink-muted);
 }
 
@@ -863,9 +999,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.42rem;
   margin-block-start: auto;
-  padding-block-start: 0.25rem;
+  padding-block-start: 0.18rem;
 }
 
 .edunexus-header-cta {
@@ -927,16 +1063,16 @@
 }
 
 /* ============================================================================
-   Part 4: Bottom-Right — 8 Platform Features & Highlights Cards (2x4 / 4x2)
+   Part 4: Bottom-Right — Compact 8 Platform Features & Highlights Cards (2x4)
    ============================================================================ */
 
 .edunexus-header-highlights {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
-  gap: 0.75rem;
-  padding: clamp(0.95rem, 1.6vw, 1.35rem) clamp(1rem, 1.85vw, 1.5rem);
-  border-radius: 1.35rem;
+  gap: 0.55rem;
+  padding: clamp(0.75rem, 1.15vw, 1.05rem) clamp(0.85rem, 1.4vw, 1.2rem);
+  border-radius: 1.2rem;
   border: 1px solid var(--edunexus-header-surface-border);
   background: var(--edunexus-header-surface);
   box-shadow: var(--edunexus-header-card-shadow);
@@ -946,14 +1082,14 @@
 .edunexus-highlights-head {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.24rem;
 }
 
 .edunexus-highlights-grid {
   display: grid;
   flex: 1 1 auto;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.6rem;
+  gap: 0.45rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -975,10 +1111,10 @@
   --card-accent-bg: rgba(56, 189, 248, 0.16);
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.55rem;
   flex: 1 1 auto;
-  padding: 0.72rem 0.82rem;
-  border-radius: 0.95rem;
+  padding: 0.54rem 0.68rem;
+  border-radius: 0.82rem;
   border: 1px solid var(--edunexus-header-surface-border);
   border-inline-start: 3px solid var(--card-accent);
   background: var(--edunexus-header-surface-strong);
@@ -1010,13 +1146,19 @@
 
 @media (prefers-color-scheme: dark) {
   :root:where(:not(:has(> head > meta[name="color-scheme"][content="light"])))
-    .edunexus-highlight-card[data-accent="sky"] {
+    .edunexus-highlight-card[data-accent="sky"],
+  :root:where(:not(:has(> head > meta[name="color-scheme"][content="light"])))
+    .edunexus-hero-node-card[data-accent="sky"] {
     --card-accent: #38bdf8;
+    --node-accent: #38bdf8;
   }
 
   :root:where(:not(:has(> head > meta[name="color-scheme"][content="light"])))
-    .edunexus-highlight-card[data-accent="green"] {
+    .edunexus-highlight-card[data-accent="green"],
+  :root:where(:not(:has(> head > meta[name="color-scheme"][content="light"])))
+    .edunexus-hero-node-card[data-accent="green"] {
     --card-accent: #4ade80;
+    --node-accent: #4ade80;
   }
 
   :root:where(:not(:has(> head > meta[name="color-scheme"][content="light"])))
@@ -1025,19 +1167,48 @@
   }
 
   :root:where(:not(:has(> head > meta[name="color-scheme"][content="light"])))
-    .edunexus-highlight-card[data-accent="orange"] {
+    .edunexus-highlight-card[data-accent="orange"],
+  :root:where(:not(:has(> head > meta[name="color-scheme"][content="light"])))
+    .edunexus-hero-node-card[data-accent="orange"] {
     --card-accent: #fb923c;
+    --node-accent: #fb923c;
+  }
+
+  :root:where(:not(:has(> head > meta[name="color-scheme"][content="light"])))
+    .edunexus-hero-tech-orb-tl {
+    color: #38bdf8;
+  }
+
+  :root:where(:not(:has(> head > meta[name="color-scheme"][content="light"])))
+    .edunexus-hero-tech-orb-tr {
+    color: #4ade80;
+  }
+
+  :root:where(:not(:has(> head > meta[name="color-scheme"][content="light"])))
+    .edunexus-hero-tech-orb-bl {
+    color: #fb7185;
+  }
+
+  :root:where(:not(:has(> head > meta[name="color-scheme"][content="light"])))
+    .edunexus-hero-tech-orb-br {
+    color: #fb923c;
   }
 }
 
 :root:where(:has(> head > meta[name="color-scheme"][content="dark"]))
-  .edunexus-highlight-card[data-accent="sky"] {
+  .edunexus-highlight-card[data-accent="sky"],
+:root:where(:has(> head > meta[name="color-scheme"][content="dark"]))
+  .edunexus-hero-node-card[data-accent="sky"] {
   --card-accent: #38bdf8;
+  --node-accent: #38bdf8;
 }
 
 :root:where(:has(> head > meta[name="color-scheme"][content="dark"]))
-  .edunexus-highlight-card[data-accent="green"] {
+  .edunexus-highlight-card[data-accent="green"],
+:root:where(:has(> head > meta[name="color-scheme"][content="dark"]))
+  .edunexus-hero-node-card[data-accent="green"] {
   --card-accent: #4ade80;
+  --node-accent: #4ade80;
 }
 
 :root:where(:has(> head > meta[name="color-scheme"][content="dark"]))
@@ -1046,8 +1217,31 @@
 }
 
 :root:where(:has(> head > meta[name="color-scheme"][content="dark"]))
-  .edunexus-highlight-card[data-accent="orange"] {
+  .edunexus-highlight-card[data-accent="orange"],
+:root:where(:has(> head > meta[name="color-scheme"][content="dark"]))
+  .edunexus-hero-node-card[data-accent="orange"] {
   --card-accent: #fb923c;
+  --node-accent: #fb923c;
+}
+
+:root:where(:has(> head > meta[name="color-scheme"][content="dark"]))
+  .edunexus-hero-tech-orb-tl {
+  color: #38bdf8;
+}
+
+:root:where(:has(> head > meta[name="color-scheme"][content="dark"]))
+  .edunexus-hero-tech-orb-tr {
+  color: #4ade80;
+}
+
+:root:where(:has(> head > meta[name="color-scheme"][content="dark"]))
+  .edunexus-hero-tech-orb-bl {
+  color: #fb7185;
+}
+
+:root:where(:has(> head > meta[name="color-scheme"][content="dark"]))
+  .edunexus-hero-tech-orb-br {
+  color: #fb923c;
 }
 
 .edunexus-highlight-card:hover {
@@ -1058,9 +1252,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: 1.9rem;
-  block-size: 1.9rem;
-  border-radius: 0.6rem;
+  inline-size: 1.72rem;
+  block-size: 1.72rem;
+  border-radius: 0.54rem;
   background: var(--card-accent-bg);
   color: var(--card-accent);
   flex-shrink: 0;
@@ -1069,24 +1263,24 @@
 .edunexus-highlight-copy {
   display: flex;
   flex-direction: column;
-  gap: 0.16rem;
+  gap: 0.12rem;
   min-inline-size: 0;
 }
 
 .edunexus-highlight-title {
   margin: 0;
   font-family: var(--edunexus-font-heading);
-  font-size: 0.84rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  line-height: 1.24;
+  line-height: 1.2;
   color: var(--edunexus-header-ink);
 }
 
 .edunexus-highlight-desc {
   margin: 0;
   font-family: var(--edunexus-font-body);
-  font-size: 0.75rem;
-  line-height: 1.36;
+  font-size: 0.72rem;
+  line-height: 1.32;
   color: var(--edunexus-header-ink-muted);
 }
 
@@ -1097,6 +1291,7 @@
 @media (forced-colors: active) {
   .edunexus-hero-banner-aura,
   .edunexus-hero-network-svg,
+  .edunexus-hero-slogan-line,
   .edunexus-hero-banner-frame::before,
   .edunexus-hero-banner-frame::after {
     display: none;
@@ -1110,10 +1305,12 @@
   .edunexus-brand-meta-item,
   .edunexus-typewriter-box,
   .edunexus-hero-visual-panel,
-  .edunexus-hero-badge,
+  .edunexus-hero-panel-pill,
   .edunexus-hero-tech-orb,
   .edunexus-hero-banner-frame,
-  .edunexus-hero-slogan,
+  .edunexus-hero-node-card,
+  .edunexus-hero-tech-chip,
+  .edunexus-hero-slogan-bar,
   .edunexus-header-description,
   .edunexus-value-item,
   .edunexus-header-highlights,
