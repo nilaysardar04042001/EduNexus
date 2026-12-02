@@ -2,6 +2,14 @@ import PauseRounded from '@mui/icons-material/PauseRounded'
 import PlayArrowRounded from '@mui/icons-material/PlayArrowRounded'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
+  buildCloudinaryImageUrl,
+  EDUNEXUS_HERO_BANNER_DEFAULT_URL,
+  EDUNEXUS_HERO_BANNER_PUBLIC_ID,
+  EDUNEXUS_HERO_BANNER_SIZES,
+  EDUNEXUS_HERO_BANNER_SRCSET,
+  EDUNEXUS_HERO_BANNER_VERSION,
+} from '../../../utils/cloudinary'
+import {
   cn,
   isDocumentHidden,
   prefersReducedMotion,
@@ -9,12 +17,14 @@ import {
   subscribeReducedMotion,
 } from '../../../utils/common'
 import { DEFAULT_HOME_HEADER_CONTENT } from './headerContent'
-import type { HomeHeaderBrandContent } from './headerContent'
+import type { HomeHeaderBrandContent, HomeHeaderVisualContent } from './headerContent'
 
 export interface HeaderBrandIdentityProps {
   brand?: HomeHeaderBrandContent
+  visual?: HomeHeaderVisualContent
 }
 
+const HERO_BANNER_WIDTHS = [320, 480, 640, 960] as const
 const TYPE_STEP_MS = 56
 const DELETE_STEP_MS = 30
 const HOLD_FULL_MS = 1850
@@ -29,14 +39,15 @@ interface TypewriterState {
 }
 
 /**
- * Part 1 (Top-Left): Database-backed EduNexus Brand Identity & accessible Dynamic Typewriter.
- * - Renders platform badge, document <h1>, primary heading, short description, signature tagline,
- *   5-phrase dynamic typewriter, and 3 non-repeating quick facts.
- * - Includes WCAG 2.2.2 Pause/Play toggle, prefers-reduced-motion default, visibility/viewport
- *   auto-pausing, and static screen-reader text.
+ * Combined Brand Identity & Frosted-Glass Emblem Lockup (Raycast / Linear / Codecademy pattern):
+ * - Integrates the frosted-glass EduNexus Hero Emblem directly alongside the brand H1,
+ *   primary heading, and concise value proposition in minimum horizontal & vertical space.
+ * - Includes an accessible single-line Terminal Typewriter with WCAG 2.2.2 Pause/Play toggle,
+ *   prefers-reduced-motion default, visibility/viewport auto-pausing, and static SR summary.
  */
 export const HeaderBrandIdentity = memo(function HeaderBrandIdentity({
   brand = DEFAULT_HOME_HEADER_CONTENT.brand,
+  visual = DEFAULT_HOME_HEADER_CONTENT.visual,
 }: HeaderBrandIdentityProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const phrases =
@@ -178,35 +189,86 @@ export const HeaderBrandIdentity = memo(function HeaderBrandIdentity({
 
   const isDefaultBrandSplit = brand.brandName === 'EduNexus'
 
-  const signatureTagline = brand.taglines[0]
+  const { heroSrc, heroSrcSet } = useMemo(() => {
+    const { publicId, version, extension } = visual.heroMedia
+    if (
+      publicId === EDUNEXUS_HERO_BANNER_PUBLIC_ID &&
+      version === EDUNEXUS_HERO_BANNER_VERSION &&
+      extension === 'png'
+    ) {
+      return {
+        heroSrc: EDUNEXUS_HERO_BANNER_DEFAULT_URL,
+        heroSrcSet: EDUNEXUS_HERO_BANNER_SRCSET,
+      }
+    }
+    return {
+      heroSrc: buildCloudinaryImageUrl(publicId, { width: 640, version, extension }),
+      heroSrcSet: HERO_BANNER_WIDTHS.map(
+        (width) => `${buildCloudinaryImageUrl(publicId, { width, version, extension })} ${width}w`,
+      ).join(', '),
+    }
+  }, [visual.heroMedia])
 
   return (
     <div ref={containerRef} className="edunexus-brand-identity">
-      <div className="edunexus-brand-status-row">
-        <span className="edunexus-brand-eyebrow">
-          <span className="edunexus-brand-eyebrow-dot" aria-hidden="true" />
-          <span>{brand.platformBadge}</span>
-        </span>
-        {signatureTagline ? (
-          <span className="edunexus-brand-tagline-inline">{signatureTagline}</span>
-        ) : null}
+      {/* Combined Emblem + Brand Wordmark Lockup */}
+      <div className="edunexus-hero-lockup">
+        <figure className="edunexus-hero-emblem-wrap">
+          <svg
+            className="edunexus-hero-orbit-svg"
+            viewBox="0 0 200 200"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle
+              cx="100"
+              cy="100"
+              r="94"
+              stroke="currentColor"
+              strokeWidth="1"
+              strokeDasharray="4 6"
+              strokeOpacity="0.34"
+            />
+            <circle cx="16" cy="48" r="3" fill="#38bdf8" />
+            <circle cx="184" cy="48" r="3" fill="#34d399" />
+            <circle cx="16" cy="152" r="3" fill="#fb7185" />
+            <circle cx="184" cy="152" r="3" fill="#fb923c" />
+          </svg>
+          <div className="edunexus-hero-banner-aura" aria-hidden="true" />
+          <div className="edunexus-hero-banner-frame">
+            <img
+              src={heroSrc}
+              srcSet={heroSrcSet}
+              sizes={EDUNEXUS_HERO_BANNER_SIZES}
+              alt={visual.heroMedia.alt}
+              width={640}
+              height={640}
+              decoding="async"
+              crossOrigin="anonymous"
+              className="edunexus-hero-banner-img"
+            />
+          </div>
+        </figure>
+
+        <div className="edunexus-hero-lockup-copy">
+          <h1 className="edunexus-brand-title">
+            {isDefaultBrandSplit ? (
+              <>
+                <span className="edunexus-brand-title-edu">Edu</span>
+                <span className="edunexus-brand-title-nexus">Nexus</span>
+              </>
+            ) : (
+              <span className="edunexus-brand-title-nexus">{brand.brandName}</span>
+            )}
+          </h1>
+
+          <p className="edunexus-brand-primary-heading">{brand.primaryHeading}</p>
+
+          <p className="edunexus-brand-short-desc">{brand.shortDescription}</p>
+        </div>
       </div>
 
-      <h1 className="edunexus-brand-title">
-        {isDefaultBrandSplit ? (
-          <>
-            <span className="edunexus-brand-title-edu">Edu</span>
-            <span className="edunexus-brand-title-nexus">Nexus</span>
-          </>
-        ) : (
-          <span className="edunexus-brand-title-nexus">{brand.brandName}</span>
-        )}
-      </h1>
-
-      <p className="edunexus-brand-primary-heading">{brand.primaryHeading}</p>
-
-      <p className="edunexus-brand-short-desc">{brand.shortDescription}</p>
-
+      {/* Slim Single-Line Live Terminal Typewriter */}
       <div className={cn('edunexus-typewriter-box', isRunning ? null : 'is-paused')}>
         <div className="edunexus-typewriter-bar">
           <span className="edunexus-sr-only">{srSummary}</span>

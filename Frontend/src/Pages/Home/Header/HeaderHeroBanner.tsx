@@ -1,21 +1,11 @@
 import AutoStoriesRounded from '@mui/icons-material/AutoStoriesRounded'
+import CheckCircleRounded from '@mui/icons-material/CheckCircleRounded'
 import CodeRounded from '@mui/icons-material/CodeRounded'
 import HubRounded from '@mui/icons-material/HubRounded'
-import MemoryRounded from '@mui/icons-material/MemoryRounded'
-import SchoolRounded from '@mui/icons-material/SchoolRounded'
-import TerminalRounded from '@mui/icons-material/TerminalRounded'
-import { memo, useMemo } from 'react'
-import type { ReactElement } from 'react'
-import {
-  buildCloudinaryImageUrl,
-  EDUNEXUS_HERO_BANNER_DEFAULT_URL,
-  EDUNEXUS_HERO_BANNER_PUBLIC_ID,
-  EDUNEXUS_HERO_BANNER_SIZES,
-  EDUNEXUS_HERO_BANNER_SRCSET,
-  EDUNEXUS_HERO_BANNER_VERSION,
-  EDUNEXUS_LOGO_128_URL,
-  EDUNEXUS_LOGO_64_URL,
-} from '../../../utils/cloudinary'
+import PlayArrowRounded from '@mui/icons-material/PlayArrowRounded'
+import { memo, useCallback, useId, useState } from 'react'
+import type { MouseEvent, ReactElement } from 'react'
+import { EDUNEXUS_LOGO_128_URL, EDUNEXUS_LOGO_64_URL } from '../../../utils/cloudinary'
 import { DEFAULT_HOME_HEADER_CONTENT } from './headerContent'
 import type { HomeHeaderVisualContent } from './headerContent'
 
@@ -23,17 +13,70 @@ export interface HeaderHeroBannerProps {
   visual?: HomeHeaderVisualContent
 }
 
-const HERO_BANNER_WIDTHS = [320, 480, 640, 960] as const
+type StudioTabId = 'learn' | 'practice' | 'build'
+
+interface StudioSnippet {
+  readonly id: StudioTabId
+  readonly label: string
+  readonly filename: string
+  readonly lines: readonly {
+    readonly num: string
+    readonly comment?: string
+    readonly kw?: string
+    readonly code: string
+  }[]
+  readonly idleOutput: string
+  readonly runOutput: string
+}
+
+const STUDIO_SNIPPETS: readonly StudioSnippet[] = [
+  {
+    id: 'learn',
+    label: 'Learn',
+    filename: 'roadmap.ts',
+    lines: [
+      { num: '01', kw: 'const', code: " track = eduNexus.course('CS & DSA')" },
+      { num: '02', code: "track.study(['Trees', 'Graphs', 'DP'])" },
+      { num: '03', kw: 'export', code: ' default track.mastery()' },
+    ],
+    idleOutput: '6 structured tracks • 23 interactive lessons',
+    runOutput: 'Track ready — Next: Binary Trees & Traversals',
+  },
+  {
+    id: 'practice',
+    label: 'Practice',
+    filename: 'drill.mcq',
+    lines: [
+      { num: '01', comment: '// Binary Search worst-case time?', code: '' },
+      { num: '02', kw: 'const', code: " pick = select('O(log n)')" },
+      { num: '03', code: 'verify(pick) // Instant explanation' },
+    ],
+    idleOutput: 'Timed MCQs, mock tests & accuracy tracking',
+    runOutput: 'Correct (+25 XP) — Halves search range each step',
+  },
+  {
+    id: 'build',
+    label: 'Build',
+    filename: 'workspace.dev',
+    lines: [
+      { num: '01', kw: 'const', code: " app = workspace.init('Full-Stack')" },
+      { num: '02', kw: 'await', code: " app.test({ suite: 'e2e' })" },
+      { num: '03', code: "app.deploy('production')" },
+    ],
+    idleOutput: 'Live browser playground & project workspace',
+    runOutput: 'Built in 240ms — All checks passed & ready to ship',
+  },
+] as const
 
 const HERO_BADGE_ICONS: Readonly<Record<string, ReactElement>> = {
   logo: (
     <img
       src={EDUNEXUS_LOGO_64_URL}
       srcSet={`${EDUNEXUS_LOGO_64_URL} 64w, ${EDUNEXUS_LOGO_128_URL} 128w`}
-      sizes="20px"
+      sizes="16px"
       alt=""
-      width={20}
-      height={20}
+      width={16}
+      height={16}
       decoding="async"
       crossOrigin="anonymous"
       className="edunexus-hero-badge-logo"
@@ -45,90 +88,125 @@ const HERO_BADGE_ICONS: Readonly<Record<string, ReactElement>> = {
 }
 
 /**
- * Part 2 (Top-Right): Enhanced EduNexus Visual Studio Showcase:
- * - Compact architecture top bar with brand mark & workspace status pill
- * - Frosted glass Hero Banner emblem framed by a precision SVG knowledge network & tech orbs
- * - Structured side telemetry rail displaying 4 database-backed ecosystem architecture layers
- * - Flanked platform slogan footer ribbon
+ * Interactive Mini-Workspace Studio & Ecosystem Architecture Proof (Vercel / Supabase / Brilliant pattern):
+ * - Interactive 3-tab code preview (`Learn` | `Practice` | `Build`) with live `Run` micro-feedback
+ * - Compact 2×2 database-backed ecosystem architecture pills & flanked platform slogan
  */
 export const HeaderHeroBanner = memo(function HeaderHeroBanner({
   visual = DEFAULT_HOME_HEADER_CONTENT.visual,
 }: HeaderHeroBannerProps) {
-  const { heroSrc, heroSrcSet } = useMemo(() => {
-    const { publicId, version, extension } = visual.heroMedia
-    if (
-      publicId === EDUNEXUS_HERO_BANNER_PUBLIC_ID &&
-      version === EDUNEXUS_HERO_BANNER_VERSION &&
-      extension === 'png'
-    ) {
-      return {
-        heroSrc: EDUNEXUS_HERO_BANNER_DEFAULT_URL,
-        heroSrcSet: EDUNEXUS_HERO_BANNER_SRCSET,
-      }
+  const baseId = useId()
+  const [activeTab, setActiveTab] = useState<StudioTabId>('learn')
+  const [executedTabs, setExecutedTabs] = useState<Readonly<Record<StudioTabId, boolean>>>({
+    learn: false,
+    practice: false,
+    build: false,
+  })
+
+  const currentSnippet =
+    STUDIO_SNIPPETS.find((snippet) => snippet.id === activeTab) ?? STUDIO_SNIPPETS[0]
+  const hasRun = executedTabs[activeTab]
+
+  const handleTabClick = useCallback((event: MouseEvent<HTMLButtonElement>) => {
+    const nextTab = event.currentTarget.dataset.tab
+    if (nextTab === 'learn' || nextTab === 'practice' || nextTab === 'build') {
+      setActiveTab(nextTab)
     }
-    return {
-      heroSrc: buildCloudinaryImageUrl(publicId, { width: 640, version, extension }),
-      heroSrcSet: HERO_BANNER_WIDTHS.map(
-        (width) => `${buildCloudinaryImageUrl(publicId, { width, version, extension })} ${width}w`,
-      ).join(', '),
-    }
-  }, [visual.heroMedia])
+  }, [])
+
+  const handleRunClick = useCallback(() => {
+    setExecutedTabs((prev) => ({ ...prev, [activeTab]: true }))
+  }, [activeTab])
 
   return (
-    <div className="edunexus-hero-visual-panel">
-      <div className="edunexus-hero-stage-wrap">
-        {/* Precision Knowledge Network & Orbit Constellation SVG */}
-        <svg
-          className="edunexus-hero-network-svg"
-          viewBox="0 0 320 320"
-          fill="none"
-          aria-hidden="true"
-        >
-          <g stroke="currentColor" strokeWidth="1.1" strokeOpacity="0.34">
-            <circle cx="160" cy="160" r="126" strokeDasharray="5 7" strokeOpacity="0.3" />
-            <circle cx="160" cy="160" r="149" strokeDasharray="2 8" strokeOpacity="0.2" />
-            <line x1="34" y1="42" x2="160" y2="160" strokeDasharray="3 5" />
-            <line x1="286" y1="42" x2="160" y2="160" strokeDasharray="3 5" />
-            <line x1="34" y1="278" x2="160" y2="160" strokeDasharray="3 5" />
-            <line x1="286" y1="278" x2="160" y2="160" strokeDasharray="3 5" />
-          </g>
-          <circle cx="34" cy="42" r="4" fill="#38bdf8" />
-          <circle cx="286" cy="42" r="4" fill="#34d399" />
-          <circle cx="34" cy="278" r="4" fill="#fb7185" />
-          <circle cx="286" cy="278" r="4" fill="#fb923c" />
-        </svg>
+    <div className="edunexus-hero-studio">
+      {/* Interactive Mini-IDE Proof Window */}
+      <div className="edunexus-studio-window">
+        <div className="edunexus-studio-chrome">
+          <span className="edunexus-studio-dots" aria-hidden="true">
+            <span className="edunexus-studio-dot edunexus-studio-dot-red" />
+            <span className="edunexus-studio-dot edunexus-studio-dot-amber" />
+            <span className="edunexus-studio-dot edunexus-studio-dot-green" />
+          </span>
 
-        {/* Compact Perimeter Floating Tech Orbs */}
-        <span className="edunexus-hero-tech-orb edunexus-hero-tech-orb-tl" aria-hidden="true">
-          <TerminalRounded fontSize="inherit" />
-        </span>
-        <span className="edunexus-hero-tech-orb edunexus-hero-tech-orb-tr" aria-hidden="true">
-          <MemoryRounded fontSize="inherit" />
-        </span>
-        <span className="edunexus-hero-tech-orb edunexus-hero-tech-orb-bl" aria-hidden="true">
-          <SchoolRounded fontSize="inherit" />
-        </span>
-        <span className="edunexus-hero-tech-orb edunexus-hero-tech-orb-br" aria-hidden="true">
-          <CodeRounded fontSize="inherit" />
-        </span>
-
-        {/* Central Frosted Glass Hero Emblem (single hero backdrop-filter surface) */}
-        <figure className="edunexus-hero-banner-stage">
-          <div className="edunexus-hero-banner-aura" aria-hidden="true" />
-          <div className="edunexus-hero-banner-frame">
-            <img
-              src={heroSrc}
-              srcSet={heroSrcSet}
-              sizes={EDUNEXUS_HERO_BANNER_SIZES}
-              alt={visual.heroMedia.alt}
-              width={640}
-              height={640}
-              decoding="async"
-              crossOrigin="anonymous"
-              className="edunexus-hero-banner-img"
-            />
+          <div
+            className="edunexus-studio-tabs"
+            role="tablist"
+            aria-label="Interactive EduNexus workflow preview"
+          >
+            {STUDIO_SNIPPETS.map((snippet) => {
+              const isSelected = snippet.id === activeTab
+              return (
+                <button
+                  key={snippet.id}
+                  id={`${baseId}-tab-${snippet.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  aria-controls={`${baseId}-panel-${snippet.id}`}
+                  data-tab={snippet.id}
+                  onClick={handleTabClick}
+                  className={
+                    isSelected ? 'edunexus-studio-tab is-active' : 'edunexus-studio-tab'
+                  }
+                >
+                  {snippet.label}
+                </button>
+              )
+            })}
           </div>
-        </figure>
+
+          <span className="edunexus-studio-filename">{currentSnippet.filename}</span>
+        </div>
+
+        <div
+          id={`${baseId}-panel-${currentSnippet.id}`}
+          role="tabpanel"
+          aria-labelledby={`${baseId}-tab-${currentSnippet.id}`}
+          className="edunexus-studio-code"
+        >
+          {currentSnippet.lines.map((line) => (
+            <div key={line.num} className="edunexus-studio-line">
+              <span className="edunexus-studio-ln" aria-hidden="true">
+                {line.num}
+              </span>
+              <code className="edunexus-studio-src">
+                {line.comment ? (
+                  <span className="edunexus-studio-comment">{line.comment}</span>
+                ) : (
+                  <>
+                    {line.kw ? <span className="edunexus-studio-kw">{line.kw}</span> : null}
+                    <span>{line.code}</span>
+                  </>
+                )}
+              </code>
+            </div>
+          ))}
+        </div>
+
+        <div className="edunexus-studio-footer">
+          <div
+            className={hasRun ? 'edunexus-studio-output is-success' : 'edunexus-studio-output'}
+            aria-live="polite"
+          >
+            {hasRun ? (
+              <CheckCircleRounded fontSize="inherit" aria-hidden="true" />
+            ) : (
+              <span className="edunexus-brand-eyebrow-dot" aria-hidden="true" />
+            )}
+            <span>{hasRun ? currentSnippet.runOutput : currentSnippet.idleOutput}</span>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleRunClick}
+            className="edunexus-studio-run-btn"
+            aria-label={`Run ${currentSnippet.label} preview`}
+          >
+            <PlayArrowRounded fontSize="inherit" aria-hidden="true" />
+            <span>{hasRun ? 'Re-run' : 'Run'}</span>
+          </button>
+        </div>
       </div>
 
       {/* Compact 2×2 Ecosystem Architecture Micro-Pills */}

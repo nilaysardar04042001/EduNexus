@@ -45,7 +45,13 @@
   position: relative;
   isolation: isolate;
   overflow: clip;
-  min-block-size: auto;
+  min-block-size: var(--edunexus-home-section-height);
+}
+
+@media (min-width: 60rem) and (min-height: 38rem) {
+  .edunexus-home-header {
+    block-size: var(--edunexus-home-section-height);
+  }
 }
 
 .edunexus-home-header-media {

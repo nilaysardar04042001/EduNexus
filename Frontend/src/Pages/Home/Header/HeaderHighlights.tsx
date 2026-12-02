@@ -13,11 +13,10 @@ import { isNavSectionId } from '../../../components/Navbar/types'
 import type { NavSectionId } from '../../../components/Navbar/types'
 import { navigateToNavSection } from '../../../utils/navigation'
 import { DEFAULT_HOME_HEADER_CONTENT } from './headerContent'
-import type { HomeHeaderHighlightsContent, HomeHeaderLabelValue } from './headerContent'
+import type { HomeHeaderHighlightsContent } from './headerContent'
 
 export interface HeaderHighlightsProps {
   highlights?: HomeHeaderHighlightsContent
-  metadata?: readonly HomeHeaderLabelValue[]
   onNavigate?: (section: NavSectionId) => void
 }
 
@@ -44,12 +43,11 @@ const HIGHLIGHT_DESTINATIONS: Readonly<Record<string, NavSectionId>> = {
 }
 
 /**
- * Tier 2 (Bottom Capabilities Dock): Full-width compact 4×2 interactive quick-launch module grid.
+ * Zone 3 (Capabilities Dock): Full-width ultra-compact 4×2 interactive quick-launch module grid.
  * Each card uses a single native destination link wrapping its <article> for clean keyboard & touch navigation.
  */
 export const HeaderHighlights = memo(function HeaderHighlights({
   highlights = DEFAULT_HOME_HEADER_CONTENT.highlights,
-  metadata = DEFAULT_HOME_HEADER_CONTENT.brand.metadata,
   onNavigate,
 }: HeaderHighlightsProps) {
   const handleCardClick = useCallback(
@@ -71,26 +69,7 @@ export const HeaderHighlights = memo(function HeaderHighlights({
   )
 
   return (
-    <section className="edunexus-header-highlights" aria-labelledby="edunexus-highlights-heading">
-      <div className="edunexus-highlights-head">
-        <div className="edunexus-highlights-title-group">
-          <span className="edunexus-section-kicker">{highlights.kicker}</span>
-          <h2 id="edunexus-highlights-heading" className="edunexus-section-heading">
-            {highlights.heading}
-          </h2>
-        </div>
-
-        {metadata.length > 0 ? (
-          <ul className="edunexus-highlights-meta" aria-label="Platform highlights summary">
-            {metadata.map((item) => (
-              <li key={item.label} className="edunexus-highlights-meta-item">
-                <span className="edunexus-highlights-meta-value">{item.value}</span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </div>
-
+    <section className="edunexus-header-highlights" aria-label={highlights.heading}>
       <ul className="edunexus-highlights-grid">
         {highlights.cards.map((item) => {
           const targetSection: NavSectionId = HIGHLIGHT_DESTINATIONS[item.id] ?? 'courses'
@@ -109,9 +88,9 @@ export const HeaderHighlights = memo(function HeaderHighlights({
                     {HIGHLIGHT_ICONS[item.iconKey] ?? HIGHLIGHT_ICONS['learning-hub']}
                   </span>
                   <div className="edunexus-highlight-copy">
-                    <h3 id={titleId} className="edunexus-highlight-title">
+                    <h2 id={titleId} className="edunexus-highlight-title">
                       {item.title}
-                    </h3>
+                    </h2>
                     <p className="edunexus-highlight-desc">{item.description}</p>
                   </div>
                   <span className="edunexus-highlight-arrow" aria-hidden="true">
