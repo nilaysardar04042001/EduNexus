@@ -1018,13 +1018,7 @@ const SEED_HEADER_SLIDES: SeedHeaderSlideInput[] = [
 ]
 
 interface SeedHomeHeaderItem {
-  groupKey:
-    | 'tagline'
-    | 'typewriter'
-    | 'brand_meta'
-    | 'about_paragraph'
-    | 'hero_badge'
-    | 'power_strip'
+  groupKey: 'tagline' | 'typewriter' | 'brand_meta' | 'about_paragraph' | 'hero_badge'
   itemKey?: string
   label?: string
   title?: string
@@ -1037,14 +1031,14 @@ interface SeedHomeHeaderItem {
 const SEED_HOME_HEADER = {
   slug: 'default',
   platformBadge: 'Learning & Technology Platform',
-  versionLabel: 'EduNexus v1.0.0',
-  statusLabel: 'Learning Beyond Boundaries',
-  welcomeText: 'Welcome to the World of EduNexus',
+  versionLabel: '',
+  statusLabel: '',
+  welcomeText: '',
   brandName: 'EduNexus',
   primaryHeading: 'Your Gateway to Learning, Technology & Innovation.',
   shortDescription:
-    'A unified learning and development platform where knowledge meets creativity, practical skills, and innovation.',
-  typewriterKicker: 'Learn. Explore. Innovate.',
+    'Understand concepts deeply, practice interactively, and build real-world technical skills in one connected workspace.',
+  typewriterKicker: "What You'll Master",
   heroMediaPublicId: 'EduNexus_-_HeroBanner_zetlae',
   heroMediaVersion: 'v1795341871',
   heroMediaExtension: 'png',
@@ -1053,172 +1047,105 @@ const SEED_HOME_HEADER = {
   bgMediaVersion: 'v1796042243',
   bgMediaExtension: 'jpg',
   slogan: 'One Platform. Endless Possibilities.',
-  aboutKicker: 'Platform Introduction',
+  aboutKicker: 'Introduction',
   aboutHeading: 'About EduNexus',
-  valueHeading: 'What makes EduNexus valuable?',
-  highlightsKicker: 'Platform Overview',
-  highlightsHeading: 'Platform Features & Highlights',
+  valueHeading: 'Why EduNexus?',
+  highlightsKicker: 'Core Capabilities',
+  highlightsHeading: 'Features & Highlights',
   items: [
-    // 3 Brand Taglines
+    // Signature Brand Tagline
     { groupKey: 'tagline', title: 'Learn Smarter. Practice Better. Create More.', sortOrder: 1 },
-    { groupKey: 'tagline', title: 'Knowledge to Skills. Ideas to Innovation.', sortOrder: 2 },
-    {
-      groupKey: 'tagline',
-      title: 'Discover Knowledge. Develop Skills. Build the Future.',
-      sortOrder: 3,
-    },
-    // 6 Dynamic Typewriter Phrases
+    // 5 Concrete Dynamic Typewriter Phrases
     { groupKey: 'typewriter', title: 'Explore Computer Science & Technology', sortOrder: 1 },
-    { groupKey: 'typewriter', title: 'Master Programming & Development', sortOrder: 2 },
+    { groupKey: 'typewriter', title: 'Master Programming & Web Development', sortOrder: 2 },
     { groupKey: 'typewriter', title: 'Practice with Interactive Challenges', sortOrder: 3 },
-    { groupKey: 'typewriter', title: 'Build Real-World Projects', sortOrder: 4 },
+    { groupKey: 'typewriter', title: 'Build Real-World Software Projects', sortOrder: 4 },
     { groupKey: 'typewriter', title: 'Prepare for Competitive Examinations', sortOrder: 5 },
-    { groupKey: 'typewriter', title: 'Transform Ideas into Innovation', sortOrder: 6 },
-    // 4 Brand Metadata Items
+    // 3 Non-Repeating Brand Metadata Items
     {
       groupKey: 'brand_meta',
-      label: 'Platform category',
-      title: 'Education & Technology',
+      label: 'Built For',
+      title: 'Students, Educators & Developers',
       sortOrder: 1,
     },
     {
       groupKey: 'brand_meta',
-      label: 'Learning approach',
-      title: 'Learn • Practice • Create',
+      label: 'Skill Level',
+      title: 'Beginner to Advanced',
       sortOrder: 2,
     },
     {
       groupKey: 'brand_meta',
-      label: 'Audience',
-      title: 'Students, Learners, Programmers & Developers',
+      label: 'Access Mode',
+      title: 'Self-Paced • Interactive',
       sortOrder: 3,
     },
-    {
-      groupKey: 'brand_meta',
-      label: 'Platform focus',
-      title: 'Knowledge, Skills & Innovation',
-      sortOrder: 4,
-    },
-    // 4 Orbiting Hero Visual Badges
+    // 4 Ecosystem Architecture Rail Nodes
     {
       groupKey: 'hero_badge',
-      itemKey: 'brand',
-      title: 'EduNexus',
+      itemKey: 'core',
+      title: 'Unified Core',
+      description: 'Connected Architecture',
       iconKey: 'logo',
-      accentKey: 'brand',
+      accentKey: 'sky',
       sortOrder: 1,
     },
     {
       groupKey: 'hero_badge',
-      itemKey: 'code',
-      title: 'Code & Dev',
-      iconKey: 'code',
-      accentKey: 'sky',
-      sortOrder: 2,
-    },
-    {
-      groupKey: 'hero_badge',
-      itemKey: 'learning',
-      title: 'Digital Learning',
+      itemKey: 'knowledge',
+      title: 'Knowledge Base',
+      description: 'Guided Curriculum',
       iconKey: 'learning',
       accentKey: 'green',
+      sortOrder: 2,
+    },
+    {
+      groupKey: 'hero_badge',
+      itemKey: 'engine',
+      title: 'Code Engine',
+      description: 'Live Sandbox Runtime',
+      iconKey: 'code',
+      accentKey: 'red',
       sortOrder: 3,
     },
     {
       groupKey: 'hero_badge',
       itemKey: 'graph',
-      title: 'Knowledge Graph',
+      title: 'Skill Graph',
+      description: 'Visual Mastery Map',
       iconKey: 'graph',
       accentKey: 'orange',
       sortOrder: 4,
     },
-    // 4 About EduNexus Paragraphs
+    // 2 Concise About EduNexus Paragraphs
     {
       groupKey: 'about_paragraph',
       description:
-        'EduNexus is a comprehensive educational and technology platform designed to bridge the gap between theoretical knowledge and practical learning.',
+        'EduNexus bridges classroom theory and hands-on engineering—uniting Computer Science, Programming, Web Development, and interactive assessments in one connected environment.',
       sortOrder: 1,
     },
     {
       groupKey: 'about_paragraph',
       description:
-        'It brings together Computer Science, Programming, Web Development, Digital Learning Resources, Interactive Assessments, and Project-Based Development in one connected learning environment.',
+        'Whether you are building fundamentals, preparing for competitive exams, or shipping practical software, every resource flows directly into active practice and measurable growth.',
       sortOrder: 2,
-    },
-    {
-      groupKey: 'about_paragraph',
-      description:
-        'From understanding fundamental concepts to mastering advanced technologies, learners can explore structured educational content, strengthen their knowledge through practice, experiment with programming, and develop practical projects.',
-      sortOrder: 3,
-    },
-    {
-      groupKey: 'about_paragraph',
-      description:
-        'Our goal is to create an engaging digital learning ecosystem that encourages curiosity, critical thinking, creativity, problem-solving, and continuous improvement.',
-      sortOrder: 4,
-    },
-    // 5 Power Strip Statements
-    {
-      groupKey: 'power_strip',
-      label: 'Mission',
-      title: 'Empowering learners through knowledge and technology',
-      sortOrder: 1,
-    },
-    {
-      groupKey: 'power_strip',
-      label: 'Vision',
-      title: 'Making learning practical, accessible and innovative',
-      sortOrder: 2,
-    },
-    {
-      groupKey: 'power_strip',
-      label: 'Core Values',
-      title: 'Knowledge • Creativity • Innovation • Excellence',
-      sortOrder: 3,
-    },
-    {
-      groupKey: 'power_strip',
-      label: 'Audience',
-      title: 'Students • Educators • Developers',
-      sortOrder: 4,
-    },
-    {
-      groupKey: 'power_strip',
-      label: 'Technology Focus',
-      title: 'Computer Science • Programming • Digital Skills',
-      sortOrder: 5,
     },
   ] satisfies SeedHomeHeaderItem[],
   valuePillars: [
     {
       number: '01',
-      title: 'Structured Learning',
-      description: 'Learn concepts through organized subjects and topics.',
+      title: 'Theory to Practice',
+      description: 'Turn every concept directly into runnable code and real output.',
     },
     {
       number: '02',
-      title: 'Interactive Practice',
-      description: 'Strengthen knowledge through quizzes, MCQs, and challenges.',
+      title: 'All-in-One Workflow',
+      description: 'Study, test, build, and review without switching scattered tools.',
     },
     {
       number: '03',
-      title: 'Practical Development',
-      description: 'Apply concepts through coding and project development.',
-    },
-    {
-      number: '04',
-      title: 'Learning Resources',
-      description: 'Access notes, references, tutorials, and educational materials.',
-    },
-    {
-      number: '05',
-      title: 'Skill Development',
-      description: 'Improve technical knowledge and problem-solving abilities.',
-    },
-    {
-      number: '06',
-      title: 'Continuous Growth',
-      description: 'Track learning activities and identify improvement areas.',
+      title: 'Built for Mastery',
+      description: 'Spot weak areas early and improve through deliberate practice.',
     },
   ],
   actions: [
@@ -1246,69 +1173,61 @@ const SEED_HOME_HEADER = {
       variant: 'outline',
       iconKey: 'projects',
     },
-    {
-      itemKey: 'about-edunexus',
-      sectionId: 'resources',
-      href: '#resources',
-      label: 'About EduNexus',
-      variant: 'subtle',
-      iconKey: 'about',
-    },
   ],
   highlights: [
     {
       itemKey: 'learning-hub',
       title: 'Learning Hub',
-      description: 'Structured courses, tutorials and subject-wise learning.',
+      description: 'Structured courses, tutorials, and subject-wise roadmaps.',
       iconKey: 'learning-hub',
       accentKey: 'sky',
     },
     {
       itemKey: 'practice-zone',
       title: 'Practice Zone',
-      description: 'MCQs, quizzes, mock tests and interactive exercises.',
+      description: 'Topic-wise MCQs, timed quizzes, and interactive drills.',
       iconKey: 'practice-zone',
       accentKey: 'green',
     },
     {
       itemKey: 'coding-playground',
       title: 'Coding Playground',
-      description: 'Write, execute, test and experiment with code.',
+      description: 'Write, execute, and debug code right in the browser.',
       iconKey: 'coding-playground',
       accentKey: 'red',
     },
     {
       itemKey: 'project-workspace',
       title: 'Project Workspace',
-      description: 'Build, organize and manage practical projects.',
+      description: 'Plan, organize, and ship practical software builds.',
       iconKey: 'project-workspace',
       accentKey: 'orange',
     },
     {
       itemKey: 'digital-library',
       title: 'Digital Library',
-      description: 'Educational notes, documents and reference materials.',
+      description: 'Curated study notes, cheat sheets, and references.',
       iconKey: 'digital-library',
       accentKey: 'sky',
     },
     {
       itemKey: 'performance-analytics',
       title: 'Performance Analytics',
-      description: 'Monitor learning progress and assessment results.',
+      description: 'Visual progress tracking, accuracy trends, and insights.',
       iconKey: 'performance-analytics',
       accentKey: 'green',
     },
     {
       itemKey: 'exam-preparation',
       title: 'Exam Preparation',
-      description: 'Exam-oriented resources, previous questions and tests.',
+      description: 'Previous-year papers, revision guides, and mock tests.',
       iconKey: 'exam-preparation',
       accentKey: 'red',
     },
     {
       itemKey: 'developer-corner',
       title: 'Developer Corner',
-      description: 'Programming insights, technical guides and development tips.',
+      description: 'Architecture guides, coding patterns, and engineering tips.',
       iconKey: 'developer-corner',
       accentKey: 'orange',
     },

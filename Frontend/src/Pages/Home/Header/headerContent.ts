@@ -7,7 +7,7 @@ import {
   EDUNEXUS_HOME_HEADER_BG_VERSION,
 } from '../../../utils/cloudinary'
 
-export type HeaderActionVariant = 'primary' | 'secondary' | 'outline' | 'subtle'
+export type HeaderActionVariant = 'primary' | 'secondary' | 'outline'
 export type HeaderHighlightAccent = 'sky' | 'green' | 'red' | 'orange'
 
 export interface HomeHeaderLabelValue {
@@ -18,6 +18,7 @@ export interface HomeHeaderLabelValue {
 export interface HomeHeaderHeroBadge {
   readonly id: string
   readonly label: string
+  readonly subtitle: string
   readonly iconKey: string
   readonly accentKey: string
 }
@@ -47,9 +48,6 @@ export interface HomeHeaderHighlightCard {
 
 export interface HomeHeaderBrandContent {
   readonly platformBadge: string
-  readonly versionLabel: string
-  readonly statusLabel: string
-  readonly welcomeText: string
   readonly brandName: string
   readonly primaryHeading: string
   readonly shortDescription: string
@@ -106,32 +104,23 @@ export const DEFAULT_HOME_HEADER_CONTENT: HomeHeaderContent = {
   slug: 'default',
   brand: {
     platformBadge: 'Learning & Technology Platform',
-    versionLabel: 'EduNexus v1.0.0',
-    statusLabel: 'Learning Beyond Boundaries',
-    welcomeText: 'Welcome to the World of EduNexus',
     brandName: 'EduNexus',
     primaryHeading: 'Your Gateway to Learning, Technology & Innovation.',
     shortDescription:
-      'A unified learning and development platform where knowledge meets creativity, practical skills, and innovation.',
-    taglines: [
-      'Learn Smarter. Practice Better. Create More.',
-      'Knowledge to Skills. Ideas to Innovation.',
-      'Discover Knowledge. Develop Skills. Build the Future.',
-    ],
-    typewriterKicker: 'Learn. Explore. Innovate.',
+      'Understand concepts deeply, practice interactively, and build real-world technical skills in one connected workspace.',
+    taglines: ['Learn Smarter. Practice Better. Create More.'],
+    typewriterKicker: "What You'll Master",
     typewriterPhrases: [
       'Explore Computer Science & Technology',
-      'Master Programming & Development',
+      'Master Programming & Web Development',
       'Practice with Interactive Challenges',
-      'Build Real-World Projects',
+      'Build Real-World Software Projects',
       'Prepare for Competitive Examinations',
-      'Transform Ideas into Innovation',
     ],
     metadata: [
-      { label: 'Platform category', value: 'Education & Technology' },
-      { label: 'Learning approach', value: 'Learn • Practice • Create' },
-      { label: 'Audience', value: 'Students, Learners, Programmers & Developers' },
-      { label: 'Platform focus', value: 'Knowledge, Skills & Innovation' },
+      { label: 'Built For', value: 'Students, Educators & Developers' },
+      { label: 'Skill Level', value: 'Beginner to Advanced' },
+      { label: 'Access Mode', value: 'Self-Paced • Interactive' },
     ],
   },
   visual: {
@@ -147,53 +136,60 @@ export const DEFAULT_HOME_HEADER_CONTENT: HomeHeaderContent = {
       extension: 'jpg',
     },
     badges: [
-      { id: 'brand', label: 'EduNexus', iconKey: 'logo', accentKey: 'brand' },
-      { id: 'code', label: 'Code & Dev', iconKey: 'code', accentKey: 'sky' },
-      { id: 'learning', label: 'Digital Learning', iconKey: 'learning', accentKey: 'green' },
-      { id: 'graph', label: 'Knowledge Graph', iconKey: 'graph', accentKey: 'orange' },
+      {
+        id: 'core',
+        label: 'Unified Core',
+        subtitle: 'Connected Architecture',
+        iconKey: 'logo',
+        accentKey: 'sky',
+      },
+      {
+        id: 'knowledge',
+        label: 'Knowledge Base',
+        subtitle: 'Guided Curriculum',
+        iconKey: 'learning',
+        accentKey: 'green',
+      },
+      {
+        id: 'engine',
+        label: 'Code Engine',
+        subtitle: 'Live Sandbox Runtime',
+        iconKey: 'code',
+        accentKey: 'red',
+      },
+      {
+        id: 'graph',
+        label: 'Skill Graph',
+        subtitle: 'Visual Mastery Map',
+        iconKey: 'graph',
+        accentKey: 'orange',
+      },
     ],
     slogan: 'One Platform. Endless Possibilities.',
   },
   about: {
-    kicker: 'Platform Introduction',
+    kicker: 'Introduction',
     heading: 'About EduNexus',
     paragraphs: [
-      'EduNexus is a comprehensive educational and technology platform designed to bridge the gap between theoretical knowledge and practical learning.',
-      'It brings together Computer Science, Programming, Web Development, Digital Learning Resources, Interactive Assessments, and Project-Based Development in one connected learning environment.',
-      'From understanding fundamental concepts to mastering advanced technologies, learners can explore structured educational content, strengthen their knowledge through practice, experiment with programming, and develop practical projects.',
-      'Our goal is to create an engaging digital learning ecosystem that encourages curiosity, critical thinking, creativity, problem-solving, and continuous improvement.',
+      'EduNexus bridges classroom theory and hands-on engineering—uniting Computer Science, Programming, Web Development, and interactive assessments in one connected environment.',
+      'Whether you are building fundamentals, preparing for competitive exams, or shipping practical software, every resource flows directly into active practice and measurable growth.',
     ],
-    valueHeading: 'What makes EduNexus valuable?',
+    valueHeading: 'Why EduNexus?',
     valuePillars: [
       {
         number: '01',
-        title: 'Structured Learning',
-        description: 'Learn concepts through organized subjects and topics.',
+        title: 'Theory to Practice',
+        description: 'Turn every concept directly into runnable code and real output.',
       },
       {
         number: '02',
-        title: 'Interactive Practice',
-        description: 'Strengthen knowledge through quizzes, MCQs, and challenges.',
+        title: 'All-in-One Workflow',
+        description: 'Study, test, build, and review without switching scattered tools.',
       },
       {
         number: '03',
-        title: 'Practical Development',
-        description: 'Apply concepts through coding and project development.',
-      },
-      {
-        number: '04',
-        title: 'Learning Resources',
-        description: 'Access notes, references, tutorials, and educational materials.',
-      },
-      {
-        number: '05',
-        title: 'Skill Development',
-        description: 'Improve technical knowledge and problem-solving abilities.',
-      },
-      {
-        number: '06',
-        title: 'Continuous Growth',
-        description: 'Track learning activities and identify improvement areas.',
+        title: 'Built for Mastery',
+        description: 'Spot weak areas early and improve through deliberate practice.',
       },
     ],
     actions: [
@@ -221,73 +217,65 @@ export const DEFAULT_HOME_HEADER_CONTENT: HomeHeaderContent = {
         variant: 'outline',
         iconKey: 'projects',
       },
-      {
-        id: 'about-edunexus',
-        section: 'resources',
-        href: '#resources',
-        label: 'About EduNexus',
-        variant: 'subtle',
-        iconKey: 'about',
-      },
     ],
   },
   highlights: {
-    kicker: 'Platform Overview',
-    heading: 'Platform Features & Highlights',
+    kicker: 'Core Capabilities',
+    heading: 'Features & Highlights',
     cards: [
       {
         id: 'learning-hub',
         title: 'Learning Hub',
-        description: 'Structured courses, tutorials and subject-wise learning.',
+        description: 'Structured courses, tutorials, and subject-wise roadmaps.',
         iconKey: 'learning-hub',
         accent: 'sky',
       },
       {
         id: 'practice-zone',
         title: 'Practice Zone',
-        description: 'MCQs, quizzes, mock tests and interactive exercises.',
+        description: 'Topic-wise MCQs, timed quizzes, and interactive drills.',
         iconKey: 'practice-zone',
         accent: 'green',
       },
       {
         id: 'coding-playground',
         title: 'Coding Playground',
-        description: 'Write, execute, test and experiment with code.',
+        description: 'Write, execute, and debug code right in the browser.',
         iconKey: 'coding-playground',
         accent: 'red',
       },
       {
         id: 'project-workspace',
         title: 'Project Workspace',
-        description: 'Build, organize and manage practical projects.',
+        description: 'Plan, organize, and ship practical software builds.',
         iconKey: 'project-workspace',
         accent: 'orange',
       },
       {
         id: 'digital-library',
         title: 'Digital Library',
-        description: 'Educational notes, documents and reference materials.',
+        description: 'Curated study notes, cheat sheets, and references.',
         iconKey: 'digital-library',
         accent: 'sky',
       },
       {
         id: 'performance-analytics',
         title: 'Performance Analytics',
-        description: 'Monitor learning progress and assessment results.',
+        description: 'Visual progress tracking, accuracy trends, and insights.',
         iconKey: 'performance-analytics',
         accent: 'green',
       },
       {
         id: 'exam-preparation',
         title: 'Exam Preparation',
-        description: 'Exam-oriented resources, previous questions and tests.',
+        description: 'Previous-year papers, revision guides, and mock tests.',
         iconKey: 'exam-preparation',
         accent: 'red',
       },
       {
         id: 'developer-corner',
         title: 'Developer Corner',
-        description: 'Programming insights, technical guides and development tips.',
+        description: 'Architecture guides, coding patterns, and engineering tips.',
         iconKey: 'developer-corner',
         accent: 'orange',
       },
@@ -304,7 +292,7 @@ function isNonEmptyString(value: unknown): value is string {
 }
 
 function isActionVariant(value: unknown): value is HeaderActionVariant {
-  return value === 'primary' || value === 'secondary' || value === 'outline' || value === 'subtle'
+  return value === 'primary' || value === 'secondary' || value === 'outline'
 }
 
 function isHighlightAccent(value: unknown): value is HeaderHighlightAccent {
@@ -321,12 +309,20 @@ function isValidHomeHeaderContent(value: unknown): value is HomeHeaderContent {
     !isNonEmptyString(brand.brandName) ||
     !Array.isArray(brand.typewriterPhrases) ||
     brand.typewriterPhrases.length === 0 ||
+    !Array.isArray(visual.badges) ||
     !Array.isArray(about.paragraphs) ||
     !Array.isArray(about.actions) ||
     !Array.isArray(highlights.cards)
   ) {
     return false
   }
+  const badgesValid = visual.badges.every(
+    (item) =>
+      isRecord(item) &&
+      isNonEmptyString(item.id) &&
+      isNonEmptyString(item.label) &&
+      isNonEmptyString(item.subtitle),
+  )
   const actionsValid = about.actions.every(
     (item) =>
       isRecord(item) &&
@@ -341,7 +337,7 @@ function isValidHomeHeaderContent(value: unknown): value is HomeHeaderContent {
       isNonEmptyString(item.title) &&
       isHighlightAccent(item.accent),
   )
-  return actionsValid && highlightsValid
+  return badgesValid && actionsValid && highlightsValid
 }
 
 function resolveHeaderEndpoint(): string {

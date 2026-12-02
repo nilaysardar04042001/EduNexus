@@ -17,9 +17,6 @@ const slugParamSchema = createSlugParamSchema('header', 64)
 const HOME_HEADER_SELECT = {
   slug: true,
   platformBadge: true,
-  versionLabel: true,
-  statusLabel: true,
-  welcomeText: true,
   brandName: true,
   primaryHeading: true,
   shortDescription: true,
@@ -83,9 +80,6 @@ const HOME_HEADER_SELECT = {
 interface RawHomeHeaderRecord {
   slug: string
   platformBadge: string
-  versionLabel: string
-  statusLabel: string
-  welcomeText: string
   brandName: string
   primaryHeading: string
   shortDescription: string
@@ -139,8 +133,13 @@ function serializeHomeHeader(record: RawHomeHeaderRecord) {
   const typewriterPhrases: string[] = []
   const metadata: { label: string; value: string }[] = []
   const aboutParagraphs: string[] = []
-  const heroBadges: { id: string; label: string; iconKey: string; accentKey: string }[] = []
-  const powerStrip: { label: string; value: string }[] = []
+  const heroBadges: {
+    id: string
+    label: string
+    subtitle: string
+    iconKey: string
+    accentKey: string
+  }[] = []
 
   for (const item of record.items) {
     switch (item.groupKey) {
@@ -161,13 +160,11 @@ function serializeHomeHeader(record: RawHomeHeaderRecord) {
           heroBadges.push({
             id: item.itemKey,
             label: item.title,
+            subtitle: item.description ?? 'Core Layer',
             iconKey: item.iconKey ?? 'logo',
-            accentKey: item.accentKey ?? 'brand',
+            accentKey: item.accentKey ?? 'sky',
           })
         }
-        break
-      case 'power_strip':
-        if (item.label && item.title) powerStrip.push({ label: item.label, value: item.title })
         break
       default:
         break
@@ -178,9 +175,6 @@ function serializeHomeHeader(record: RawHomeHeaderRecord) {
     slug: record.slug,
     brand: {
       platformBadge: record.platformBadge,
-      versionLabel: record.versionLabel,
-      statusLabel: record.statusLabel,
-      welcomeText: record.welcomeText,
       brandName: record.brandName,
       primaryHeading: record.primaryHeading,
       shortDescription: record.shortDescription,
@@ -230,7 +224,6 @@ function serializeHomeHeader(record: RawHomeHeaderRecord) {
         accent: card.accentKey,
       })),
     },
-    powerStrip,
   }
 }
 

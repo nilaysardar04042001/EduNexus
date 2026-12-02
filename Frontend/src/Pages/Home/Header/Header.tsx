@@ -24,10 +24,10 @@ const HEADER_BG_WIDTHS = [640, 960, 1440, 1920] as const
 /**
  * Database-backed 4-part Home Page Header:
  * - Renders immediately with zero-CLS fallback snapshot and hydrates live from GET /api/header.
- * - Part 1 (`top-left`): Brand Identity, taglines, 6-phrase typewriter & metadata
- * - Part 2 (`top-right`): Hero Banner surrounded by logo, knowledge network & tech symbols
- * - Part 3 (`bottom-left`): About EduNexus, 6 numbered value pillars & 4 CTA buttons
- * - Part 4 (`bottom-right`): 8 Platform Features & Highlights cards (2x4 grid)
+ * - Part 1 (`top-left`): Brand Identity, signature tagline, 5-phrase typewriter & quick facts
+ * - Part 2 (`top-right`): Studio Showcase with Hero Banner, orbital constellation & 4 ecosystem layers
+ * - Part 3 (`bottom-left`): About EduNexus, 3 non-repeating value pillars & 3 CTA buttons
+ * - Part 4 (`bottom-right`): 8 Features & Highlights cards (2x4 grid)
  */
 export const Header = memo(function HomeHeader({ onNavigate }: HeaderProps) {
   const { content, source } = useHomeHeaderContent()

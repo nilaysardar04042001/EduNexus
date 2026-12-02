@@ -30,8 +30,8 @@ interface TypewriterState {
 
 /**
  * Part 1 (Top-Left): Database-backed EduNexus Brand Identity & accessible Dynamic Typewriter.
- * - Renders platform badge, version, status, welcome text, document <h1>, primary heading,
- *   short description, taglines, dynamic typewriter phrases, and brand metadata.
+ * - Renders platform badge, document <h1>, primary heading, short description, signature tagline,
+ *   5-phrase dynamic typewriter, and 3 non-repeating quick facts.
  * - Includes WCAG 2.2.2 Pause/Play toggle, prefers-reduced-motion default, visibility/viewport
  *   auto-pausing, and static screen-reader text.
  */
@@ -178,6 +178,8 @@ export const HeaderBrandIdentity = memo(function HeaderBrandIdentity({
 
   const isDefaultBrandSplit = brand.brandName === 'EduNexus'
 
+  const signatureTagline = brand.taglines[0]
+
   return (
     <div ref={containerRef} className="edunexus-brand-identity">
       <div className="edunexus-brand-status-row">
@@ -185,11 +187,7 @@ export const HeaderBrandIdentity = memo(function HeaderBrandIdentity({
           <span className="edunexus-brand-eyebrow-dot" aria-hidden="true" />
           <span>{brand.platformBadge}</span>
         </span>
-        <span className="edunexus-brand-version-pill">{brand.versionLabel}</span>
-        <span className="edunexus-brand-status-pill">{brand.statusLabel}</span>
       </div>
-
-      <p className="edunexus-brand-welcome">{brand.welcomeText}</p>
 
       <h1 className="edunexus-brand-title">
         {isDefaultBrandSplit ? (
@@ -206,13 +204,7 @@ export const HeaderBrandIdentity = memo(function HeaderBrandIdentity({
 
       <p className="edunexus-brand-short-desc">{brand.shortDescription}</p>
 
-      <ul className="edunexus-brand-taglines">
-        {brand.taglines.map((tagline) => (
-          <li key={tagline} className="edunexus-brand-tagline-item">
-            {tagline}
-          </li>
-        ))}
-      </ul>
+      {signatureTagline ? <p className="edunexus-brand-tagline">{signatureTagline}</p> : null}
 
       <div className={cn('edunexus-typewriter-box', isRunning ? null : 'is-paused')}>
         <div className="edunexus-typewriter-header">

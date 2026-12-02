@@ -30,7 +30,7 @@ The Backend (`backend/src/`) is an **Express 5 + TypeScript** REST API running o
 ### 2. Home Header & Hero Banner Content
 | Method & Path | Cache / Rate Limit | Purpose & Response Highlights |
 | :--- | :--- | :--- |
-| `GET /api/header` | LRU+TTL (`X-Cache: HIT/MISS`), `max-age=120, swr=600` | Returns the published default 4-part Home Header payload (`brand`, `visual`, `about`, `highlights`, `powerStrip`) with Brotli/Gzip compression ([`header.routes.ts`](../backend/src/routes/header.routes.ts)) |
+| `GET /api/header` | LRU+TTL (`X-Cache: HIT/MISS`), `max-age=120, swr=600` | Returns the published default 4-part Home Header payload (`brand`, `visual`, `about`, `highlights`) with Brotli/Gzip compression ([`header.routes.ts`](../backend/src/routes/header.routes.ts)) |
 | `GET /api/header/:slug` | LRU+TTL (`X-Cache: HIT/MISS`), `max-age=120, swr=600` | Returns a named published `HomeHeaderConfig` by strict slug, or `404` |
 | `GET /api/slides` | LRU+TTL (`X-Cache: HIT/MISS`), `max-age=60, swr=300` | Returns all published `HeaderSlide` records ordered by `sortOrder` with nested `cards` (`28`) and `points` (`27`) ([`slides.routes.ts`](../backend/src/routes/slides.routes.ts)) |
 | `GET /api/slides/:slug` | LRU+TTL (`X-Cache: HIT/MISS`), `max-age=60, swr=300` | Returns a single published slide by strict regex slug (`slide-1`..`slide-5`), or `404` |

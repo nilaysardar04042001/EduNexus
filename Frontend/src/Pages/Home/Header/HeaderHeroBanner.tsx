@@ -44,25 +44,11 @@ const HERO_BADGE_ICONS: Readonly<Record<string, ReactElement>> = {
   graph: <HubRounded fontSize="inherit" />,
 }
 
-const HERO_BADGE_CAPTIONS: Readonly<Record<string, string>> = {
-  logo: 'Unified Core',
-  code: 'Build & Run',
-  learning: 'Courses & Docs',
-  graph: 'Connected Skills',
-}
-
-const TECH_SYMBOLS = [
-  { id: 'cli', label: 'Code', icon: <TerminalRounded fontSize="inherit" aria-hidden="true" /> },
-  { id: 'cs', label: 'CS Core', icon: <MemoryRounded fontSize="inherit" aria-hidden="true" /> },
-  { id: 'edu', label: 'Learn', icon: <SchoolRounded fontSize="inherit" aria-hidden="true" /> },
-  { id: 'net', label: 'Graph', icon: <HubRounded fontSize="inherit" aria-hidden="true" /> },
-] as const
-
 /**
  * Part 2 (Top-Right): Enhanced EduNexus Visual Studio Showcase:
- * - Compact brand lockup bar with EduNexus logo & ecosystem indicator
+ * - Compact architecture top bar with brand mark & workspace status pill
  * - Frosted glass Hero Banner emblem framed by a precision SVG knowledge network & tech orbs
- * - Structured side telemetry rail displaying database-backed ecosystem badges & tech symbols
+ * - Structured side telemetry rail displaying 4 database-backed ecosystem architecture layers
  * - Flanked platform slogan footer ribbon
  */
 export const HeaderHeroBanner = memo(function HeaderHeroBanner({
@@ -104,11 +90,11 @@ export const HeaderHeroBanner = memo(function HeaderHeroBanner({
             crossOrigin="anonymous"
             className="edunexus-hero-panel-logo"
           />
-          <span>EduNexus Ecosystem</span>
+          <span>Platform Architecture</span>
         </span>
         <span className="edunexus-hero-panel-pill">
           <span className="edunexus-brand-eyebrow-dot" />
-          <span>Learn • Code • Build</span>
+          <span>All-in-One Workspace</span>
         </span>
       </div>
 
@@ -176,7 +162,7 @@ export const HeaderHeroBanner = memo(function HeaderHeroBanner({
           </figure>
         </div>
 
-        {/* Structured Ecosystem Nodes & Tech Symbols Rail */}
+        {/* Structured Ecosystem Architecture Rail */}
         <div className="edunexus-hero-rail" aria-hidden="true">
           <ul className="edunexus-hero-node-list">
             {visual.badges.slice(0, 4).map((badge) => (
@@ -190,22 +176,11 @@ export const HeaderHeroBanner = memo(function HeaderHeroBanner({
                 </span>
                 <span className="edunexus-hero-node-copy">
                   <span className="edunexus-hero-node-title">{badge.label}</span>
-                  <span className="edunexus-hero-node-sub">
-                    {HERO_BADGE_CAPTIONS[badge.iconKey] ?? 'Platform Pillar'}
-                  </span>
+                  <span className="edunexus-hero-node-sub">{badge.subtitle}</span>
                 </span>
               </li>
             ))}
           </ul>
-
-          <div className="edunexus-hero-tech-strip">
-            {TECH_SYMBOLS.map((sym) => (
-              <span key={sym.id} className="edunexus-hero-tech-chip">
-                {sym.icon}
-                <span>{sym.label}</span>
-              </span>
-            ))}
-          </div>
         </div>
       </div>
 

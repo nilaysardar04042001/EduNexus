@@ -43,9 +43,9 @@ erDiagram
 | Model | Key Fields & Indexes | Seeded Records |
 | :--- | :--- | :--- |
 | `HomeHeaderConfig` | `slug` (unique), Brand Identity fields, Cloudinary Hero/BG media metadata, section headings, `slogan`, `isPublished` · Index: `(isPublished, slug)` | `1` default config (`default`) |
-| `HomeHeaderItem` | `headerId` (FK cascade), `groupKey` (`tagline`\|`typewriter`\|`brand_meta`\|`about_paragraph`\|`hero_badge`\|`power_strip`), `itemKey`, `label`, `title`, `description`, `iconKey`, `accentKey`, `sortOrder` · Index: `(headerId, groupKey, sortOrder)` | `26` ordered items |
-| `HomeHeaderValuePillar` | `headerId` (FK cascade), `number` (`01`–`06`), `title`, `description`, `sortOrder` · Index: `(headerId, sortOrder)` | `6` value pillars |
-| `HomeHeaderAction` | `headerId` (FK cascade), `itemKey`, `sectionId`, `href`, `label`, `variant`, `iconKey`, `sortOrder` · Index: `(headerId, sortOrder)` | `4` CTA buttons |
+| `HomeHeaderItem` | `headerId` (FK cascade), `groupKey` (`tagline`\|`typewriter`\|`brand_meta`\|`about_paragraph`\|`hero_badge`), `itemKey`, `label`, `title`, `description`, `iconKey`, `accentKey`, `sortOrder` · Index: `(headerId, groupKey, sortOrder)` | `15` ordered items |
+| `HomeHeaderValuePillar` | `headerId` (FK cascade), `number` (`01`–`03`), `title`, `description`, `sortOrder` · Index: `(headerId, sortOrder)` | `3` value pillars |
+| `HomeHeaderAction` | `headerId` (FK cascade), `itemKey`, `sectionId`, `href`, `label`, `variant`, `iconKey`, `sortOrder` · Index: `(headerId, sortOrder)` | `3` CTA buttons |
 | `HomeHeaderHighlight` | `headerId` (FK cascade), `itemKey`, `title`, `description`, `iconKey`, `accentKey`, `sortOrder` · Index: `(headerId, sortOrder)` | `8` feature highlight cards |
 
 ### 2. Home Hero Banner Slides (`3` tables)
@@ -98,5 +98,5 @@ erDiagram
 
 ## DB-Backed vs Static Frontend Data Boundary
 
-- **Stored in Database:** Dynamic and CMS-managed content — 4-Part Home Header (`HomeHeaderConfig` + items, value pillars, CTAs, 8 feature highlights, and power strip), Hero Banner Slides, Courses, Modules, Lessons, Practice MCQs, Users, Auth Sessions, Enrollments, Lesson Progress, and Daily Activity.
+- **Stored in Database:** Dynamic and CMS-managed content — 4-Part Home Header (`HomeHeaderConfig` + items, 3 value pillars, 3 CTAs, and 8 feature highlights), Hero Banner Slides, Courses, Modules, Lessons, Practice MCQs, Users, Auth Sessions, Enrollments, Lesson Progress, and Daily Activity.
 - **Kept Static in Frontend:** Fast-paint UI chrome, zero-CLS fallback defaults, and design tokens — `SplashScreen`, `Navbar` links, 7-role Google Fonts (`fonts.ts`), 5-Theme engine (`theme.ts`), and Rust WASM glowing hexagon particles (`hex_particles.wasm`).

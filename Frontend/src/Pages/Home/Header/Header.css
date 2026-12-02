@@ -1,10 +1,10 @@
 /* ============================================================================
    Compact Full-Width Home Header — 4-Part Modern Bento Grid
-   - Part 1 (`top-left`): Brand Identity, taglines, 6-phrase typewriter & metadata
-   - Part 2 (`top-right`): Enhanced Studio Showcase (Hero Banner + SVG orbit +
-     structured ecosystem telemetry rail + flanked slogan bar)
-   - Part 3 (`bottom-left`): About EduNexus, 6 value pillars & 4 CTA buttons
-   - Part 4 (`bottom-right`): 8 Platform Features & Highlights cards (2x4 grid)
+   - Part 1 (`top-left`): Brand Identity, signature tagline, 5-phrase typewriter & quick facts
+   - Part 2 (`top-right`): Studio Showcase (Hero Banner + SVG orbit +
+     4 ecosystem architecture layers + flanked slogan bar)
+   - Part 3 (`bottom-left`): About EduNexus, 3 non-repeating value pillars & 3 CTA buttons
+   - Part 4 (`bottom-right`): 8 Features & Highlights cards (2x4 grid)
    - Preserves low GPU memory footprint (single backdrop-filter on Hero Banner frame)
    ============================================================================ */
 
@@ -77,9 +77,10 @@
 .edunexus-section-heading {
   margin: 0;
   font-family: var(--edunexus-font-heading);
-  font-size: clamp(0.96rem, 1.2vw, 1.14rem);
+  font-size: clamp(0.96rem, 0.86rem + 0.35vw, 1.14rem);
   font-weight: 700;
   line-height: 1.22;
+  text-wrap: balance;
   color: var(--edunexus-header-ink);
 }
 
@@ -91,8 +92,9 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  justify-content: center;
   flex: 1 1 auto;
-  gap: 0.42rem;
+  gap: clamp(0.48rem, 0.8vw, 0.78rem);
   padding: clamp(0.75rem, 1.15vw, 1.05rem) clamp(0.85rem, 1.4vw, 1.2rem);
   border-radius: 1.2rem;
   border: 1px solid var(--edunexus-header-surface-border);
@@ -105,6 +107,7 @@
 .edunexus-brand-status-row {
   display: flex;
   flex-wrap: wrap;
+  flex-wrap: balance;
   align-items: center;
   gap: 0.35rem;
 }
@@ -132,37 +135,10 @@
   flex-shrink: 0;
 }
 
-.edunexus-brand-version-pill,
-.edunexus-brand-status-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.16rem 0.52rem;
-  border-radius: 9999px;
-  border: 1px solid var(--edunexus-header-surface-border);
-  background: var(--edunexus-header-surface-strong);
-  font-family: var(--edunexus-font-mono);
-  font-size: 0.66rem;
-  font-weight: 600;
-  color: var(--edunexus-header-ink-muted);
-}
-
-.edunexus-brand-status-pill {
-  font-family: var(--edunexus-font-ui);
-  color: var(--edunexus-secondary);
-}
-
-.edunexus-brand-welcome {
-  margin: 0;
-  font-family: var(--edunexus-font-editorial);
-  font-size: clamp(0.8rem, 0.92vw, 0.88rem);
-  font-weight: 600;
-  color: var(--edunexus-header-ink-muted);
-}
-
 .edunexus-brand-title {
   margin: 0;
   font-family: var(--edunexus-font-brand);
-  font-size: clamp(1.9rem, 3.35vw, 2.75rem);
+  font-size: clamp(2rem, 1.2rem + 1.75vw, 2.85rem);
   font-weight: 800;
   line-height: 1.02;
   letter-spacing: -0.03em;
@@ -182,38 +158,31 @@
 .edunexus-brand-primary-heading {
   margin: 0;
   font-family: var(--edunexus-font-display);
-  font-size: clamp(0.94rem, 1.25vw, 1.12rem);
+  font-size: clamp(0.96rem, 0.86rem + 0.38vw, 1.16rem);
   font-weight: 700;
   line-height: 1.24;
+  text-wrap: balance;
   color: var(--edunexus-header-ink);
 }
 
 .edunexus-brand-short-desc {
   margin: 0;
+  max-inline-size: 64ch;
   font-family: var(--edunexus-font-body);
-  font-size: clamp(0.78rem, 0.9vw, 0.86rem);
-  line-height: 1.42;
+  font-size: clamp(0.8rem, 0.74rem + 0.22vw, 0.88rem);
+  line-height: 1.44;
+  text-wrap: pretty;
   color: var(--edunexus-header-ink-muted);
 }
 
-.edunexus-brand-taglines {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.34rem;
+.edunexus-brand-tagline {
   margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.edunexus-brand-tagline-item {
-  padding: 0.18rem 0.54rem;
-  border-radius: 0.58rem;
-  border: 1px solid var(--edunexus-header-surface-border);
-  background: var(--edunexus-header-pill-bg);
+  padding-inline-start: 0.6rem;
+  border-inline-start: 2.5px solid var(--edunexus-accent);
   font-family: var(--edunexus-font-heading);
-  font-size: 0.71rem;
-  font-weight: 600;
-  line-height: 1.28;
+  font-size: clamp(0.76rem, 0.72rem + 0.16vw, 0.84rem);
+  font-weight: 700;
+  line-height: 1.3;
   color: var(--edunexus-header-ink);
 }
 
@@ -267,7 +236,7 @@
   min-inline-size: 0;
   min-block-size: 1.3em;
   font-family: var(--edunexus-font-mono);
-  font-size: clamp(0.74rem, 0.88vw, 0.84rem);
+  font-size: clamp(0.74rem, 0.68rem + 0.2vw, 0.84rem);
   font-weight: 600;
   line-height: 1.3;
   color: var(--edunexus-accent);
@@ -345,19 +314,13 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 0.36rem;
   margin: 0;
-  margin-block-start: auto;
+  margin-block-start: 0.12rem;
   inline-size: 100%;
 }
 
-@container (min-width: 26rem) {
+@container (min-width: 28rem) {
   .edunexus-brand-meta {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@container (min-width: 46rem) {
-  .edunexus-brand-meta {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -674,14 +637,13 @@
 .edunexus-hero-rail {
   display: flex;
   flex-direction: column;
-  gap: 0.48rem;
   min-inline-size: 0;
 }
 
 .edunexus-hero-node-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.42rem;
+  gap: 0.48rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -690,6 +652,7 @@
 @container (min-width: 30rem) {
   .edunexus-hero-node-list {
     grid-template-columns: minmax(0, 1fr);
+    gap: 0.52rem;
   }
 }
 
@@ -698,8 +661,8 @@
   --node-accent-bg: rgba(56, 189, 248, 0.14);
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.38rem 0.46rem;
+  gap: 0.42rem;
+  padding: 0.4rem 0.5rem;
   border-radius: 0.78rem;
   border: 1px solid var(--edunexus-header-surface-border);
   border-inline-start: 3px solid var(--node-accent);
@@ -711,8 +674,8 @@
 
 @container (min-width: 26rem) {
   .edunexus-hero-node-card {
-    gap: 0.5rem;
-    padding: 0.42rem 0.56rem;
+    gap: 0.55rem;
+    padding: 0.48rem 0.62rem;
   }
 }
 
@@ -731,6 +694,11 @@
   --node-accent-bg: rgba(34, 197, 94, 0.16);
 }
 
+.edunexus-hero-node-card[data-accent="red"] {
+  --node-accent: #e11d48;
+  --node-accent-bg: rgba(244, 63, 94, 0.15);
+}
+
 .edunexus-hero-node-card[data-accent="orange"] {
   --node-accent: #ea580c;
   --node-accent-bg: rgba(249, 115, 22, 0.16);
@@ -740,12 +708,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: 1.7rem;
-  block-size: 1.7rem;
-  border-radius: 0.52rem;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: 0.54rem;
   background: var(--node-accent-bg);
   color: var(--node-accent);
-  font-size: 0.96rem;
+  font-size: 0.98rem;
   flex-shrink: 0;
 }
 
@@ -767,56 +735,22 @@
   font-family: var(--edunexus-font-heading);
   font-size: 0.72rem;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.22;
   color: var(--edunexus-header-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 @container (min-width: 26rem) {
   .edunexus-hero-node-title {
-    font-size: 0.76rem;
+    font-size: 0.78rem;
   }
 }
 
 .edunexus-hero-node-sub {
   font-family: var(--edunexus-font-mono);
-  font-size: 0.63rem;
+  font-size: 0.64rem;
   font-weight: 500;
   line-height: 1.25;
   color: var(--edunexus-header-ink-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.edunexus-hero-tech-strip {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.35rem;
-}
-
-.edunexus-hero-tech-chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.25rem;
-  padding: 0.28rem 0.35rem;
-  border-radius: 0.58rem;
-  border: 1px solid var(--edunexus-header-surface-border);
-  background: var(--edunexus-header-pill-bg);
-  font-family: var(--edunexus-font-mono);
-  font-size: 0.64rem;
-  font-weight: 600;
-  color: var(--edunexus-header-ink-muted);
-  white-space: nowrap;
-}
-
-.edunexus-hero-tech-chip svg {
-  color: var(--edunexus-accent);
-  font-size: 0.82rem;
-  flex-shrink: 0;
 }
 
 /* Flanked Slogan Footer Ribbon */
@@ -845,9 +779,9 @@
   font-size: 0.76rem;
   font-weight: 700;
   letter-spacing: 0.025em;
+  text-wrap: balance;
   color: var(--edunexus-header-ink);
   text-align: center;
-  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -874,14 +808,14 @@
 }
 
 /* ============================================================================
-   Part 3: Bottom-Left — Compact About EduNexus, 6 Value Pillars & 4 CTAs
+   Part 3: Bottom-Left — Compact About EduNexus, 3 Value Pillars & 3 CTAs
    ============================================================================ */
 
 .edunexus-header-description {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
-  gap: 0.55rem;
+  gap: 0.6rem;
   padding: clamp(0.75rem, 1.15vw, 1.05rem) clamp(0.85rem, 1.4vw, 1.2rem);
   border-radius: 1.2rem;
   border: 1px solid var(--edunexus-header-surface-border);
@@ -899,32 +833,36 @@
 .edunexus-header-description-copy {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.38rem;
 }
 
 .edunexus-header-description-lead {
   margin: 0;
+  max-inline-size: 68ch;
   font-family: var(--edunexus-font-body);
-  font-size: clamp(0.8rem, 0.92vw, 0.88rem);
+  font-size: clamp(0.82rem, 0.75rem + 0.24vw, 0.9rem);
   font-weight: 600;
-  line-height: 1.42;
+  line-height: 1.45;
+  text-wrap: pretty;
   color: var(--edunexus-header-ink);
 }
 
 .edunexus-header-description-body {
   margin: 0;
+  max-inline-size: 68ch;
   font-family: var(--edunexus-font-body);
-  font-size: clamp(0.74rem, 0.84vw, 0.81rem);
+  font-size: clamp(0.76rem, 0.71rem + 0.2vw, 0.83rem);
   font-weight: 400;
-  line-height: 1.42;
+  line-height: 1.45;
+  text-wrap: pretty;
   color: var(--edunexus-header-ink-muted);
 }
 
 .edunexus-value-section {
   display: flex;
   flex-direction: column;
-  gap: 0.36rem;
-  padding-block-start: 0.32rem;
+  gap: 0.4rem;
+  padding-block-start: 0.38rem;
   border-block-start: 1px solid var(--edunexus-header-surface-border);
 }
 
@@ -939,19 +877,13 @@
 .edunexus-value-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.36rem;
+  gap: 0.42rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-@container (min-width: 28rem) {
-  .edunexus-value-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@container (min-width: 52rem) {
+@container (min-width: 34rem) {
   .edunexus-value-list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -960,9 +892,9 @@
 .edunexus-value-item {
   display: flex;
   align-items: flex-start;
-  gap: 0.42rem;
-  padding: 0.36rem 0.5rem;
-  border-radius: 0.68rem;
+  gap: 0.44rem;
+  padding: 0.44rem 0.56rem;
+  border-radius: 0.72rem;
   border: 1px solid var(--edunexus-header-surface-border);
   background: var(--edunexus-header-surface-strong);
 }
@@ -985,8 +917,9 @@
 
 .edunexus-value-text {
   font-family: var(--edunexus-font-body);
-  font-size: 0.72rem;
-  line-height: 1.34;
+  font-size: 0.73rem;
+  line-height: 1.36;
+  text-wrap: pretty;
   color: var(--edunexus-header-ink-muted);
 }
 
@@ -998,10 +931,11 @@
 .edunexus-header-actions {
   display: flex;
   flex-wrap: wrap;
+  flex-wrap: balance;
   align-items: center;
-  gap: 0.42rem;
+  gap: 0.48rem;
   margin-block-start: auto;
-  padding-block-start: 0.18rem;
+  padding-block-start: 0.22rem;
 }
 
 .edunexus-header-cta {
@@ -1049,17 +983,6 @@
 .edunexus-header-cta-outline:hover {
   background: var(--edunexus-btn-login-hover);
   border-color: var(--edunexus-secondary);
-}
-
-.edunexus-header-cta-subtle {
-  background: var(--edunexus-btn-icon-bg);
-  color: var(--edunexus-header-ink);
-  border: 1px solid var(--edunexus-header-surface-border);
-}
-
-.edunexus-header-cta-subtle:hover {
-  background: var(--edunexus-btn-icon-hover);
-  border-color: var(--edunexus-accent);
 }
 
 /* ============================================================================
@@ -1162,8 +1085,11 @@
   }
 
   :root:where(:not(:has(> head > meta[name="color-scheme"][content="light"])))
-    .edunexus-highlight-card[data-accent="red"] {
+    .edunexus-highlight-card[data-accent="red"],
+  :root:where(:not(:has(> head > meta[name="color-scheme"][content="light"])))
+    .edunexus-hero-node-card[data-accent="red"] {
     --card-accent: #fb7185;
+    --node-accent: #fb7185;
   }
 
   :root:where(:not(:has(> head > meta[name="color-scheme"][content="light"])))
@@ -1212,8 +1138,11 @@
 }
 
 :root:where(:has(> head > meta[name="color-scheme"][content="dark"]))
-  .edunexus-highlight-card[data-accent="red"] {
+  .edunexus-highlight-card[data-accent="red"],
+:root:where(:has(> head > meta[name="color-scheme"][content="dark"]))
+  .edunexus-hero-node-card[data-accent="red"] {
   --card-accent: #fb7185;
+  --node-accent: #fb7185;
 }
 
 :root:where(:has(> head > meta[name="color-scheme"][content="dark"]))
@@ -1280,7 +1209,8 @@
   margin: 0;
   font-family: var(--edunexus-font-body);
   font-size: 0.72rem;
-  line-height: 1.32;
+  line-height: 1.34;
+  text-wrap: pretty;
   color: var(--edunexus-header-ink-muted);
 }
 
@@ -1299,9 +1229,6 @@
 
   .edunexus-brand-identity,
   .edunexus-brand-eyebrow,
-  .edunexus-brand-version-pill,
-  .edunexus-brand-status-pill,
-  .edunexus-brand-tagline-item,
   .edunexus-brand-meta-item,
   .edunexus-typewriter-box,
   .edunexus-hero-visual-panel,
@@ -1309,7 +1236,6 @@
   .edunexus-hero-tech-orb,
   .edunexus-hero-banner-frame,
   .edunexus-hero-node-card,
-  .edunexus-hero-tech-chip,
   .edunexus-hero-slogan-bar,
   .edunexus-header-description,
   .edunexus-value-item,
@@ -1331,7 +1257,6 @@
   .edunexus-header-cta-primary,
   .edunexus-header-cta-secondary,
   .edunexus-header-cta-outline,
-  .edunexus-header-cta-subtle,
   .edunexus-typewriter-toggle {
     background: ButtonFace;
     color: ButtonText;
