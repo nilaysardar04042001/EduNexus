@@ -163,7 +163,7 @@
 }
 
 /* Dark Mode Material Button Tokens (high-contrast dark ink on bright luminous contained fills) */
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .edunexus-mui-btn {
+:root[data-color-scheme="dark"] .edunexus-mui-btn {
   --mui-btn-on-contained: #031026;
   --mui-btn-state-color: #031026;
   --mui-btn-tonal-base: rgba(6, 14, 34, 0.84);
@@ -178,7 +178,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .edunexus-mui-btn {
+  :root:not([data-color-scheme="light"]) .edunexus-mui-btn {
     --mui-btn-on-contained: #031026;
     --mui-btn-state-color: #031026;
     --mui-btn-tonal-base: rgba(6, 14, 34, 0.84);

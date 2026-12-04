@@ -7,9 +7,8 @@
 
 .edunexus-mui-appbar {
   position: sticky;
+  contain: layout style;
   background: var(--edunexus-appbar-bg);
-  backdrop-filter: blur(12px);
-  transition: background 240ms ease;
 }
 
 /* Clipped ambient backdrop so drifting gradient auras never clip button focus rings */

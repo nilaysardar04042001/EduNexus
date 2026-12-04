@@ -2,14 +2,14 @@
 @import "tailwindcss" source("./");
 @import "./styles/fonts.css";
 
-/* Keep Tailwind dark:* utilities synchronized with <meta name="color-scheme"> override and OS fallback */
+/* Keep Tailwind dark:* utilities synchronized with <html data-color-scheme> override and OS fallback */
 @custom-variant dark {
-  &:where(:root:has(> head > meta[name="color-scheme"][content="dark"]) *) {
+  &:where(:root[data-color-scheme="dark"] *) {
     @slot;
   }
 
   @media (prefers-color-scheme: dark) {
-    &:where(:root:not(:has(> head > meta[name="color-scheme"][content="light"])) *) {
+    &:where(:root:not([data-color-scheme="light"]) *) {
       @slot;
     }
   }
@@ -17,8 +17,8 @@
 
 /* ============================================================================
    Modern 5-Theme Design Tokens (Aurora, Obsidian, Lagoon, Botanical, Ember)
-   - Root keeps `color-scheme: light dark` and low-specificity :where(:has(...))
-     so all 5 explicit themes override cleanly while honoring OS defaults.
+   - Root keeps `color-scheme: light dark` and O(1) `[data-color-scheme]` attribute selectors
+     so all 5 explicit themes switch cleanly with zero :has() tree invalidation.
    - Uses perceptual oklab color mixing (--in-oklab) for clean gradients.
    ============================================================================ */
 :root {
@@ -101,7 +101,7 @@
 
   /* System Dark Fallback: Obsidian Neon (skipped when explicit light scheme is active) */
   @media (prefers-color-scheme: dark) {
-    &:where(:not(:has(> head > meta[name="color-scheme"][content="light"]))) {
+    &:where(:not([data-color-scheme="light"])) {
       --color-scheme: dark;
       --edunexus-accent: #38bdf8;
       --edunexus-secondary: #a78bfa;
@@ -168,10 +168,55 @@
       );
       --edunexus-header-pill-bg: rgba(12, 20, 44, 0.86);
       --edunexus-header-card-shadow: 0 18px 38px -18px rgba(2, 6, 23, 0.68);
+      /* System dark fallback for MUI CSS variables before an explicit [data-color-scheme] is set */
+      --mui-palette-primary-main: #38bdf8;
+      --mui-palette-primary-light: #7dd3fc;
+      --mui-palette-primary-dark: #0284c7;
+      --mui-palette-primary-contrastText: #060914;
+      --mui-palette-primary-mainChannel: 56 189 248;
+      --mui-palette-primary-lightChannel: 125 211 252;
+      --mui-palette-primary-darkChannel: 2 132 199;
+      --mui-palette-primary-contrastTextChannel: 6 9 20;
+      --mui-palette-secondary-main: #a78bfa;
+      --mui-palette-secondary-light: #c4b5fd;
+      --mui-palette-secondary-dark: #7c3aed;
+      --mui-palette-secondary-mainChannel: 167 139 250;
+      --mui-palette-secondary-lightChannel: 196 181 253;
+      --mui-palette-secondary-darkChannel: 124 58 237;
+      --mui-palette-background-default: #060914;
+      --mui-palette-background-paper: #0f1629;
+      --mui-palette-background-defaultChannel: 6 9 20;
+      --mui-palette-background-paperChannel: 15 22 41;
+      --mui-palette-text-primary: #f1f5f9;
+      --mui-palette-text-secondary: #94a3b8;
+      --mui-palette-text-disabled: rgba(255, 255, 255, 0.5);
+      --mui-palette-text-icon: rgba(255, 255, 255, 0.5);
+      --mui-palette-text-primaryChannel: 241 245 249;
+      --mui-palette-text-secondaryChannel: 148 163 184;
+      --mui-palette-divider: rgba(148, 163, 184, 0.22);
+      --mui-palette-dividerChannel: 148 163 184;
+      --mui-palette-common-background: #000;
+      --mui-palette-common-onBackground: #fff;
+      --mui-palette-common-backgroundChannel: 0 0 0;
+      --mui-palette-common-onBackgroundChannel: 255 255 255;
+      --mui-palette-action-active: #fff;
+      --mui-palette-action-hover: rgba(255, 255, 255, 0.08);
+      --mui-palette-action-hoverOpacity: 0.08;
+      --mui-palette-action-selected: rgba(255, 255, 255, 0.16);
+      --mui-palette-action-selectedOpacity: 0.16;
+      --mui-palette-action-disabled: rgba(255, 255, 255, 0.3);
+      --mui-palette-action-disabledBackground: rgba(255, 255, 255, 0.12);
+      --mui-palette-action-focus: rgba(255, 255, 255, 0.12);
+      --mui-palette-action-activatedOpacity: 0.24;
+      --mui-palette-action-activeChannel: 255 255 255;
+      --mui-palette-action-selectedChannel: 255 255 255;
+      --mui-palette-AppBar-defaultBg: var(--mui-palette-grey-900, #212121);
+      --mui-palette-AppBar-darkBg: var(--mui-palette-background-paper, #0f1629);
+      --mui-palette-AppBar-darkColor: var(--mui-palette-text-primary, #f1f5f9);
     }
   }
 
-  &:where(:has(> head > meta[name="color-scheme"][content="dark"])) {
+  &:where([data-color-scheme="dark"]) {
     color-scheme: dark;
     --color-scheme: dark;
     --edunexus-accent: #38bdf8;
@@ -238,7 +283,7 @@
   }
 
   /* Explicit light inherits Aurora Mist defaults directly from :root without repeating tokens */
-  &:where(:has(> head > meta[name="color-scheme"][content="light"])) {
+  &:where([data-color-scheme="light"]) {
     color-scheme: light;
     --color-scheme: light;
   }
@@ -311,6 +356,33 @@
   );
   --edunexus-header-pill-bg: rgba(5, 34, 50, 0.88);
   --edunexus-header-card-shadow: 0 18px 38px -18px rgba(2, 16, 26, 0.72);
+  /* MUI palette CSS-variable deltas (inherits dark action/overlay tokens via data-color-scheme="dark") */
+  --mui-palette-primary-main: #2dd4bf;
+  --mui-palette-primary-light: #5eead4;
+  --mui-palette-primary-dark: #0d9488;
+  --mui-palette-primary-contrastText: #031722;
+  --mui-palette-primary-mainChannel: 45 212 191;
+  --mui-palette-primary-lightChannel: 94 234 212;
+  --mui-palette-primary-darkChannel: 13 148 136;
+  --mui-palette-primary-contrastTextChannel: 3 23 34;
+  --mui-palette-secondary-main: #38bdf8;
+  --mui-palette-secondary-light: #7dd3fc;
+  --mui-palette-secondary-dark: #0284c7;
+  --mui-palette-secondary-mainChannel: 56 189 248;
+  --mui-palette-secondary-lightChannel: 125 211 252;
+  --mui-palette-secondary-darkChannel: 2 132 199;
+  --mui-palette-background-default: #031722;
+  --mui-palette-background-paper: #072738;
+  --mui-palette-background-defaultChannel: 3 23 34;
+  --mui-palette-background-paperChannel: 7 39 56;
+  --mui-palette-text-primary: #e6f9ff;
+  --mui-palette-text-secondary: #8ecae6;
+  --mui-palette-text-primaryChannel: 230 249 255;
+  --mui-palette-text-secondaryChannel: 142 202 230;
+  --mui-palette-divider: rgba(45, 212, 191, 0.24);
+  --mui-palette-dividerChannel: 45 212 191;
+  --mui-palette-AppBar-darkBg: var(--mui-palette-background-paper, #072738);
+  --mui-palette-AppBar-darkColor: var(--mui-palette-text-primary, #e6f9ff);
 }
 
 /* Theme 4: Botanical Mint (Forest) */
@@ -376,6 +448,27 @@
   );
   --edunexus-header-pill-bg: rgba(242, 252, 246, 0.92);
   --edunexus-header-card-shadow: 0 14px 32px -18px rgba(7, 35, 24, 0.26);
+  /* MUI palette CSS-variable deltas (inherits light action/overlay tokens via data-color-scheme="light") */
+  --mui-palette-primary-main: #047857;
+  --mui-palette-primary-light: #10b981;
+  --mui-palette-primary-dark: #065f46;
+  --mui-palette-primary-mainChannel: 4 120 87;
+  --mui-palette-primary-lightChannel: 16 185 129;
+  --mui-palette-primary-darkChannel: 6 95 70;
+  --mui-palette-secondary-main: #0f766e;
+  --mui-palette-secondary-light: #14b8a6;
+  --mui-palette-secondary-dark: #115e59;
+  --mui-palette-secondary-mainChannel: 15 118 110;
+  --mui-palette-secondary-lightChannel: 20 184 166;
+  --mui-palette-secondary-darkChannel: 17 94 89;
+  --mui-palette-background-default: #eff8f3;
+  --mui-palette-background-defaultChannel: 239 248 243;
+  --mui-palette-text-primary: #0b281d;
+  --mui-palette-text-secondary: #355c4d;
+  --mui-palette-text-primaryChannel: 11 40 29;
+  --mui-palette-text-secondaryChannel: 53 92 77;
+  --mui-palette-divider: rgba(4, 120, 87, 0.16);
+  --mui-palette-dividerChannel: 4 120 87;
 }
 
 /* Theme 5: Velvet Ember (Sunset) */
@@ -441,6 +534,33 @@
   );
   --edunexus-header-pill-bg: rgba(32, 13, 48, 0.88);
   --edunexus-header-card-shadow: 0 18px 38px -18px rgba(14, 4, 24, 0.72);
+  /* MUI palette CSS-variable deltas (inherits dark action/overlay tokens via data-color-scheme="dark") */
+  --mui-palette-primary-main: #fb923c;
+  --mui-palette-primary-light: #fdba74;
+  --mui-palette-primary-dark: #ea580c;
+  --mui-palette-primary-contrastText: #14091f;
+  --mui-palette-primary-mainChannel: 251 146 60;
+  --mui-palette-primary-lightChannel: 253 186 116;
+  --mui-palette-primary-darkChannel: 234 88 12;
+  --mui-palette-primary-contrastTextChannel: 20 9 31;
+  --mui-palette-secondary-main: #f472b6;
+  --mui-palette-secondary-light: #f9a8d4;
+  --mui-palette-secondary-dark: #db2777;
+  --mui-palette-secondary-mainChannel: 244 114 182;
+  --mui-palette-secondary-lightChannel: 249 168 212;
+  --mui-palette-secondary-darkChannel: 219 39 119;
+  --mui-palette-background-default: #14091f;
+  --mui-palette-background-paper: #211134;
+  --mui-palette-background-defaultChannel: 20 9 31;
+  --mui-palette-background-paperChannel: 33 17 52;
+  --mui-palette-text-primary: #fdf4ff;
+  --mui-palette-text-secondary: #d1b8e8;
+  --mui-palette-text-primaryChannel: 253 244 255;
+  --mui-palette-text-secondaryChannel: 209 184 232;
+  --mui-palette-divider: rgba(244, 114, 182, 0.24);
+  --mui-palette-dividerChannel: 244 114 182;
+  --mui-palette-AppBar-darkBg: var(--mui-palette-background-paper, #211134);
+  --mui-palette-AppBar-darkColor: var(--mui-palette-text-primary, #fdf4ff);
 }
 
 @supports (background: linear-gradient(in oklab, white, black)) {
@@ -458,9 +578,6 @@
 .edunexus-app-shell {
   background-color: var(--edunexus-page-bg);
   color: var(--edunexus-page-fg);
-  transition:
-    background-color 220ms ease,
-    color 220ms ease;
 }
 
 /* Accessible Skip-to-Main-Content link (hidden until keyboard focus-visible) */

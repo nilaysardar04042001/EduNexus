@@ -1,6 +1,6 @@
 /* EduNexus Centralized Font Management System (Google Fonts + Semantic Roles)
- * Every typography role maps to a dedicated Google Font family, normalized with
- * font-size-adjust: from-font (+ @supports fallback) for visually stable swaps & mixed fonts.
+ * Every typography role maps to a dedicated Google Font family, using Blink's fast text-shaping path
+ * (no global text-rendering: optimizeLegibility or font-size-adjust: from-font layout overhead).
  */
 
 :root {
@@ -52,21 +52,18 @@
 @layer base {
   body {
     font-family: var(--edunexus-font-body);
-    font-size-adjust: from-font;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
   }
 
   h1 {
     font-family: var(--edunexus-font-display);
-    font-size-adjust: cap-height from-font;
   }
 
   h2,
   h3,
   h4 {
     font-family: var(--edunexus-font-heading);
-    font-size-adjust: from-font;
   }
 
   button,
@@ -75,7 +72,6 @@
   textarea,
   nav {
     font-family: var(--edunexus-font-ui);
-    font-size-adjust: from-font;
   }
 
   code,
@@ -83,26 +79,11 @@
   kbd,
   samp {
     font-family: var(--edunexus-font-mono);
-    font-size-adjust: ch-width from-font;
+    font-size: 0.94em;
+    line-height: 1.45;
   }
 
   blockquote {
     font-family: var(--edunexus-font-editorial);
-    font-size-adjust: from-font;
-  }
-}
-
-/* Mandatory fallback for browsers without font-size-adjust: from-font support */
-@supports not (font-size-adjust: from-font) {
-  body {
-    line-height: 1.5;
-  }
-
-  code,
-  pre,
-  kbd,
-  samp {
-    font-size: 0.94em;
-    line-height: 1.45;
   }
 }

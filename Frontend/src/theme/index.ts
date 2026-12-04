@@ -1,1 +1,1 @@
-export { getEduNexusMuiTheme } from './muiTheme'
+export { EDUNEXUS_MUI_THEME, getEduNexusMuiTheme } from './muiTheme'

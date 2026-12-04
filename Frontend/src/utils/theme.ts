@@ -71,8 +71,9 @@ function getMetaColorScheme(): HTMLMetaElement | null {
 
 function applySchemeToMeta(scheme: ExplicitColorScheme | null): void {
   const meta = getMetaColorScheme()
-  if (meta) {
-    meta.content = scheme ?? 'light dark'
+  const nextContent = scheme ?? 'light dark'
+  if (meta && meta.content !== nextContent) {
+    meta.content = nextContent
   }
 }
 
@@ -80,12 +81,19 @@ function applyThemeToDocument(themeId: EduNexusThemeId | null): void {
   if (typeof document === 'undefined') return
   const root = document.documentElement
   if (themeId === null) {
-    delete root.dataset.theme
+    if ('theme' in root.dataset) delete root.dataset.theme
+    if ('colorScheme' in root.dataset) delete root.dataset.colorScheme
     applySchemeToMeta(null)
     return
   }
-  root.dataset.theme = themeId
-  applySchemeToMeta(THEME_META_MAP[themeId].colorScheme)
+  const scheme = THEME_META_MAP[themeId].colorScheme
+  if (root.dataset.theme !== themeId) {
+    root.dataset.theme = themeId
+  }
+  if (root.dataset.colorScheme !== scheme) {
+    root.dataset.colorScheme = scheme
+  }
+  applySchemeToMeta(scheme)
 }
 
 /** Resolves the currently active visual color scheme (`light` or `dark`). */
@@ -113,12 +121,29 @@ export function getActiveThemeId(): EduNexusThemeId {
   return getSystemScheme()
 }
 
-/** Applies one of the 5 EduNexus themes immediately and persists it to localStorage. */
+let pendingPersistTimer: number | null = null
+
+function persistThemeDeferred(themeId: EduNexusThemeId, scheme: ExplicitColorScheme): void {
+  if (typeof window === 'undefined') {
+    writeStorage(THEME_STORAGE_KEY, themeId)
+    writeStorage(COLOR_SCHEME_STORAGE_KEY, scheme)
+    return
+  }
+  if (pendingPersistTimer !== null) {
+    window.clearTimeout(pendingPersistTimer)
+  }
+  pendingPersistTimer = window.setTimeout(() => {
+    pendingPersistTimer = null
+    writeStorage(THEME_STORAGE_KEY, themeId)
+    writeStorage(COLOR_SCHEME_STORAGE_KEY, scheme)
+  }, 0)
+}
+
+/** Applies one of the 5 EduNexus themes immediately and persists it off the interaction critical path. */
 export function applyTheme(themeId: EduNexusThemeId): EduNexusThemeId {
   const scheme = THEME_META_MAP[themeId].colorScheme
-  writeStorage(THEME_STORAGE_KEY, themeId)
-  writeStorage(COLOR_SCHEME_STORAGE_KEY, scheme)
   applyThemeToDocument(themeId)
+  persistThemeDeferred(themeId, scheme)
   return themeId
 }
 
@@ -168,8 +193,12 @@ export function subscribeColorSchemeStorageSync(): () => void {
 export function subscribeActiveTheme(callback: (themeId: EduNexusThemeId) => void): () => void {
   if (typeof window === 'undefined') return () => {}
 
+  let lastEmitted = getActiveThemeId()
   const emitCurrent = () => {
-    callback(getActiveThemeId())
+    const next = getActiveThemeId()
+    if (next === lastEmitted) return
+    lastEmitted = next
+    callback(next)
   }
 
   const stopStorageSync = subscribeColorSchemeStorageSync()
@@ -178,15 +207,8 @@ export function subscribeActiveTheme(callback: (themeId: EduNexusThemeId) => voi
     typeof MutationObserver === 'undefined' ? null : new MutationObserver(emitCurrent)
   rootObserver?.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ['data-theme'],
+    attributeFilter: ['data-theme', 'data-color-scheme'],
   })
-
-  const meta = getMetaColorScheme()
-  const metaObserver =
-    meta && typeof MutationObserver !== 'undefined' ? new MutationObserver(emitCurrent) : null
-  if (meta) {
-    metaObserver?.observe(meta, { attributes: true, attributeFilter: ['content'] })
-  }
 
   const mql =
     typeof window.matchMedia === 'function'
@@ -197,7 +219,6 @@ export function subscribeActiveTheme(callback: (themeId: EduNexusThemeId) => voi
   return () => {
     stopStorageSync()
     rootObserver?.disconnect()
-    metaObserver?.disconnect()
     mql?.removeEventListener('change', emitCurrent)
   }
 }

@@ -7,8 +7,6 @@ import type { SxProps, Theme } from '@mui/material/styles'
 import { lazy, memo, Suspense, useCallback, useEffect, useId, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 import { cn, isDocumentHidden, scrollToTop, subscribeDocumentVisibility } from '../../utils/common'
-import { cycleTheme, getActiveThemeId, subscribeActiveTheme } from '../../utils/theme'
-import type { EduNexusThemeId } from '../../utils/theme'
 import { prefetchNavbarMobileDrawer } from './drawerLoader'
 import { NavbarAuthSwitch } from './NavbarAuthSwitch'
 import { NavbarBrand } from './NavbarBrand'
@@ -84,18 +82,11 @@ export const Navbar = memo(function Navbar({
   const [hasOpenedDrawer, setHasOpenedDrawer] = useState(false)
   const [isTabHidden, setIsTabHidden] = useState(isDocumentHidden)
   const [internalAuthAction, setInternalAuthAction] = useState<NavAuthAction>(getInitialAuthAction)
-  const [internalTheme, setInternalTheme] = useState<EduNexusThemeId>(getActiveThemeId)
 
   const currentAuthAction = activeAuthAction ?? internalAuthAction
-  const currentTheme = activeTheme ?? internalTheme
   const isAmbientPaused = paused || isTabHidden
 
   useEffect(() => subscribeDocumentVisibility(setIsTabHidden), [])
-
-  useEffect(() => {
-    if (activeTheme !== undefined) return undefined
-    return subscribeActiveTheme(setInternalTheme)
-  }, [activeTheme])
 
   const handleMobileOpen = useCallback(() => {
     if (document.activeElement instanceof HTMLElement) {
@@ -154,14 +145,6 @@ export const Navbar = memo(function Navbar({
     [onAuthAction],
   )
 
-  const handleThemeCycleClick = useCallback(() => {
-    if (onCycleTheme) {
-      onCycleTheme()
-      return
-    }
-    setInternalTheme(cycleTheme())
-  }, [onCycleTheme])
-
   return (
     <AppBar
       position="sticky"
@@ -210,7 +193,7 @@ export const Navbar = memo(function Navbar({
             </>
           )}
 
-          <NavbarThemeToggle activeTheme={currentTheme} onToggle={handleThemeCycleClick} />
+          <NavbarThemeToggle activeTheme={activeTheme} onToggle={onCycleTheme} />
 
           <IconButton
             ref={menuButtonRef}

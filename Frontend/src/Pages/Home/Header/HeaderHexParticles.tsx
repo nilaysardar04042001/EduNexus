@@ -25,14 +25,16 @@ interface HexColorTone {
 const WASM_URL = '/wasm/hex_particles.wasm'
 
 /**
- * Memory-safe Canvas 2D limits for soft glowing ambient background particles:
+ * Memory- & INP-safe Canvas 2D limits for soft glowing ambient background particles:
+ * - Zero synchronous layout reads on mount (sizes strictly from ResizeObserver entries — 0ms ForcedReflow)
+ * - Defers sprite-sheet rasterization & WASM instantiation until idle so first paint & input stay instant
  * - Caps backing store at <= 921,600 pixels (~3.5 MiB single RGBA buffer even on 4K/2x HiDPI screens)
- * - Packs all 20 glowing hexagon sprites into ONE single 10x2 offscreen sprite sheet (~780 KiB)
- *   instead of allocating 20 separate GPU canvas surfaces
- * - Paces ambient background redraws to ~30fps to cut GPU swapchain memory churn & battery usage
+ * - Packs all 20 glowing hexagon sprites into ONE 10x2 offscreen sprite sheet (~780 KiB)
+ * - Paces ambient background redraws to ~30fps and pauses automatically while scrolling, hidden, or off-screen
  */
 const MAX_CANVAS_PIXELS = 1280 * 720
 const FRAME_INTERVAL_MS = 1000 / 30
+const SCROLL_RESUME_DELAY_MS = 180
 const SPRITE_BASE_RADIUS = 28
 const SPRITE_PADDING = 22
 const SPRITE_CELL_SIZE = (SPRITE_BASE_RADIUS + SPRITE_PADDING) * 2
@@ -203,12 +205,24 @@ function drawHexParticles(
   ctx.globalAlpha = 1
 }
 
+function scheduleDeferredBoot(callback: () => void): () => void {
+  if (typeof window.requestIdleCallback === 'function') {
+    const idleId = window.requestIdleCallback(callback, { timeout: 240 })
+    return () => {
+      window.cancelIdleCallback(idleId)
+    }
+  }
+  const timerId = window.setTimeout(callback, 0)
+  return () => {
+    window.clearTimeout(timerId)
+  }
+}
+
 /**
  * Rust WebAssembly–powered 20-particle glowing Hexagon background canvas.
- * - Physics, motion, rotation, and breathing glow pulse are computed in Rust (`hex_particles.wasm`).
- * - Renders from a single 1000x200 offscreen sprite sheet with capped GPU backing resolution
- *   (<= 921,600 px) and 30fps pacing to keep total browser memory footprint low across HiDPI screens.
- * - Pauses automatically on hidden tabs, off-screen scroll, or `prefers-reduced-motion: reduce`.
+ * - Zero synchronous layout reads on mount (sized strictly via ResizeObserver entries).
+ * - Sprite-sheet rasterization and WASM boot run lazily off the initial paint/input frame.
+ * - Pauses automatically during active scroll, hidden tabs, off-screen scroll, or reduced motion.
  */
 export const HeaderHexParticles = memo(function HeaderHexParticles() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
@@ -221,40 +235,54 @@ export const HeaderHexParticles = memo(function HeaderHexParticles() {
 
     let isDisposed = false
     let rafId: number | null = null
+    let scrollResumeTimerId: number | null = null
     let lastRenderTimestamp = performance.now()
     let reducedMotion = prefersReducedMotion()
     let tabHidden = isDocumentHidden()
     let isInViewport = true
+    let isScrolling = false
 
-    let width = Math.max(1, canvas.clientWidth)
-    let height = Math.max(1, canvas.clientHeight)
+    let width = 0
+    let height = 0
     let renderScale = 1
-    const spriteSheet = buildHexSpriteSheet()
+    let spriteSheet: HTMLCanvasElement | null = null
 
     let wasm: HexParticlesWasmExports | null = null
+    let isWasmInitialized = false
     let particleCount = 0
     let particleStride = 0
     let renderPtr = 0
     let renderView: Float32Array | null = null
 
-    const syncCanvasDimensions = () => {
-      const nextWidth = Math.max(1, canvas.clientWidth)
-      const nextHeight = Math.max(1, canvas.clientHeight)
-      const area = nextWidth * nextHeight
+    const applyCanvasDimensions = (nextWidth: number, nextHeight: number) => {
+      const safeWidth = Math.max(1, Math.round(nextWidth))
+      const safeHeight = Math.max(1, Math.round(nextHeight))
+      const area = safeWidth * safeHeight
 
       // Cap physical backing pixels at <= 921,600 (1x max) so HiDPI / 1080p+ displays stay memory-lean
       renderScale = area > MAX_CANVAS_PIXELS ? Math.sqrt(MAX_CANVAS_PIXELS / area) : 1
-      width = nextWidth
-      height = nextHeight
-      canvas.width = Math.max(1, Math.floor(nextWidth * renderScale))
-      canvas.height = Math.max(1, Math.floor(nextHeight * renderScale))
+      width = safeWidth
+      height = safeHeight
+      canvas.width = Math.max(1, Math.floor(safeWidth * renderScale))
+      canvas.height = Math.max(1, Math.floor(safeHeight * renderScale))
       ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0)
     }
 
+    const ensureWasmInitialized = () => {
+      if (!wasm || width <= 0 || height <= 0) return false
+      if (!isWasmInitialized) {
+        const seed = (Date.now() ^ 0x9e3779b9) >>> 0
+        wasm.init_particles(width, height, seed)
+        isWasmInitialized = true
+      }
+      return true
+    }
+
     const renderCurrentFrame = () => {
-      if (!wasm || tabHidden) return
+      if (!wasm || !spriteSheet || tabHidden || width <= 0 || height <= 0) return
+      if (!ensureWasmInitialized()) return
       if (canvas.width <= 1 || canvas.height <= 1) {
-        syncCanvasDimensions()
+        applyCanvasDimensions(width, height)
       }
       if (!renderView || renderView.buffer !== wasm.memory.buffer) {
         renderView = new Float32Array(
@@ -281,7 +309,7 @@ export const HeaderHexParticles = memo(function HeaderHexParticles() {
     }
 
     const tick = (now: number) => {
-      if (isDisposed || !wasm || reducedMotion || tabHidden || !isInViewport) {
+      if (isDisposed || !wasm || reducedMotion || tabHidden || !isInViewport || isScrolling) {
         rafId = null
         return
       }
@@ -296,12 +324,16 @@ export const HeaderHexParticles = memo(function HeaderHexParticles() {
     }
 
     const syncLoopState = () => {
-      if (!wasm || isDisposed) return
+      if (!wasm || !spriteSheet || isDisposed || width <= 0 || height <= 0) return
       if (tabHidden) {
         stopLoop()
         // Release full-viewport GPU surface while tab is hidden; restored on visibility return
         canvas.width = 1
         canvas.height = 1
+        return
+      }
+      if (isScrolling) {
+        stopLoop()
         return
       }
       if (reducedMotion || !isInViewport) {
@@ -310,7 +342,7 @@ export const HeaderHexParticles = memo(function HeaderHexParticles() {
         return
       }
       if (canvas.width <= 1 || canvas.height <= 1) {
-        syncCanvasDimensions()
+        applyCanvasDimensions(width, height)
         renderCurrentFrame()
       }
       if (rafId === null) {
@@ -319,11 +351,39 @@ export const HeaderHexParticles = memo(function HeaderHexParticles() {
       }
     }
 
-    const resizeObserver = new ResizeObserver(() => {
-      syncCanvasDimensions()
+    const handleScroll = () => {
+      if (!isScrolling) {
+        isScrolling = true
+        stopLoop()
+      }
+      if (scrollResumeTimerId !== null) {
+        window.clearTimeout(scrollResumeTimerId)
+      }
+      scrollResumeTimerId = window.setTimeout(() => {
+        scrollResumeTimerId = null
+        isScrolling = false
+        syncLoopState()
+      }, SCROLL_RESUME_DELAY_MS)
+    }
+    window.addEventListener('scroll', handleScroll, { passive: true })
+
+    const resizeObserver = new ResizeObserver((entries) => {
+      const entry = entries[0]
+      if (!entry) return
+      const box = entry.contentBoxSize?.[0]
+      const nextWidth = box ? box.inlineSize : entry.contentRect.width
+      const nextHeight = box ? box.blockSize : entry.contentRect.height
+      if (nextWidth <= 0 || nextHeight <= 0) return
+
+      applyCanvasDimensions(nextWidth, nextHeight)
       if (wasm) {
-        wasm.resize_bounds(width, height)
+        if (isWasmInitialized) {
+          wasm.resize_bounds(width, height)
+        } else {
+          ensureWasmInitialized()
+        }
         renderCurrentFrame()
+        syncLoopState()
       }
     })
     resizeObserver.observe(canvas)
@@ -353,47 +413,57 @@ export const HeaderHexParticles = memo(function HeaderHexParticles() {
       syncLoopState()
     })
 
-    syncCanvasDimensions()
+    const cancelDeferredBoot = scheduleDeferredBoot(() => {
+      if (isDisposed) return
+      spriteSheet = buildHexSpriteSheet()
 
-    void loadHexParticlesModule()
-      .then((module) => WebAssembly.instantiate(module))
-      .then((instance) => {
-        if (isDisposed) return
-        const exports = instance.exports as unknown as HexParticlesWasmExports
-        wasm = exports
-        particleCount = exports.particle_count()
-        particleStride = exports.particle_stride()
-        renderPtr = exports.render_buffer_ptr()
-        renderView = new Float32Array(
-          exports.memory.buffer,
-          renderPtr,
-          particleCount * particleStride,
-        )
+      void loadHexParticlesModule()
+        .then((module) => WebAssembly.instantiate(module))
+        .then((instance) => {
+          if (isDisposed) return
+          const exports = instance.exports as unknown as HexParticlesWasmExports
+          wasm = exports
+          particleCount = exports.particle_count()
+          particleStride = exports.particle_stride()
+          renderPtr = exports.render_buffer_ptr()
+          renderView = new Float32Array(
+            exports.memory.buffer,
+            renderPtr,
+            particleCount * particleStride,
+          )
 
-        const seed = (Date.now() ^ 0x9e3779b9) >>> 0
-        exports.init_particles(width, height, seed)
+          canvas.dataset.wasmEngine = 'rust'
+          canvas.dataset.particleCount = String(particleCount)
+          canvas.dataset.renderMode = 'sprite-sheet'
 
-        canvas.dataset.wasmEngine = 'rust'
-        canvas.dataset.particleCount = String(particleCount)
-        canvas.dataset.renderMode = 'sprite-sheet'
-
-        renderCurrentFrame()
-        syncLoopState()
-      })
-      .catch(() => {
-        // Silently degrade if WebAssembly is unavailable in an older runtime
-      })
+          if (width > 0 && height > 0) {
+            ensureWasmInitialized()
+            renderCurrentFrame()
+            syncLoopState()
+          }
+        })
+        .catch(() => {
+          // Silently degrade if WebAssembly is unavailable in an older runtime
+        })
+    })
 
     return () => {
       isDisposed = true
+      cancelDeferredBoot()
       stopLoop()
+      if (scrollResumeTimerId !== null) {
+        window.clearTimeout(scrollResumeTimerId)
+      }
+      window.removeEventListener('scroll', handleScroll)
       resizeObserver.disconnect()
       intersectionObserver?.disconnect()
       stopVisibility()
       stopReducedMotion()
       // Deterministically release GPU/Skia backing surfaces on unmount
-      spriteSheet.width = 0
-      spriteSheet.height = 0
+      if (spriteSheet) {
+        spriteSheet.width = 0
+        spriteSheet.height = 0
+      }
       canvas.width = 0
       canvas.height = 0
     }

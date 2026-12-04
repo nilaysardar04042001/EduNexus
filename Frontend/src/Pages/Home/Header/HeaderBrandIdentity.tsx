@@ -26,25 +26,19 @@ export interface HeaderBrandIdentityProps {
 }
 
 const HERO_BANNER_WIDTHS = [320, 480, 640, 960] as const
-const TYPE_STEP_MS = 56
-const DELETE_STEP_MS = 30
-const HOLD_FULL_MS = 1850
-const HOLD_EMPTY_MS = 240
+const TYPE_STEP_MS = 64
+const DELETE_STEP_MS = 36
+const HOLD_FULL_MS = 1900
+const HOLD_EMPTY_MS = 260
 
 type TypewriterPhase = 'holding' | 'deleting' | 'typing'
-
-interface TypewriterState {
-  phraseIndex: number
-  charCount: number
-  phase: TypewriterPhase
-}
 
 /**
  * Combined Brand Identity & Frosted-Glass Emblem Lockup (Raycast / Linear / Codecademy pattern):
  * - Integrates the frosted-glass EduNexus Hero Emblem directly alongside the brand H1,
  *   primary heading, and concise value proposition in minimum horizontal & vertical space.
- * - Includes an accessible single-line Terminal Typewriter with WCAG 2.2.2 Pause/Play toggle,
- *   prefers-reduced-motion default, visibility/viewport auto-pausing, and static SR summary.
+ * - Zero-re-render DOM-ref Typewriter isolated inside strict CSS containment (`contain: strict`)
+ *   so character updates never re-render React, shift layout, or delay keyboard INP.
  */
 export const HeaderBrandIdentity = memo(function HeaderBrandIdentity({
   brand = DEFAULT_HOME_HEADER_CONTENT.brand,
@@ -52,16 +46,18 @@ export const HeaderBrandIdentity = memo(function HeaderBrandIdentity({
   supportingDescription = DEFAULT_HOME_HEADER_CONTENT.about.paragraphs[0],
 }: HeaderBrandIdentityProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
+  const textRef = useRef<HTMLSpanElement | null>(null)
   const phrases =
     brand.typewriterPhrases.length > 0
       ? brand.typewriterPhrases
       : DEFAULT_HOME_HEADER_CONTENT.brand.typewriterPhrases
 
-  const [state, setState] = useState<TypewriterState>(() => ({
+  const stateRef = useRef<{ phraseIndex: number; charCount: number; phase: TypewriterPhase }>({
     phraseIndex: 0,
     charCount: phrases[0].length,
     phase: 'holding',
-  }))
+  })
+
   const [isUserPaused, setIsUserPaused] = useState<boolean>(prefersReducedMotion)
   const [isTabHidden, setIsTabHidden] = useState<boolean>(isDocumentHidden)
   const [isInViewport, setIsInViewport] = useState<boolean>(true)
@@ -73,14 +69,11 @@ export const HeaderBrandIdentity = memo(function HeaderBrandIdentity({
       subscribeReducedMotion((reduced) => {
         if (reduced) {
           setIsUserPaused(true)
-          setState((prev) => {
-            const idx = prev.phraseIndex % phrases.length
-            return {
-              phraseIndex: idx,
-              charCount: phrases[idx].length,
-              phase: 'holding',
-            }
-          })
+          const idx = stateRef.current.phraseIndex % phrases.length
+          stateRef.current = { phraseIndex: idx, charCount: phrases[idx].length, phase: 'holding' }
+          if (textRef.current) {
+            textRef.current.textContent = phrases[idx]
+          }
         }
       }),
     [phrases],
@@ -105,84 +98,111 @@ export const HeaderBrandIdentity = memo(function HeaderBrandIdentity({
     }
   }, [])
 
+  // Keep DOM text node synced cleanly when phrases hydrate from GET /api/header
+  useEffect(() => {
+    const idx = stateRef.current.phraseIndex % phrases.length
+    const phrase = phrases[idx]
+    const clampedCount = Math.min(stateRef.current.charCount, phrase.length)
+    stateRef.current = {
+      phraseIndex: idx,
+      charCount: clampedCount === 0 ? phrase.length : clampedCount,
+      phase: 'holding',
+    }
+    if (textRef.current) {
+      textRef.current.textContent = phrase.slice(0, stateRef.current.charCount)
+    }
+  }, [phrases])
+
   const isRunning = !isUserPaused && !isTabHidden && isInViewport
 
+  // Zero-re-render DOM-ref typewriter loop (eliminates 18–33 React commits/sec & layout shift noise)
   useEffect(() => {
     if (!isRunning) return undefined
 
-    let delayMs = TYPE_STEP_MS
-    if (state.phase === 'holding') {
-      delayMs = HOLD_FULL_MS
-    } else if (state.phase === 'deleting') {
-      delayMs = state.charCount === 0 ? HOLD_EMPTY_MS : DELETE_STEP_MS
-    }
+    let timerId: number | null = null
 
-    const timerId = window.setTimeout(() => {
-      setState((prev) => {
+    const scheduleNext = () => {
+      const current = stateRef.current
+      let delayMs = TYPE_STEP_MS
+      if (current.phase === 'holding') {
+        delayMs = HOLD_FULL_MS
+      } else if (current.phase === 'deleting') {
+        delayMs = current.charCount === 0 ? HOLD_EMPTY_MS : DELETE_STEP_MS
+      }
+
+      timerId = window.setTimeout(() => {
+        const prev = stateRef.current
         const currentIdx = prev.phraseIndex % phrases.length
         const phrase = phrases[currentIdx]
+
         if (prev.phase === 'holding') {
-          return {
+          stateRef.current = {
             phraseIndex: currentIdx,
             charCount: Math.max(0, phrase.length - 1),
             phase: 'deleting',
           }
-        }
-        if (prev.phase === 'deleting') {
+        } else if (prev.phase === 'deleting') {
           if (prev.charCount > 0) {
-            return {
+            stateRef.current = {
               phraseIndex: currentIdx,
               charCount: prev.charCount - 1,
               phase: 'deleting',
             }
+          } else {
+            stateRef.current = {
+              phraseIndex: (currentIdx + 1) % phrases.length,
+              charCount: 1,
+              phase: 'typing',
+            }
           }
-          return {
-            phraseIndex: (currentIdx + 1) % phrases.length,
-            charCount: 1,
-            phase: 'typing',
-          }
-        }
-        if (prev.charCount < phrase.length) {
+        } else if (prev.charCount < phrase.length) {
           const nextCount = prev.charCount + 1
-          return {
+          stateRef.current = {
             phraseIndex: currentIdx,
             charCount: nextCount,
             phase: nextCount >= phrase.length ? 'holding' : 'typing',
           }
+        } else {
+          stateRef.current = {
+            phraseIndex: currentIdx,
+            charCount: phrase.length,
+            phase: 'holding',
+          }
         }
-        return {
-          phraseIndex: currentIdx,
-          charCount: phrase.length,
-          phase: 'holding',
+
+        const next = stateRef.current
+        const activeText = phrases[next.phraseIndex % phrases.length].slice(0, next.charCount)
+        if (textRef.current) {
+          textRef.current.textContent = activeText
         }
-      })
-    }, delayMs)
+
+        scheduleNext()
+      }, delayMs)
+    }
+
+    scheduleNext()
 
     return () => {
-      window.clearTimeout(timerId)
+      if (timerId !== null) {
+        window.clearTimeout(timerId)
+      }
     }
-  }, [isRunning, phrases, state.charCount, state.phase, state.phraseIndex])
+  }, [isRunning, phrases])
 
   const handleTogglePause = useCallback(() => {
     setIsUserPaused((prevPaused) => {
       const nextPaused = !prevPaused
       if (nextPaused) {
-        setState((prev) => {
-          const idx = prev.phraseIndex % phrases.length
-          return {
-            phraseIndex: idx,
-            charCount: phrases[idx].length,
-            phase: 'holding',
-          }
-        })
+        const idx = stateRef.current.phraseIndex % phrases.length
+        const fullPhrase = phrases[idx]
+        stateRef.current = { phraseIndex: idx, charCount: fullPhrase.length, phase: 'holding' }
+        if (textRef.current) {
+          textRef.current.textContent = fullPhrase
+        }
       }
       return nextPaused
     })
   }, [phrases])
-
-  const safeIndex = state.phraseIndex % phrases.length
-  const activePhrase = phrases[safeIndex]
-  const visibleText = activePhrase.slice(0, state.charCount)
 
   const srSummary = useMemo(
     () => `${brand.typewriterKicker} ${phrases.join('. ')}.`,
@@ -279,7 +299,7 @@ export const HeaderBrandIdentity = memo(function HeaderBrandIdentity({
         <p className="edunexus-brand-extended-desc">{supportingDescription}</p>
       ) : null}
 
-      {/* Slim Single-Line Live Terminal Typewriter */}
+      {/* Strictly Contained Single-Line Terminal Typewriter (Zero React Re-Renders) */}
       <div className={cn('edunexus-typewriter-box', isRunning ? null : 'is-paused')}>
         <div className="edunexus-typewriter-bar">
           <span className="edunexus-sr-only">{srSummary}</span>
@@ -287,8 +307,9 @@ export const HeaderBrandIdentity = memo(function HeaderBrandIdentity({
             &gt;_
           </span>
           <span className="edunexus-typewriter-track" aria-hidden="true">
-            <span className="edunexus-typewriter-text">{visibleText}</span>
-            <span className="edunexus-typewriter-caret" />
+            <span ref={textRef} className="edunexus-typewriter-text">
+              {phrases[0]}
+            </span>
           </span>
           <button
             type="button"

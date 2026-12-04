@@ -78,8 +78,8 @@
   border-color: transparent;
 }
 
-/* Dark Theme Material Surface & Elevation Tokens (explicit meta + OS dark fallback) */
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .edunexus-mui-card {
+/* Dark Theme Material Surface & Elevation Tokens (explicit attribute + OS dark fallback) */
+:root[data-color-scheme="dark"] .edunexus-mui-card {
   --card-accent: var(--sec-accent-dark, #38bdf8);
   --card-action: var(--sec-accent-dark, #38bdf8);
   --card-base: #0b1633;
@@ -113,7 +113,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .edunexus-mui-card {
+  :root:not([data-color-scheme="light"]) .edunexus-mui-card {
     --card-accent: var(--sec-accent-dark, #38bdf8);
     --card-action: var(--sec-accent-dark, #38bdf8);
     --card-base: #0b1633;
@@ -326,7 +326,6 @@
   line-height: 1.2;
   letter-spacing: 0.02em;
   color: var(--card-action);
-  font-size-adjust: ch-width from-font;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
 }
 
@@ -410,7 +409,6 @@
   font-size: clamp(0.74rem, 0.72rem + 0.14cqi, 0.82rem);
   line-height: 1.44;
   color: var(--card-desc);
-  text-wrap: pretty;
   overflow-wrap: break-word;
 }
 
@@ -421,7 +419,6 @@
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  flex-wrap: balance;
   gap: 0.3rem;
 }
 
@@ -438,7 +435,6 @@
   font-weight: 500;
   line-height: 1.2;
   color: var(--card-chip-text);
-  font-size-adjust: ch-width from-font;
 }
 
 .edunexus-mui-chip-dot {
@@ -548,14 +544,6 @@
 .is-paused .edunexus-mui-card::before,
 .is-paused .edunexus-mui-card::after {
   animation-play-state: paused;
-}
-
-@supports not (font-size-adjust: from-font) {
-  .edunexus-mui-card-badge,
-  .edunexus-mui-chip {
-    font-size: 0.65rem;
-    line-height: 1.25;
-  }
 }
 
 @media (forced-colors: active) {

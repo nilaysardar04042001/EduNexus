@@ -39,6 +39,15 @@
 .edunexus-home-main,
 .edunexus-home-footer {
   min-block-size: var(--edunexus-home-section-height);
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 90dvh;
+}
+
+@supports not (content-visibility: auto) {
+  .edunexus-home-main,
+  .edunexus-home-footer {
+    contain: layout style paint;
+  }
 }
 
 .edunexus-home-header {
@@ -74,13 +83,12 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:where(:not(:has(> head > meta[name="color-scheme"][content="light"])))
-    .edunexus-home-header-bg-img {
+  :root:where(:not([data-color-scheme="light"])) .edunexus-home-header-bg-img {
     opacity: 0.62;
   }
 }
 
-:root:where(:has(> head > meta[name="color-scheme"][content="dark"])) .edunexus-home-header-bg-img {
+:root:where([data-color-scheme="dark"]) .edunexus-home-header-bg-img {
   opacity: 0.62;
 }
 
@@ -139,7 +147,7 @@
 
 /* Slightly deepen backdrop wash in dark themes (OS default or explicit) for balanced foreground legibility */
 @media (prefers-color-scheme: dark) {
-  :root:where(:not(:has(> head > meta[name="color-scheme"][content="light"]))) .edunexus-home-header-mix {
+  :root:where(:not([data-color-scheme="light"])) .edunexus-home-header-mix {
     --edunexus-mix-r1: rgba(56, 189, 248, 0.32);
     --edunexus-mix-r2: rgba(34, 197, 94, 0.26);
     --edunexus-mix-r3: rgba(239, 68, 68, 0.24);
@@ -151,7 +159,7 @@
   }
 }
 
-:root:where(:has(> head > meta[name="color-scheme"][content="dark"])) .edunexus-home-header-mix {
+:root:where([data-color-scheme="dark"]) .edunexus-home-header-mix {
   --edunexus-mix-r1: rgba(56, 189, 248, 0.32);
   --edunexus-mix-r2: rgba(34, 197, 94, 0.26);
   --edunexus-mix-r3: rgba(239, 68, 68, 0.24);

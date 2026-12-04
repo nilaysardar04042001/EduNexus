@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
+    <style>@layer theme, base, mui, components, utilities;</style>
+    <meta name="emotion-insertion-point" content="" />
     <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
     <link rel="dns-prefetch" href="https://res.cloudinary.com" />
     <link
@@ -18,11 +20,19 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
+      id="edunexus-fonts-css"
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Inter:wght@500..700&family=JetBrains+Mono:wght@400..600&family=Outfit:wght@600..800&family=Plus+Jakarta+Sans:wght@400..700&family=Sora:wght@500..700&family=Space+Grotesk:wght@500..700&display=swap"
+      media="print"
     />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Inter:wght@500..700&family=JetBrains+Mono:wght@400..600&family=Outfit:wght@600..800&family=Plus+Jakarta+Sans:wght@400..700&family=Sora:wght@500..700&family=Space+Grotesk:wght@500..700&display=swap"
+      />
+    </noscript>
     <link rel="icon" type="image/png" href="/EduNexus-64.png" />
-    <script>try{const t=localStorage.getItem('edunexus-theme');const m=document.querySelector('meta[name="color-scheme"]');if(t==='light'||t==='dark'||t==='ocean'||t==='forest'||t==='sunset'){document.documentElement.dataset.theme=t;if(m)m.content=t==='light'||t==='forest'?'light':'dark'}else{const s=localStorage.getItem('color-scheme');if(s==='light'||s==='dark'){document.documentElement.dataset.theme=s;if(m)m.content=s}}}catch{}</script>
+    <script>try{const r=document.documentElement,m=document.querySelector('meta[name="color-scheme"]'),t=localStorage.getItem('edunexus-theme');if(t==='light'||t==='dark'||t==='ocean'||t==='forest'||t==='sunset'){const c=t==='light'||t==='forest'?'light':'dark';r.dataset.theme=t;r.dataset.colorScheme=c;if(m)m.content=c}else{const s=localStorage.getItem('color-scheme');if(s==='light'||s==='dark'){r.dataset.theme=s;r.dataset.colorScheme=s;if(m)m.content=s}}}catch{}const f=document.getElementById('edunexus-fonts-css');if(f){const a=()=>{f.media='all'};if(f.sheet)a();else f.addEventListener('load',a,{once:true})}</script>
     <meta
       name="description"
       content="EduNexus — Learn, Practice, Create, Excel. Modern learning and practice platform."

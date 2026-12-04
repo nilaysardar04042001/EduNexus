@@ -3,7 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { Navbar } from './components/Navbar'
 import type { NavSectionId } from './components/Navbar'
 import { Home } from './Pages/Home'
-import { getEduNexusMuiTheme } from './theme'
+import { EDUNEXUS_MUI_THEME } from './theme'
 import { readStorage, writeStorage } from './utils/common'
 import { initFontManagement } from './utils/fonts'
 import {
@@ -11,8 +11,6 @@ import {
   navigateToHashTarget,
   navigateToNavSection,
 } from './utils/navigation'
-import { cycleTheme, getActiveThemeId, subscribeActiveTheme } from './utils/theme'
-import type { EduNexusThemeId } from './utils/theme'
 
 const SplashScreen = lazy(() => import('./components/SplashScreen'))
 
@@ -35,10 +33,8 @@ function shouldShowInitialSplash(): boolean {
 function App() {
   const [showSplash, setShowSplash] = useState<boolean>(shouldShowInitialSplash)
   const [activeSection, setActiveSection] = useState<NavSectionId>(getInitialNavSection)
-  const [activeTheme, setActiveTheme] = useState<EduNexusThemeId>(getActiveThemeId)
 
   useEffect(() => initFontManagement(), [])
-  useEffect(() => subscribeActiveTheme(setActiveTheme), [])
 
   // Keep Navbar active section synchronized with URL hash changes
   useEffect(() => {
@@ -60,20 +56,20 @@ function App() {
     navigateToNavSection(section)
   }, [])
 
-  const handleCycleTheme = useCallback(() => {
-    setActiveTheme(cycleTheme())
-  }, [])
-
   const handleSplashFinish = useCallback(() => {
     writeStorage(SPLASH_SEEN_KEY, '1', 'session')
     setShowSplash(false)
   }, [])
 
-  const muiTheme = getEduNexusMuiTheme(activeTheme)
-
   return (
     <StyledEngineProvider enableCssLayer>
-      <ThemeProvider theme={muiTheme}>
+      <ThemeProvider
+        theme={EDUNEXUS_MUI_THEME}
+        colorSchemeNode={null}
+        storageManager={null}
+        storageWindow={null}
+        noSsr
+      >
         <div className="edunexus-app-shell flex min-h-dvh flex-col">
           {showSplash && (
             <Suspense fallback={SPLASH_FALLBACK}>
@@ -87,10 +83,8 @@ function App() {
             </a>
             <Navbar
               activeSection={activeSection}
-              activeTheme={activeTheme}
               paused={showSplash}
               onNavigate={handleNavigate}
-              onCycleTheme={handleCycleTheme}
             />
             <Home onNavigate={handleNavigate} />
           </div>
